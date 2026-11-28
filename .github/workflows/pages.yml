@@ -21,6 +21,6 @@ jobs:
       - uses: actions/checkout@v7
       - run: scripts/build-well-known.sh _site
       - uses: actions/upload-pages-artifact@v5
-        with: { path: _site }
+        with: { path: _site, include-hidden-files: true }
       - id: deployment
         uses: actions/deploy-pages@v5
