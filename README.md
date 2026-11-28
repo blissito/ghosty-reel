@@ -25,7 +25,7 @@ los cuadros. La tabla de cuándo usar cada uno está en
 npx skills add https://blissito.github.io/ghosty-reel
 ```
 
-Instala `blender-ad`, `motion-anything` y `motion-lab` en Claude Code, Cursor, Codex y el
+Instala `idea-to-reel`, `blender-ad`, `motion-anything` y `motion-lab` en Claude Code, Cursor, Codex y el
 resto de agentes que leen el formato Agent Skills. El sitio de GitHub Pages sirve `/.well-known/skills/index.json`,
 generado desde `skills/` por `scripts/build-well-known.sh` en cada push.
 
@@ -136,6 +136,7 @@ Sin cuentas, sin API keys, sin servicios. La voz corre local.
 
 | Si quieres… | Ve a |
 | --- | --- |
+| Pasar de una frase a un reel terminado (video, portada y texto del post) con dos aprobaciones | [`skills/idea-to-reel`](./skills/idea-to-reel) — voz Kokoro local, HyperFrames, karaoke, música medida y verificación; «configúrame» con `tools/setup.sh` |
 | Entender el pipeline de Blender de punta a punta | [`skills/blender-ad`](./skills/blender-ad) — los gotchas que costaron horas, con un ejemplo que corre solo |
 | Copiar una mecánica de motion graphics ya medida (ventana retro, lista inclinada, partículas, malla de barril, cubos isométricos, karaoke por palabra…) | [`skills/motion-lab`](./skills/motion-lab) — 15 recetas HyperFrames + GSAP parametrizadas; galería con previews en [blissito.github.io/ghosty-reel/motion-lab](https://blissito.github.io/ghosty-reel/motion-lab/) |
 | Animar texto, entradas o fondos sin escribir el efecto | [`skills/motion-anything`](./skills/motion-anything) — 85 recetas web, 20 de tarjetas y 94 clases CSS (Apache-2.0) |

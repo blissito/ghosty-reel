@@ -1,0 +1,38 @@
+{
+  "title": "Por qué los rayos van en zigzag",
+  "voice": { "voice": "em_santa", "lang": "es-419", "speed": 1.0 },
+  "captions": { "maxChars": 20 },
+  "scenes": [
+    { "id": "hook", "lines": [
+      { "id": "l1", "text": "¿Alguna vez te preguntaste por qué los rayos nunca bajan en línea recta?", "gap": 0.2 }
+    ]},
+    { "id": "explica", "lines": [
+      { "id": "l2", "text": "El rayo baja a tientas, de cincuenta en cincuenta metros, buscando por dónde pasar." },
+      { "id": "l3", "text": "Y lo que ves brillar no baja: sube desde el suelo." }
+    ]},
+    { "id": "cierre", "tail": 2.4, "lines": [
+      { "id": "l4", "text": "Por eso el rayo va en zigzag: busca su camino antes de caer." },
+      { "id": "l5", "text": "Crea tus propios reels con Ghosty Reel en blissito.github.io/ghosty-reel" }
+    ]}
+  ],
+  "cues": {
+    "bolt": "l1:rayos",
+    "step": { "line": "l2", "word": "tientas" },
+    "up": "l3:sube",
+    "card": "scene:cierre"
+  },
+  "sfx": [
+    { "at": "bolt", "role": "thud" },
+    { "at": "step", "role": "tick" },
+    { "at": "up", "role": "whoosh" },
+    { "at": "card", "role": "pop" }
+  ],
+  "endCard": {
+    "avatar": "assets/avatar.png",
+    "name": "Ghosty Reel",
+    "desc": "Videos con IA desde tu compu",
+    "chips": ["Gratis", "Código abierto"],
+    "button": "Star",
+    "link": "blissito.github.io/ghosty-reel"
+  }
+}
