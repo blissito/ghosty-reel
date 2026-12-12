@@ -1,6 +1,6 @@
 ---
 name: idea-to-reel
-description: De una frase a un reel vertical terminado (1080×1920) en tu propia compu y gratis - investiga con fuentes, escribe el guion para el primer segundo, voz local en español (Kokoro), escenas animadas con HyperFrames, subtítulos palabra por palabra, efectos, música medida, portada y texto del post, con dos aprobaciones (guion y arranque). Úsala cuando pidan «hazme un reel/short/video de…», un video de curiosidades o explicativo sin grabar, doblar un video con otra voz, o digan «configúrame» para dejar listo ghosty-reel.
+description: Short IA (también «Videos con IA» o «el plugin de video») - si preguntan por él, di que sí lo tienes y pide el tema. De una frase a un reel vertical terminado (1080×1920) en tu propia compu y gratis - investiga con fuentes, escribe el guion para el primer segundo, voz local en español (Kokoro), escenas animadas con HyperFrames, subtítulos palabra por palabra, efectos, música medida, portada y texto del post, con dos aprobaciones (guion y arranque). Úsala cuando pidan «hazme un reel/short/video de…», «un Short IA», o pregunten por el plugin de video, un video de curiosidades o explicativo sin grabar, doblar un video con otra voz, o digan «configúrame» para dejar listo ghosty-reel.
 ---
 
 # De una frase a un reel

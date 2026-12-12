@@ -1,0 +1,139 @@
+{
+  "name": "video-motion",
+  "version": "0.1.0",
+  "displayName": "Short IA",
+  "description": "Short IA: de una idea a un short vertical terminado (guion, voz, escenas animadas o 3D, subtítulos y música).",
+  "defaultEnabled": false,
+  "skills": [
+    "../skills/idea-to-reel",
+    "../skills/motion-anything",
+    "../skills/musica-cc"
+  ],
+  "requirements": {
+    "agentBox": "ninguno: la caja del agente se queda como está (sólo escribe HTML/guion); no se instala Chrome, ffmpeg ni Blender ahí",
+    "network": [
+      "video-svc por el mesh"
+    ]
+  },
+  "outputs": {
+    "deliver": "signed-url"
+  },
+  "render": {
+    "service": "video-svc (caja de render compartida, fuera del agente; pool de réplicas, cola de uno por réplica)",
+    "preview": "POST /frames {indexHtml, scenes, assets, times[]} → PNGs (prioridad en la cola) para revisar y corregir",
+    "final": "POST /jobs (HyperFrames -w 6, 8 vCPU) → MP4 con link firmado; callbackUrl al terminar",
+    "blender": "POST /jobs {kind:\"blender\"} → el servicio lanza el pod GPU (gpuOffload); el agente nunca instala Blender",
+    "measured": "short 74 s: ~42 s con -w 6 en 8 vCPU; en cola de 2 réplicas para 6 personas el último ≤ ~2.5 min"
+  },
+  "music": {
+    "skill": "musica-cc",
+    "source": "Openverse/Jamendo CC BY, API pública sin key (api.openverse.org)",
+    "registry": "compartido por caja en /data/musica-cc/usadas.json (scripts/registro.mjs; MUSICA_CC_REGISTRY lo cambia), sembrado con scripts/usadas.json = copia de fixter2025/scripts/bgm/usadas.json. Las altas se devuelven a fixter2025.",
+    "rules": [
+      "instrumental, nada de rock",
+      "pista nueva cada video (usadas.json)",
+      "crédito CC BY en la descripción",
+      "el mp3 no va al repo"
+    ],
+    "vetoed": [
+      "Little Tomcat (Josh Woodward)",
+      "Make Believe (VITNE)",
+      "spaceman girly hips (Dramacore NetLabel)"
+    ],
+    "favorites": [
+      "Beat ben (SYNTHESIC)",
+      "High hopes",
+      "Beach Karma (Ton in Ton)"
+    ],
+    "network": [
+      "api.openverse.org",
+      "*.jamendo.com"
+    ],
+    "vetoedFile": "skills/musica-cc/scripts/vetadas.json (lo leen fetch-bgm.mjs, bgm.mjs de idea-to-reel y check-pista.mjs; una pista vetada, de rock o usada sale con ✗)",
+    "entry": "suave (fade 1.2 s); en seco con golpe en el cuadro 0 sólo si el guion lo pide (BED_IN=0)"
+  },
+  "routing": {
+    "rule": "Cualquier render de Blender (cuadro fijo o animación, preview o final, una pieza o muchas) va a gpuOffload. NUNCA en la caja: ahí cuesta ~33 s por cuadro contra 0.33 s en la 3090. No instalar Blender en la caja. Optimizar por el tiempo del usuario, no por no prender un pod.",
+    "cpuBox": [
+      "hyperframes 2D",
+      "three.js ligero (pocas piezas, sin sombras dinámicas)",
+      "ffmpeg",
+      "tts",
+      "transcripción"
+    ],
+    "gpuPod": [
+      "blender (cualquier render)"
+    ],
+    "avoid": [
+      "three.js pesado (cientos de mallas + sombras): ni caja ni GPU; ese 3D va en Blender"
+    ]
+  },
+  "gpuOffload": {
+    "provider": "runpod",
+    "api": "https://api.runpod.io/graphql (podFindAndDeployOnDemand / podTerminate / myself{pods})",
+    "image": "ghcr.io/blissito/blender-pod:5.3",
+    "gpuFallback": [
+      "RTX 3090 COMMUNITY",
+      "RTX 3090 SECURE",
+      "RTX A4000 COMMUNITY",
+      "A40 COMMUNITY"
+    ],
+    "script": "scripts/gpu-pod.sh",
+    "input": "tgz privado en EasyBits → readUrl firmado (1 h) que el pod baja con curl",
+    "output": "el pod sirve out.tgz en https://<podId>-8000.proxy.runpod.net/ ; se baja ANTES de terminar",
+    "shutdown": "doble: terminar MI pod al ver DONE (después de bajar out.tgz) + watchdog MAX_MIN (≤30); al final verificar que MI podId ya no existe. Nunca podTerminate sobre un pod que no creó este agente, aunque la cuenta sea la misma; los demás sólo se reportan.",
+    "cost": "3090 Community US$0.22/h (~$4 MXN/h); ~$0.20 MXN por render de ~3 min",
+    "measured": "5 piezas EEVEE, 372 cuadros (12.4 s): 124 s en 3090 + arranque",
+    "ownership": {
+      "naming": "gs-<dueño>-<trabajo>-<epoch>-max<MIN>[-keep<epoch>]",
+      "env": "GS_OWNER",
+      "orphans": "sólo los barre su dueño (watchdog vencido) o un reaper único que respete max/keep; nunca un agente cualquiera",
+      "reuse": "keep<epoch> en el nombre = no es huérfano hasta esa hora"
+    },
+    "runsFrom": "video-svc (GS_OWNER=video-svc-<replica>), con la llave de RunPod como secreto de la caja de servicio"
+  },
+  "houseRules": [
+    "fondo animado todo el video (seek-safe, plano, sin gradiente ni grano; glow sólo como acento, sin abusar, nunca negro plano)",
+    "mezcla: voz −15 LUFS, cama −26 LUFS con sidechaincompress (llave = voz), SFX 0.7, ebur128+alimiter, nunca loudnorm al final",
+    "música: vetadas y favoritas de musica-cc; nada de rock; pista nueva cada video; crédito CC BY",
+    "entrega verificada: start_time 0, frame 0 completo, blackdetect sin negros, glifos sin tofu (íconos en SVG)",
+    "3D: nunca pegar UIs 2D encima de objetos 3D en movimiento; la UI se renderiza como video (video-svc) y Blender la pone como TEXTURA de video en la pantalla 3D",
+    "3D: QA de cámara automática antes de cada render (limpiar timeline_markers; rayos de cámara a caras y pantallas; objetos completos en cuadro; sin cuadros vacíos ni cámara atravesando objetos)",
+    "3D: personajes 2D (Ghosty) se colocan con posiciones calculadas del 3D, lejos de caras y pantallas; nada tapa la cara de una persona",
+    "3D: evitar squash/stretch que deforme personajes; festejos con brazos",
+    "historia primero (primordial): STORY.md con 3 líneas (apertura, cierre, qué se lleva el espectador) + guion por beat (tiempo, qué se ve, frase literal) + reparto de voces; aprobación del usuario antes de /frames o render; pregunta directa al abrir (prohibido «Tu X ya hace Y»), cierre circular, frases concretas, nunca cerrar contra la marca, clímax en orden real, CTA con verbo+URL+fecha",
+    "narración: es-419 con em_santa (Kokoro) + léxico de la casa, inglés con voces Kokoro en inglés; en la caja por kokoro-svc del mesh (SDK voice()); entra como mix.voice; karaoke de la mezcla final",
+    "personajes: nunca la misma voz en dos personajes (reparto en STORY.md, verify lo comprueba); presets de tono/distorsión con nombre (pitch, formantes, velocidad, EQ, bitcrush suave, reverb); visemas sincronizados para quien habla; Ghosty sin boca habla con el rig",
+    "Ghosty vivo: rig oficial, 2–3 acciones por escena, nunca quieto >1.2 s (verify por diferencia de píxeles en su zona); nunca tapa protagonista, caras, pantallas ni texto",
+    "paleta exacta de marca (FixterGeek fondo #0E1317; EasyBits #0b0b0f/#7c3aed/#fbbf24), sin cruzarlas; cada escena quieta ≥2.5 s antes de una cortinilla de 0.6–0.9 s",
+    "guion: abrir con una pregunta directa al espectador sobre su situación real; prohibido el cliché «Tu X ya hace Y. Ahora Z» y sus variantes «¿Y si tu X…?»",
+    "guion: cierre circular (la imagen de apertura vuelve transformada); frases concretas que se entienden solas, sin pronombres que apunten a otra frase; nunca cerrar contra la marca; clímax en el orden real del proceso (p. ej. pago → «cerró una venta»)",
+    "guion: CTA con verbo, URL y fecha si aplica; por defecto «Crea tu propio Agente de IA en ghosty.studio»",
+    "colocación: Ghosty nunca tapa el objeto protagonista (2D y 3D); en 2D se marca data-role=\"hero\" al protagonista y caja.mjs frames inyecta una comprobación que pinta «GHOSTY TAPA» en el cuadro si las cajas se cruzan",
+    "escenas: cada escena queda completa y quieta ≥ 2.5 s antes de su cortinilla (0.6–0.9 s, mecánica de la piel que tapa las 4 esquinas); un short de verdad dura 55–65 s con ≥ 3 escenas",
+    "SFX en cada animación (pop, caída, whoosh, sello…), sin repetir el mismo dos veces seguidas; con back.out(s) el golpe va en 1/(s+1) del tween"
+  ],
+  "upstreamSkills": {
+    "from": "~/.claude/skills (HyperFrames)",
+    "names": [
+      "hyperframes",
+      "hyperframes-core",
+      "hyperframes-animation",
+      "hyperframes-cli",
+      "hyperframes-audio",
+      "hyperframes-keyframes",
+      "hyperframes-creative",
+      "hyperframes-registry",
+      "motion-graphics",
+      "general-video"
+    ],
+    "note": "gs rechaza description con escalar plegado (>): se aplana a una línea entre comillas al instalar"
+  },
+  "assets": {
+    "motion-lab": "27 MB: vive como assets de video-svc, no como skill (tope 25 MB por skill)"
+  },
+  "bundleLimits": {
+    "finding": "gs re-siembra el bundle de skills en cada conversación archivo por archivo; con ~1,200 archivos (motion-anything 845) no llegaron todas (faltó musica-cc). motion-anything/motion-lab van fuera del bundle (idea-to-reel/tools/recetas.sh → /data/plugins/video-motion/skills) o como assets del servicio.",
+    "envKeys": "set-env sólo acepta MAYÚSCULAS: npm_config_cache se descartaba sin aviso; usar NPM_CONFIG_CACHE"
+  }
+}
