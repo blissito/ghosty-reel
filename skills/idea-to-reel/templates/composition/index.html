@@ -3,14 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1080, height=1920" />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <!-- Todo LOCAL en assets/: la caja de video no tiene CDN (reel.mjs rechaza scripts y fuentes de internet). -->
+    <script src="assets/gsap.min.js"></script>
     <script src="score.gen.js"></script>
     <style>
       /* Base de idea-to-reel. Todo el tiempo sale de score.gen.js (score.py): escenas, cues (T), karaoke, cierre.
          Estilo: ilustración plana, rellenos sólidos, esquinas redondeadas, borde fino y sombra suave.
          Prohibido: gradientes, glow, grano, contorno negro grueso con sombra dura, fondo negro plano.
          Zonas seguras (TikTok tapa): y 0–240, y 1400–1920, x 930–1080 entre y 880–1400. */
+      @font-face{font-family:Poppins;font-weight:600;src:url(assets/poppins-latin-600-normal.woff2) format("woff2")}
+      @font-face{font-family:Poppins;font-weight:700;src:url(assets/poppins-latin-700-normal.woff2) format("woff2")}
+      @font-face{font-family:Inter;font-weight:100 900;src:url(assets/inter-latin-wght-normal.woff2) format("woff2")}
       :root{--bg:#fdf6ee;--ink:#1a1210;--muted:#7a6a62;--accent:#ff5a1f;--accent2:#ffedd5;--hi:#f4ef6e;--pill:#140d0a;--line:#eadfd5;
             --sh:0 10px 28px rgba(40,8,0,.16)}
       *{box-sizing:border-box;margin:0;padding:0}

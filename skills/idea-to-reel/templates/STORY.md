@@ -2,6 +2,11 @@
 
 > Estado: ⬜ aprobación 1 (guion) · ⬜ aprobación 2 (arranque) · ⬜ entregado
 
+Estilo: <id de templates/estilos/ESTILOS.md; «casa» sólo para FixterGeek o Ghosty>
+
+<!-- Con el sí de la persona, deja aquí la línea (sin ella no hay /frames ni render):
+   formato: «Aprobado por la persona: 2026-12-11 «sí, va»» al inicio de una línea  -->
+
 ## La frase de la persona
 «<lo que pidió, literal>»
 
@@ -14,11 +19,13 @@
 Cada frase se entiende sola: nada de «eso», «lo anterior», pronombres que apunten a otra frase.
 Primer segundo = la frase que detiene el scroll. El dato más fuerte va antes del segundo 3.
 
-| Beat | Tiempo aprox. | Lo que se ve (objeto concreto, no diagrama) | Frase literal (voz y subtítulo) |
-|---|---|---|---|
-| hook | 0–3 s | | |
-| … | | | |
-| cierre | | | CTA con verbo + URL |
+Columna «Imagen»: qué objeto se genera con MAI Flash en estilo plano (ver `ref/imagenes.md`; $1–2 MXN por reel) o «—».
+
+| Beat | Tiempo aprox. | Lo que se ve (objeto concreto, no diagrama) | Imagen | Frase literal (voz y subtítulo) |
+|---|---|---|---|---|
+| hook | 0–3 s | | | |
+| … | | | | |
+| cierre | | | | CTA con verbo + URL |
 
 ## Datos y fuentes
 Cada número o afirmación del guion tiene su fila en `FUENTES.md`. Lo que no tenga fuente se quita o se
@@ -28,5 +35,12 @@ dice como pregunta.
 Se enseña: storytelling, guion por beat y fuentes. **No se sintetiza voz ni se renderiza nada antes del sí.**
 
 ## ✅ Aprobación 2 — arranque
-Se enseña: 2–3 style frames (`npx hyperframes snapshot --at …`) y los primeros 3 s con voz
-(`npx hyperframes render --end 3 -o renders/arranque.mp4` + mezcla). Es lo que decide si alguien se queda.
+Se enseña: la hoja de cuadros del video completo y los primeros 3 s con voz y música. Es lo que decide si
+alguien se queda. Antes, revísalos tú con la lista del 10/10 de SKILL.md y corrige.
+- **En tu Mac:** `npx hyperframes snapshot --at …` y `npx hyperframes render --end 3 -o renders/arranque-mudo.mp4` + `mix.sh`.
+- **En caja:** `node $SK/tools/reel.mjs frames 0,…` y `node $SK/tools/reel.mjs arranque 3`.
+
+Mensaje: «Esto es el arranque: los primeros 3 s con voz y música. La hoja son N cuadros del video completo. ¿Va así?»
+
+## ✅ Aprobación 3 — video final
+Se enseña el video con sus números (LUFS, cuadro 0, negros). No se publica sin el sí.
