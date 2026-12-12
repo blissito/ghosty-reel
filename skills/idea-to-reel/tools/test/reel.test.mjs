@@ -10,7 +10,7 @@ import { join, dirname } from "node:path";
 import { spawnSync } from "node:child_process";
 import { deflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { findRemoteRefs, wipeTimes, hasWipes, projectProblems, preflight, stripeOf, storyBeats, PLACEMENT_CHECK, WIPE_CHECK, hydrateTurnEnv } from "../reel.mjs";
+import { findRemoteRefs, wipeTimes, hasWipes, projectProblems, preflight, stripeOf, storyBeats, PLACEMENT_CHECK, WIPE_CHECK, hydrateTurnEnv, inlineLocalFiles } from "../reel.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const tmp = () => mkdtempSync(join(tmpdir(), "reel-test-"));
@@ -150,4 +150,21 @@ test("colocación: el aviso #__tapa no se reporta a sí mismo (bug #7)", { skip:
 test("cortinilla en SVG (polígono) que tapa todo pasa", { skip: !CHROME && "sin Chrome" }, async () => {
   const body = `<svg data-role="wipe" width="1080" height="1920" style="position:absolute;left:0;top:0"><polygon points="-300,0 1080,0 1380,1920 0,1920" fill="#0E1317"/></svg>`;
   assert.equal(await stripeOf(shot(page(body, WIPE_CHECK))), null);
+});
+
+test("bundle: los <script>/<link> locales fuera de assets/ van en línea (score.gen.js no se pierde)", () => {
+  const d = mkdtempSync(join(tmpdir(), "inline-"));
+  writeFileSync(join(d, "score.gen.js"), "window.SCORE={a:1};// </script> dentro");
+  writeFileSync(join(d, "estilo.css"), "body{color:red}");
+  const html = '<head><script src="assets/gsap.min.js"></script><script src="score.gen.js"></script>'
+    + '<script src="https://cdn.x/y.js"></script><script src="no-existe.js"></script>'
+    + '<link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="assets/a.css"></head>';
+  const out = inlineLocalFiles(html, d);
+  assert.match(out, /<script src="assets\/gsap.min.js"><\/script>/);
+  assert.match(out, /<script>\/\* score.gen.js \*\/\nwindow.SCORE=\{a:1\};\/\/ <\\\/script> dentro\n<\/script>/);
+  assert.doesNotMatch(out, /src="score.gen.js"/);
+  assert.match(out, /src="https:\/\/cdn.x\/y.js"/);
+  assert.match(out, /src="no-existe.js"/);
+  assert.match(out, /<style>\/\* estilo.css \*\/\nbody\{color:red\}\n<\/style>/);
+  assert.match(out, /href="assets\/a.css"/);
 });

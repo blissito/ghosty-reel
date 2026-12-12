@@ -171,13 +171,31 @@ async function sourceUrl(raw) {
   return publish(readFileSync(path), `mix-${basename(path)}`);
 }
 
+// La caja de video sólo recibe index.html, compositions/*.html y assets/ (plano): un <script src> o
+// <link rel=stylesheet> a un archivo local FUERA de assets/ (p. ej. score.gen.js en la raíz) se perdía y
+// la escena salía estática sin error (arranque de ghosty-lunes, 12-dic-2026). Se meten en línea.
+export function inlineLocalFiles(html, dir, read = (p) => readFileSync(p, "utf-8"), exists = existsSync) {
+  const local = (u) => u && !/^(?:[a-z][\w+.-]*:|\/\/|#)/i.test(u) && !/^(?:\.\/)?assets\//.test(u) && !u.split(/[?#]/)[0].split("/").includes("..");
+  const path = (u) => join(dir, u.split(/[?#]/)[0].replace(/^\.\//, ""));
+  return String(html)
+    .replace(/<script\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>\s*<\/script>/gi, (whole, a, u, b) => {
+      if (!local(u) || !exists(path(u))) return whole;
+      return `<script${(a + b).trimEnd()}>/* ${u} */\n${read(path(u)).replace(/<\/script/gi, "<\\/script")}\n</script>`;
+    })
+    .replace(/<link\b[^>]*>/gi, (tag) => {
+      const u = tag.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (!/\brel\s*=\s*["']?stylesheet/i.test(tag) || !local(u) || !exists(path(u))) return tag;
+      return `<style>/* ${u} */\n${read(path(u)).replace(/<\/style/gi, "<\\/style")}\n</style>`;
+    });
+}
+
 const ASSET_CACHE = ".gs-video-assets.json";
 const ASSET_TTL_MS = 6 * 24 * 3600_000; // las ligas firmadas duran 7 días
 export async function bundleProject(dir = ".") {
   const { createHash } = await import("node:crypto");
   const index = join(dir, "index.html");
   if (!existsSync(index)) throw new Error(`no hay index.html en ${dir}`);
-  const indexHtml = readFileSync(index, "utf-8");
+  const indexHtml = inlineLocalFiles(readFileSync(index, "utf-8"), dir);
   const scenes = [];
   const compDir = join(dir, "compositions");
   if (existsSync(compDir)) {
@@ -185,7 +203,7 @@ export async function bundleProject(dir = ".") {
       if (!f.endsWith(".html")) continue;
       const id = f.replace(/\.html$/i, "");
       if (!/^[\w-]+$/.test(id)) throw new Error(`escena con nombre inválido compositions/${f} (sólo letras, números, _ y -)`);
-      scenes.push({ id, html: readFileSync(join(compDir, f), "utf-8") });
+      scenes.push({ id, html: inlineLocalFiles(readFileSync(join(compDir, f), "utf-8"), dir) });
     }
   }
   const assets = [];
