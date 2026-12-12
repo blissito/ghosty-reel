@@ -76,8 +76,9 @@ fondo animado, la ilustración plana ni a Ghosty. Lo que sigue marcado «(estilo
   formas redondeadas, borde fino, sombra suave, sin gradiente ni grano, paleta de la marca) y luego `remove_background`
   para el PNG con alfa. El PNG se anima igual que un SVG (pop, flote, parallax, máscara) con GSAP/CSS. Lo simple y
   geométrico (flechas, checks, barras, subrayados) sigue en SVG. Nunca se genera a Ghosty ni los logos: van oficiales.
-  Cuestan centavos (≈ US$0.01–0.04 cada una), así que el tope es de estilo, no de dinero: hasta 8 por reel,
-  pensadas desde el guion (anótalas en `STORY.md`). **Una sola dirección de arte**: la primera imagen marca el
+  **Presupuesto por reel: $1–2 MXN** (a 1K cada imagen con su fondo quitado cuesta ≈ $0.20 MXN → 4–8 imágenes;
+  usa 1K salvo que el objeto llene la pantalla). Subir hasta **$5 MXN** sólo si una escena de verdad lo necesita, y
+  se anota el porqué en `STORY.md`; nunca como costumbre. Pensadas desde el guion (anótalas en `STORY.md`). **Una sola dirección de arte**: la primera imagen marca el
   estilo y todas las demás se piden con `style_urls: [<esa imagen>]` para que el reel no se vea parchado.
 - **La historia manda (primordial)**: antes de cualquier HTML va `STORY.md`. Lleva:
   - las 3 líneas: frase de apertura, frase de cierre y qué se lleva el espectador;
