@@ -14,11 +14,13 @@
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { createRequire } from "node:module";
 
-const SK = join(dirname(new URL(import.meta.url).pathname), "..");
-const TPL = join(SK, "templates", "datos");
-const require = createRequire(import.meta.url);
+// vive en tools/ (plugin) o junto a la plantilla en templates/datos/ (skill del CLI)
+const HERE = dirname(new URL(import.meta.url).pathname);
+const TPL = existsSync(join(HERE, "race.js")) ? HERE : join(HERE, "..", "templates", "datos");
+// race.js es un script de navegador con salida CommonJS: se evalúa a mano (un package.json con
+// "type": "module" más arriba haría que require() lo tratara como ESM y no exportara nada)
+const loadRace = () => { const m = { exports: {} }; new Function("module", "exports", readFileSync(join(TPL, "race.js"), "utf8"))(m, m.exports); return m.exports; };
 const [cmd = "help", ...rest] = process.argv.slice(2);
 const flag = (n) => { const i = rest.indexOf(`--${n}`); return i > -1 ? rest[i + 1] : null; };
 const dir = rest.find((a, i) => !a.startsWith("--") && !rest[i - 1]?.startsWith("--")) || ".";
@@ -56,7 +58,7 @@ function loadCfg(d) {
 
 function check(d, quiet) {
   const cfg = loadCfg(d);
-  const R = require(join(TPL, "race.js"));
+  const R = loadRace();
   let M; try { M = R.build(cfg); } catch (e) { die(e.message); }
   const errs = [], warn = [];
   if (!/\d{4}/.test(cfg.source)) warn.push("la fuente no dice cuándo se consultó (agrega «consultado el 12-dic-2026»)");
@@ -86,15 +88,16 @@ if (cmd === "new") {
   mkdirSync(join(dir, "compositions"), { recursive: true });
   for (const f of ["index.html", "race.config.json", "datos.csv"]) if (!existsSync(join(dir, f)) || f === "index.html") copyFileSync(join(TPL, f), join(dir, f));
   copyFileSync(join(TPL, "race.js"), join(dir, "assets", "race.js"));
+  if (!existsSync(join(dir, "assets", "rig.js"))) copyFileSync(join(TPL, "..", "ghosty", "rig.js"), join(dir, "assets", "rig.js"));
   // Ghosty (sólo estilo casa): el rig oficial con las acciones del cierre de la carrera
-  const gh = readFileSync(join(SK, "templates", "ghosty", "ghosty.html"), "utf8");
+  const gh = readFileSync(join(TPL, "..", "ghosty", "ghosty.html"), "utf8");
   const a = gh.indexOf("const DUR = 60;"), b = gh.indexOf("rig.finalize(DUR);");
   const outro = readFileSync(join(TPL, "ghosty-outro.js"), "utf8");
   writeFileSync(join(dir, "compositions", "ghosty.html"), gh.slice(0, a) + outro.trim() + "\n    " + gh.slice(b).replace('tl.set("#gh-layer", { opacity: 1 }, 0);', "// visible desde la entrada (arriba)"));
   console.log(`Listo: ${dir}. Pon tus datos en datos.csv (con fuente), edita race.config.json y corre: node $SK/tools/datos.mjs build ${dir}`);
 } else if (cmd === "build") {
   const cfg = loadCfg(dir);
-  let M; try { M = require(join(TPL, "race.js")).build(cfg); } catch (e) { die(e.message); }
+  let M; try { M = loadRace().build(cfg); } catch (e) { die(e.message); }
   writeFileSync(join(dir, "race.data.js"), `// GENERADO por datos.mjs build desde race.config.json + datos.${existsSync(join(dir, "datos.csv")) ? "csv" : "json"}. No editar a mano.\nwindow.RACE = ${JSON.stringify(cfg)};\n`);
   // data-duration del root y de Ghosty = duración de la carrera
   const p = join(dir, "index.html");
