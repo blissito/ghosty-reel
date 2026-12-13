@@ -627,8 +627,10 @@ async function main(cmd, args) {
     const times = String(positional[0] ?? "0").split(",").map(Number);
     if (!times.length || times.length > 24 || times.some((t) => !Number.isFinite(t) || t < 0)) throw new Error("frames: tiempos = lista de 1 a 24 segundos ≥ 0 separados por coma");
     const htmls = projectHtml(".");
+    // data-wipe-at="score": escenas de score.gen.json o del `window.SCORE = …` de score.gen.js.
     let score = null;
     try { score = JSON.parse(readFileSync("score.gen.json", "utf-8")); } catch {}
+    if (!score) try { score = JSON.parse(readFileSync("score.gen.js", "utf-8").match(/window\.SCORE\s*=\s*(\{[\s\S]*\})\s*;?\s*$/)?.[1] ?? "null"); } catch {}
     const wipes = wipeTimes(htmls, flag("--wipes"), score);
     const t0 = Date.now();
     const bundle = await bundleProject(".");

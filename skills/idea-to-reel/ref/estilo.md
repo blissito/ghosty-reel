@@ -57,7 +57,7 @@ mitad de abajo vacía ni todo apretado arriba.
 - **El glifo es el logo de la marca del reel** (sin repintar) **o el objeto protagonista de la escena que
   entra**. Nunca Ghosty cuando Ghosty ya sale en las escenas: se repite. La plantilla
   (`templates/composition/index.html`) ya trae la cortinilla con el logo (`assets/avatar.png`) y
-  `data-wipe-at="score"` (sus tiempos salen de `score.gen.json`).
+  `data-wipe-at="score"` (sus tiempos salen del score: `score.gen.json` o `score.gen.js`).
 - **Tapa las 4 esquinas.** Marca el elemento que tapa con `data-role="wipe"` y el segundo de su mitad con
   `data-wipe-at="7.45"` (si el tiempo sale del score en JS, pásalo con `reel.mjs frames … --wipes 7.45,15.2`).
   `frames` saca un cuadro en cada mitad (`frames/cortinillas/`) y falla con franja cian si una esquina queda al
