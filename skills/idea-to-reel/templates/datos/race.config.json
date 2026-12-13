@@ -1,0 +1,104 @@
+{
+  "mode": "line",
+  "aspect": "9:16",
+  "title": "Brasil vs. México: ¿quién manda en América Latina?",
+  "titleLines": 2,
+  "subtitle": "PIB en dólares, 1995–2025",
+  "source": "Fuente: Banco Mundial, PIB a precios corrientes en US$ (NY.GDP.MKTP.CD), consultado el 12-dic-2026 · mmd = miles de millones de dólares",
+  "sources": [
+    "https://api.worldbank.org/v2/country/MEX;BRA;ARG;COL;CHL/indicator/NY.GDP.MKTP.CD?format=json&date=1995:2025"
+  ],
+  "series": [
+    {
+      "id": "BRA",
+      "name": "Brasil",
+      "color": "#EDC75A",
+      "badge": "BR"
+    },
+    {
+      "id": "MEX",
+      "name": "México",
+      "color": "#8AD7C9",
+      "badge": "MX"
+    },
+    {
+      "id": "ARG",
+      "name": "Argentina",
+      "color": "#9A99EA",
+      "badge": "AR"
+    },
+    {
+      "id": "COL",
+      "name": "Colombia",
+      "color": "#E4AE8E",
+      "badge": "CO"
+    },
+    {
+      "id": "CHL",
+      "name": "Chile",
+      "color": "#F2F5F4",
+      "badge": "CL"
+    }
+  ],
+  "numbers": {
+    "div": 1000000000.0,
+    "decimals": 0,
+    "suffix": " mmd",
+    "locale": "es-MX"
+  },
+  "timing": {
+    "start": 0.4,
+    "race": 21,
+    "hold": 3,
+    "outro": 4.6,
+    "lead": 0.04
+  },
+  "slow": [
+    {
+      "at": "1999",
+      "factor": 0.55,
+      "span": 3
+    },
+    {
+      "at": "2006",
+      "factor": 0.6,
+      "span": 2
+    }
+  ],
+  "eras": [
+    {
+      "from": "1995",
+      "kicker": "1995–1998",
+      "label": "Brasil va al frente"
+    },
+    {
+      "from": "1998-10",
+      "kicker": "1999–2005",
+      "label": "México rebasa a Brasil"
+    },
+    {
+      "from": "2005-03",
+      "kicker": "2005–2011",
+      "label": "Brasil vuelve a la cima: 2,616 mmd (2011)"
+    },
+    {
+      "from": "2012",
+      "kicker": "2012–2019",
+      "label": "Brasil cae a 1,802 mmd en 2015"
+    },
+    {
+      "from": "2020",
+      "kicker": "2020–2025",
+      "label": "La brecha baja de 1,387 a 447 mmd"
+    }
+  ],
+  "theme": {
+    "bg": "#1E1D33",
+    "accent": "#9A99EA"
+  },
+  "cta": {
+    "text": "Crea tu propio Agente de IA",
+    "url": "ghosty.studio"
+  },
+  "sourceShort": "Fuente: Banco Mundial (NY.GDP.MKTP.CD)"
+}

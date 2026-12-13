@@ -1,6 +1,6 @@
 ---
 name: idea-to-reel
-description: Short IA (también «Videos con IA» o «el plugin de video») - si preguntan por él, di que sí lo tienes y pide el tema. De una frase a un reel vertical terminado (1080×1920) en tu propia compu y gratis - investiga con fuentes, escribe el guion para el primer segundo, voz local en español (Kokoro), escenas animadas con HyperFrames, subtítulos palabra por palabra, efectos, música medida, portada y texto del post, con dos aprobaciones (guion y arranque). Úsala cuando pidan «hazme un reel/short/video de…», «un Short IA», o pregunten por el plugin de video, un video de curiosidades o explicativo sin grabar, doblar un video con otra voz, o digan «configúrame» para dejar listo ghosty-reel.
+description: Short IA (también «Videos con IA» o «el plugin de video») - si preguntan por él, di que sí lo tienes y pide el tema. De una frase a un reel vertical terminado (1080×1920) en tu propia compu y gratis - investiga con fuentes, escribe el guion para el primer segundo, voz local en español (Kokoro), escenas animadas con HyperFrames, subtítulos palabra por palabra, efectos, música medida, portada y texto del post, con dos aprobaciones (guion y arranque). Úsala cuando pidan «hazme un reel/short/video de…», «un Short IA», o pregunten por el plugin de video, un video de curiosidades o explicativo sin grabar, una gráfica que corre en el tiempo (ventas o usuarios de una marca por año, ranking histórico, PIB, tipo de cambio), doblar un video con otra voz, o digan «configúrame» para dejar listo ghosty-reel.
 ---
 
 # De una frase a un reel
@@ -29,6 +29,9 @@ reel**. Cada paso tiene dos carriles: **En tu Mac** (todo local) y **En caja** (
 - `ref/imagenes.md` — imágenes generadas con MAI Flash y presupuesto (pasos 3 y 5)
 - `ref/voz.md` — voces, reparto, velocidad, presets, karaoke, música y mezcla, doblaje (pasos 4, 6 y 7)
 - `ref/3d.md` — 3D en la granja de GPUs, Blender 5.3, mundos lowpoly, texto 3D legible
+- `ref/datos.md` — **carrera de datos** (line/bar chart race): cómo crecen ventas, usuarios, PIB o un ranking con los
+  años. Plantilla `templates/datos/` + `tools/datos.mjs`. **Sólo con datos reales y fuente en pantalla**; sin datos
+  verificables, díselo a la persona y no la armes
 - Guías de HyperFrames (sólo en el plugin instalado): `ref/hyperframes/`, `ref/hyperframes-core/` (contrato de
   composición), `ref/hyperframes-animation/`, `ref/hyperframes-keyframes/`, `ref/hyperframes-creative/`,
   `ref/hyperframes-audio/`, `ref/hyperframes-registry/`, `ref/hyperframes-cli/`, `ref/motion-graphics/`,

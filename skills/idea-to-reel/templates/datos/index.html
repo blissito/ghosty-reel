@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <!-- Carrera de datos (line/bar chart race). Todo LOCAL en assets/. Los datos salen de race.data.js
+         (node $SK/tools/datos.mjs build): nunca edites los números aquí. -->
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/race.js"></script>
+    <script src="race.data.js"></script>
+    <style>
+      @font-face{font-family:Poppins;font-weight:600;src:url(assets/poppins-latin-600-normal.woff2) format("woff2")}
+      @font-face{font-family:Poppins;font-weight:700;src:url(assets/poppins-latin-700-normal.woff2) format("woff2")}
+      @font-face{font-family:Inter;font-weight:100 900;src:url(assets/inter-latin-wght-normal.woff2) format("woff2")}
+      *{box-sizing:border-box;margin:0;padding:0}
+      html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg,#1E1D33)}
+      #root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--bg,#1E1D33)}
+      /* fondo vivo (casa): formas planas que derivan lento; nunca fondo plano quieto */
+      #bg i{position:absolute;border-radius:50%;opacity:.07}
+      #race{position:absolute;left:0;top:0;width:1080px;height:1920px}
+      /* cierre: una idea grande + URL en una línea; x ≤ 920 (TikTok tapa x 930–1080 entre y 880–1400) */
+      #cta{position:absolute;left:440px;top:1010px;width:480px;visibility:hidden;font-family:Poppins,Inter,sans-serif;color:#F4F5FB}
+      #cta .n{font:700 54px/1.08 Poppins}
+      #cta .u{display:inline-block;margin-top:22px;padding:12px 30px;border-radius:40px;background:#9A99EA;color:#191A20;font:700 38px Poppins;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+      #cta .s{margin-top:22px;font:500 20px Inter;color:#A9A8C9}
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="29.00">
+      <div id="bg" data-role="bg"><i style="left:-160px;top:180px;width:620px;height:620px;background:#9A99EA"></i><i style="left:640px;top:980px;width:560px;height:560px;background:#8AD7C9"></i><i style="left:300px;top:1500px;width:480px;height:480px;background:#EDC75A"></i></div>
+      <div id="race" data-role="hero"></div>
+      <div id="cta"><div class="n" id="ctaN"></div><div class="u" id="ctaU"></div><div class="s" id="ctaS"></div></div>
+      <!-- Ghosty (sólo estilo casa: contenido de Ghosty o FixterGeek). Para otra marca, borra esta línea. -->
+      <div id="ghosty" data-composition-id="ghosty" data-composition-src="compositions/ghosty.html" data-start="0" data-duration="29.00" data-track-index="2" data-track-kind="graphics" data-width="1080" data-height="1920" style="z-index:20"></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const R = window.RACE;
+      document.documentElement.style.setProperty("--bg", (R.theme && R.theme.bg) || "#1E1D33");
+      const tl = gsap.timeline({ paused: true });
+      const race = DataRace.mount(document.querySelector("#race"), R, tl);
+
+      // fondo: deriva lenta y finita (seek-safe, sin bucles infinitos)
+      document.querySelectorAll("#bg i").forEach((el, i) => {
+        tl.fromTo(el, { x: 0, y: 0 }, { x: [60, -70, 50][i], y: [90, -60, -80][i], duration: race.D, ease: "sine.inOut", immediateRender: false }, 0);
+      });
+
+      // cierre (timing.outro > 0): la gráfica se encoge hacia arriba, entra la idea grande y Ghosty (compositions/ghosty.html)
+      const T0 = race.holdEnd;
+      if (R.timing && R.timing.outro && R.cta) {
+        document.querySelector("#ctaN").textContent = R.cta.text;
+        document.querySelector("#ctaU").textContent = R.cta.url;
+        document.querySelector("#ctaS").textContent = R.sourceShort || "";
+        tl.to("#race", { scale: 0.6, y: 0, transformOrigin: "540px 250px", duration: 0.7, ease: "power3.inOut" }, T0);
+        tl.set("#cta", { visibility: "visible" }, T0 + 0.6);
+        tl.fromTo("#cta .n", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.6)", immediateRender: false }, T0 + 0.6);
+        tl.fromTo("#cta .u", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, ease: "back.out(2)", immediateRender: false }, T0 + 0.95);
+        tl.fromTo("#cta .s", { opacity: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, T0 + 1.2);
+      }
+      window.__timelines.main = tl;
+    </script>
+  </body>
+</html>
