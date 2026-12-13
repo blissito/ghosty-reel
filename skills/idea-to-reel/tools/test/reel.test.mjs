@@ -10,7 +10,7 @@ import { join, dirname } from "node:path";
 import { spawnSync } from "node:child_process";
 import { deflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { findRemoteRefs, wipeTimes, hasWipes, projectProblems, preflight, stripeOf, storyBeats, PLACEMENT_CHECK, WIPE_CHECK, hydrateTurnEnv, inlineLocalFiles } from "../reel.mjs";
+import { findRemoteRefs, wipeTimes, hasWipes, projectProblems, preflight, stripeOf, storyBeats, PLACEMENT_CHECK, WIPE_CHECK, hydrateTurnEnv, inlineLocalFiles, HOLD_CHECK, holdsOf, storyProblems, maxBeats, deliveredSummary } from "../reel.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const tmp = () => mkdtempSync(join(tmpdir(), "reel-test-"));
@@ -67,7 +67,10 @@ test("preflight: el rig de Ghosty sólo se exige con «Estilo: casa»", () => {
 
 test("storyBeats: frase literal y tiempo por beat", () => {
   const b = storyBeats(`| Beat | Tiempo aprox. | Lo que se ve | Frase literal |\n|---|---|---|---|\n| hook | 0–3 s | un rayo | ¿Viste un rayo? |\n| x | | | — |`);
-  assert.deepEqual(b, [{ id: "hook", start: 0, end: 3, text: "¿Viste un rayo?", voice: "" }]);
+  assert.deepEqual(b, [{ id: "hook", start: 0, end: 3, text: "¿Viste un rayo?", voice: "", armed: null, still: null }]);
+  const t = storyBeats(`| Beat | Tiempo | Lo que se ve | Armado hasta | Quieta hasta | Frase literal |\n|---|---|---|---|---|---|\n| hook | 0–5 s | rayo | 1.8 s | 4.6 s | ¿Viste un rayo? |\n| dato | 5–10 s | nube | 7.9 s | 9.6 s | La nube se carga. |`);
+  assert.deepEqual(t.map((x) => [x.armed, x.still]), [[1.8, 4.6], [7.9, 9.6]]);
+  assert.ok(storyProblems(`| Beat | Tiempo | Lo que se ve | Armado hasta | Quieta hasta | Frase literal |\n|---|---|---|---|---|---|\n| dato | 5–10 s | nube | 7.9 s | 9.6 s | La nube se carga. |`).some((p) => /1\.7 s de lectura/.test(p)));
 });
 
 test("hydrateTurnEnv: busca .gs-turn.json hacia arriba y no pisa lo que ya está (salvo claves del turno)", () => {
@@ -167,4 +170,82 @@ test("bundle: los <script>/<link> locales fuera de assets/ van en línea (score.
   assert.match(out, /src="no-existe.js"/);
   assert.match(out, /<style>\/\* estilo.css \*\/\nbody\{color:red\}\n<\/style>/);
   assert.match(out, /href="assets\/a.css"/);
+});
+
+// ── Tiempo de lectura: cada escena quieta ≥ 2.5 s antes de su cortinilla (HOLD_CHECK + holdsOf) ──
+const GSAP = join(HERE, "../../templates/composition/assets/gsap.min.js");
+const timeline = (body, script, dur = 9) => `<!doctype html><html><head><script src="file://${GSAP}"></script>
+  <style>*{margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#fdf6ee}</style></head>
+  <body><div id="root" data-composition-id="main" data-start="0" data-duration="${dur}">${body}</div>
+  <script>window.__timelines={};const tl=gsap.timeline({paused:true});${script};window.__timelines.main=tl;</script>${HOLD_CHECK}</body></html>`;
+const STAGE = `<div data-role="bg" id="bg"></div><div id="a" data-role="hero"></div><div id="b"></div><div id="kara"><i id="w0_0">hola</i></div>
+  <div id="gh-layer"><svg id="gh-stage"><g id="gBody"></g></svg></div><div id="wipe" data-role="wipe"><i></i><i></i></div>`;
+
+test("tiempo quieto: escena que se arma tarde falla y la que respira pasa", { skip: !CHROME && "sin Chrome" }, async () => {
+  // Escena 1 termina de armarse en 1.1 s y su cortinilla entra en 2.0 → 0.9 s quieta (falla).
+  // Escena 2 se arma hasta 3.1 s y su cortinilla entra en 6.0 → 2.9 s (pasa). Final: 9 − 6.8 = 2.2 s (falla).
+  const script = `tl.fromTo("#a",{opacity:0},{opacity:1,duration:0.3},0.8);
+    tl.fromTo("#wipe i",{y:2000},{y:0,duration:0.3,stagger:0.05},2.0);tl.to("#wipe i",{y:-2000,duration:0.3},2.4);
+    tl.fromTo("#b",{scale:0},{scale:1,duration:0.4},2.7);
+    tl.fromTo("#wipe i",{y:2000},{y:0,duration:0.3},6.0);tl.to("#wipe i",{y:-2000,duration:0.3},6.4);
+    tl.fromTo("#a",{x:-50},{x:0,duration:0.3},6.5);`;
+  const r = await holdsOf(shot(timeline(STAGE, script)));
+  assert.deepEqual(r.holds.map((h) => [h.scene, h.hold, h.final]), [[1, 0.9, false], [2, 2.9, false], [3, 2.2, true]]);
+});
+
+test("tiempo quieto: fondo, Ghosty, karaoke y bucles no cuentan como «armado»", { skip: !CHROME && "sin Chrome" }, async () => {
+  const script = `tl.fromTo("#a",{opacity:0},{opacity:1,duration:0.3},0.2);
+    tl.to("#bg",{x:300,duration:9},0);                       // deriva del fondo todo el video
+    tl.to("#gBody",{y:-20,duration:0.4,yoyo:true,repeat:1},3.5); // Ghosty actúa justo antes de la cortinilla
+    tl.set("#w0_0",{color:"#f00"},3.8);                       // karaoke palabra por palabra
+    tl.to("#b",{rotation:10,duration:0.5,yoyo:true,repeat:5},0.5); // bucle de vida sobre un objeto
+    tl.fromTo("#wipe i",{y:2000},{y:0,duration:0.3},4.0);tl.to("#wipe i",{y:-2000,duration:0.3},4.4);
+    tl.fromTo("#b",{opacity:0},{opacity:1,duration:0.3},4.5);`;
+  const r = await holdsOf(shot(timeline(STAGE, script, 8)));
+  assert.equal(r.holds[0].hold, 3.5);
+  assert.ok(r.holds[1].final && r.holds[1].hold >= 3);
+});
+
+test("tiempo quieto: sin línea de tiempo o sin cortinilla en ella es error, no ✓", { skip: !CHROME && "sin Chrome" }, async () => {
+  const none = `<!doctype html><html><body style="margin:0;width:1080px;height:1920px">${STAGE}${HOLD_CHECK}</body></html>`;
+  assert.match((await holdsOf(shot(none))).error, /línea de tiempo/);
+  const noWipe = timeline(STAGE, `tl.fromTo("#a",{opacity:0},{opacity:1,duration:0.3},0.2)`);
+  assert.match((await holdsOf(shot(noWipe))).error, /ninguna cortinilla/);
+});
+
+test("guion: beats por duración, voz de la casa y URLs en la voz", () => {
+  assert.deepEqual([30, 45, 60].map(maxBeats), [6, 8, 10]);
+  const row = (i, a, b, voz, f) => `| b${i} | ${a}–${b} s | objeto | ${voz} | ${f} |`;
+  const head = "| Beat | Tiempo | Lo que se ve | Voz | Frase literal |\n|---|---|---|---|---|\n";
+  const nine = head + Array.from({ length: 9 }, (_, i) => row(i, i * 3.4, (i + 1) * 3.4, "em_santa", "Una frase concreta.")).join("\n");
+  assert.ok(storyProblems(nine).some((p) => /9 beats en 31 s; el máximo es 6/.test(p)));
+  const dora = head + row(1, 0, 5, "ef_dora", "¿Vendes por WhatsApp?");
+  assert.ok(storyProblems(dora).some((p) => /ef_dora: la voz es em_santa/.test(p)));
+  assert.deepEqual(storyProblems("Voz pedida por la persona: «quiero voz de mujer»\n" + dora), []);
+  const url = head + row(1, 0, 5, "", "Entra a formmy.app/tienda-en-linea hoy.");
+  assert.ok(storyProblems(url).some((p) => /trae una URL/.test(p)));
+  assert.deepEqual(storyProblems(head + row(1, 0, 5, "", "Entra a formmy punto app hoy. Son las 7 p.m. y cuesta 1.5 pesos.")), []);
+});
+
+test("verify: resume la verificación del MP4 entregado", () => {
+  const job = { state: "done", url: "https://x/final.mp4", detail: { verify: { problems: [], lufs: -15.7, startTimes: [{ type: "video", start: 0 }, { type: "audio", start: 0 }], blackSegments: [], durationSeconds: 30.6 } } };
+  assert.deepEqual(deliveredSummary(job), { state: "done", url: "https://x/final.mp4", durationSeconds: 30.6, lufs: -15.7, startTime: 0, frame0Ok: true, blackSegments: [], problems: [] });
+  assert.equal(deliveredSummary({ state: "done", detail: {} }).problems.length, 1);
+  assert.equal(deliveredSummary({ state: "running" }).problems.length, 0);
+});
+
+test("plantilla: la cortinilla tapa las 4 esquinas, sella con el logo (no Ghosty) y deja medir el tiempo quieto", { skip: !CHROME && "sin Chrome" }, async () => {
+  const TPL = join(HERE, "../../templates/composition");
+  const tpl = readFileSync(join(TPL, "index.html"), "utf-8");
+  assert.match(tpl, /<img id="wipeGlyph" src="assets\/avatar\.png"/, "el glifo es el logo de la marca");
+  assert.doesNotMatch(tpl.match(/<div id="wipe"[\s\S]*?<\/div>/)[0], /ghosty|gBody|rig/i, "Ghosty no sella el corte");
+  const score = { scenes: [{ id: "hook", t0: 0, t1: 6 }, { id: "explica", t0: 6, t1: 12 }, { id: "cierre", t0: 12, t1: 18 }], T: {}, caps: [], endCard: null };
+  assert.deepEqual(wipeTimes([["index.html", tpl]], "", score), [6.05, 12.05]);
+  const html = tpl.replaceAll('src="assets/', `src="file://${TPL}/assets/`).replace('<script src="score.gen.js"></script>', `<script>window.SCORE=${JSON.stringify(score)}</script>`)
+    .replace("</body>", `<script>window.__timelines.main.seek(6.05)</script>${WIPE_CHECK}${HOLD_CHECK}</body>`);
+  const png = shot(html);
+  assert.equal(await stripeOf(png), null, "la cortinilla de la plantilla tapa las 4 esquinas");
+  const r = await holdsOf(png);
+  assert.equal(r.holds[0].hold, 5.6, "escena 1 vacía: quieta desde 0 hasta que entra la cortinilla (6 − 0.4)");
+  assert.ok(r.holds.length >= 2 && r.holds.every((h) => h.hold >= 2.5), JSON.stringify(r.holds));
 });

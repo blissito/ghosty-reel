@@ -26,7 +26,11 @@ siempre. Composición distinta en cada reel.
   con el cuerpo. Usa `rig.cues` para los SFX.
 - **(casa) En tu Mac `verify.sh` lo mide**: fondo animado (diferencia de píxeles entre 1 s y 8 s; `BG_BOX=w:h:x:y`
   si la esquina de arriba a la izquierda no es fondo), color dominante (`BG_HEX`) y Ghosty quieto > 1.2 s.
-- **Cada escena lleva un objeto concreto** (no un diagrama, nunca una tarjeta de puro texto). GSAP dentro de
+- **Cada escena lleva un objeto concreto** protagonista y grande (no un diagrama, nunca una tarjeta de puro
+  texto, nunca una escena casi vacía).
+- **Estilo de una marca ajena** (paleta, tipografía, formas de su página): se toma de su sitio, pero **Ghosty
+  sigue siendo el oficial** (`https://formmy.app/logo.png` o el vector del rig), nunca el avatar o ilustración de
+  esa página (p. ej. el círculo lavanda de `formmy.app/home/ghosty-avatar.svg`). GSAP dentro de
   `<svg>`: `svgOrigin`, no `transformOrigin`.
 - **Todo local**: GSAP, fuentes e imágenes en `assets/` (plano, nombrado `assets/<archivo>`). `reel.mjs`
   rechaza `<script src="https://…">`, Google Fonts o cualquier `url(https://…)`: la caja de video no tiene CDN.
@@ -42,9 +46,18 @@ mitad de abajo vacía ni todo apretado arriba.
 
 ## Escenas que se ven y cortinillas
 
-- Cada escena queda **completa y quieta ≥ 2.5 s** antes de su cortinilla. SFX en cada animación.
+- Cada escena queda **completa y quieta ≥ 2.5 s** después de que entra su último elemento, antes de su
+  cortinilla (y la última, antes del final). SFX en cada animación. **`reel.mjs frames` lo mide** en la línea de
+  tiempo de GSAP (`window.__timelines`): «armado» = el último tween de la escena que termina antes de la
+  cortinilla. No cuentan el fondo (`data-role="bg"`), Ghosty (`#gh-layer`), el karaoke (`#kara`, `.cap`,
+  `data-role="captions"`), los bucles de vida (`repeat`) ni derivas de más de 4 s. Si falla dice «Escena N: sólo
+  X s quieta antes de la cortinilla (mínimo 2.5)»: adelanta entradas o recorta texto/beats.
 - **Cortinilla de 0.6–0.9 s** con mecánica de la piel (rebanadas sesgadas con `back.out`, máscara
   tipográfica, zoom-punch, glitch de slices) y un glifo enorme que sella el corte. Nunca corte seco ni crossfade.
+- **El glifo es el logo de la marca del reel** (sin repintar) **o el objeto protagonista de la escena que
+  entra**. Nunca Ghosty cuando Ghosty ya sale en las escenas: se repite. La plantilla
+  (`templates/composition/index.html`) ya trae la cortinilla con el logo (`assets/avatar.png`) y
+  `data-wipe-at="score"` (sus tiempos salen de `score.gen.json`).
 - **Tapa las 4 esquinas.** Marca el elemento que tapa con `data-role="wipe"` y el segundo de su mitad con
   `data-wipe-at="7.45"` (si el tiempo sale del score en JS, pásalo con `reel.mjs frames … --wipes 7.45,15.2`).
   `frames` saca un cuadro en cada mitad (`frames/cortinillas/`) y falla con franja cian si una esquina queda al

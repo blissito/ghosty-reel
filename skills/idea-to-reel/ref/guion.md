@@ -1,5 +1,10 @@
 # Guion: la historia manda
 
+> **⏱ Tiempo de lectura antes que todo:** cada escena queda **completa y quieta ≥ 2.5 s** después de que entra
+> su último elemento, antes de su cortinilla (0.6–0.9 s). Máximo **6 beats en 30 s, 8 en 45, 10 en 60**. Si no
+> cabe, se recorta texto o beats, nunca el tiempo de lectura. `reel.mjs` lo comprueba en STORY.md (beats y
+> columnas) y en la línea de tiempo (`frames`).
+
 La historia es el producto; los efectos la sirven. **Nada de HTML, voz, cuadros ni render antes de que la
 persona apruebe `STORY.md`** (`reel.mjs` lo rechaza sin la línea de aprobación). Un minuto cuenta una historia
 completa; no es un demo de efectos.
@@ -10,7 +15,9 @@ completa; no es un demo de efectos.
 2. `Estilo: <id>` (catálogo en `$SK/templates/estilos/ESTILOS.md`; ver `ref/estilo.md`).
 3. **3 líneas:** frase con la que abre · frase con la que cierra · qué se lleva el espectador sobre la marca.
 4. **Guion por beat** en tabla: beat · tiempo · lo que se ve (objeto concreto) · **imagen** (qué se genera con
-   MAI Flash, o «—») · frase literal (voz y subtítulo). Columna opcional «Voz» por beat (`am_michael en-us`).
+   `generate_image`, o «—») · **armado hasta** (segundo en que entra el último elemento) · **quieta hasta**
+   (segundo en que entra la cortinilla; ≥ 2.5 s después) · frase literal (voz y subtítulo). Columna opcional
+   «Voz» por beat (`am_michael en-us`).
 5. **Reparto** (`Personaje | Voz | Preset | Nota`) si hay más de una voz (`ref/voz.md`).
 6. Con el sí: `Aprobado por la persona: <fecha> «<lo que respondió, literal>»` al inicio de una línea.
 
@@ -23,7 +30,14 @@ completa; no es un demo de efectos.
 - **Clímax en el orden real** del proceso (p. ej. pago → «cerró una venta»).
 - **Nunca cerrar contra la marca.**
 - **CTA con verbo, URL y fecha** si aplica; por defecto «Crea tu propio Agente de IA en ghosty.studio».
-- **Duración: 30–60 s**, 8–12 frases, ≥ 3 escenas; el dato más fuerte antes del segundo 3.
+- **Duración: 30–60 s**, ≥ 3 escenas y **máximo 6 beats en 30 s (8 en 45, 10 en 60)**; el dato más fuerte
+  antes del segundo 3.
+- **Cada escena con un objeto concreto protagonista**, grande; ninguna escena casi vacía (pasó con «Mercado
+  Pago»: un logo chico al centro no es escena; va el objeto: la terminal, el celular con el cobro, el ticket).
+- **URLs en la voz:** se escriben como se dicen («formmy punto app») o se evitan («en su propia dirección»);
+  la URL completa va sólo en pantalla. `reel.mjs voz` rechaza una frase con URL.
+- **Voz `em_santa` es-419** siempre; otra sólo si la persona la pide, con la línea
+  `Voz pedida por la persona: <lo que dijo>` en STORY.md (sin ella `reel.mjs` la rechaza).
 
 ## Diálogo dictado o texto literal
 

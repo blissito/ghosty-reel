@@ -36,6 +36,10 @@
       .card .chip{font:600 21px Inter;color:#c2410c;background:var(--accent2);border-radius:40px;padding:4px 16px}
       .card .b{flex:none;background:var(--accent);color:#fff;font:700 30px Inter;border-radius:44px;padding:20px 30px;box-shadow:0 6px 16px rgba(255,90,31,.35)}
       .link{margin:36px auto 0;width:max-content;max-width:860px;background:var(--pill);border:4px solid var(--hi);border-radius:36px;padding:18px 40px;color:var(--hi);font:700 38px Poppins;white-space:nowrap;visibility:hidden}
+      /* cortinilla: rebanadas sesgadas más largas que el cuadro (tapan las 4 esquinas) + glifo enorme al centro */
+      #wipe{position:absolute;inset:0;pointer-events:none;z-index:50}
+      #wipe i{position:absolute;top:-300px;width:330px;height:2520px;transform:translateY(2700px) skewX(-14deg)}
+      #wipeGlyph{position:absolute;left:340px;top:760px;width:400px;height:400px;object-fit:contain;opacity:0;filter:drop-shadow(0 10px 24px rgba(40,8,0,.22))}
     </style>
   </head>
   <body>
@@ -46,6 +50,11 @@
       <div class="scene" id="s-hook"></div>
       <div class="scene" id="s-explica"></div>
       <div class="scene" id="s-cierre"></div>
+
+      <!-- Cortinilla entre escenas. El glifo que sella el corte es el LOGO de la marca del reel (assets/avatar.png
+           = el logo de quien publica, sin repintar) o el objeto protagonista de la escena que entra. Nunca Ghosty si
+           Ghosty ya sale en las escenas: se repite. data-wipe-at="score" = sus tiempos salen de score.gen.json. -->
+      <div id="wipe" data-role="wipe" data-wipe-at="score"><i style="left:-412px;background:var(--accent)"></i><i style="left:-177px;background:var(--hi)"></i><i style="left:58px;background:var(--accent2)"></i><i style="left:293px;background:var(--accent)"></i><i style="left:528px;background:var(--hi)"></i><i style="left:763px;background:var(--accent2)"></i><i style="left:998px;background:var(--accent)"></i><img id="wipeGlyph" src="assets/avatar.png" alt="" /></div>
 
       <div id="kara"></div>
       <div id="end">
@@ -97,6 +106,17 @@
       });
 
       // ---- aquí van las animaciones de cada escena, cada una en su cue: pop("#algo", T.bolt) ----
+      // REGLA: cada escena queda completa y QUIETA ≥ 2.5 s antes de su cortinilla (reel.mjs frames lo mide en esta
+      // línea de tiempo y no da ✓ si no). Las entradas de una escena terminan, a más tardar, 2.5 s antes de s.t1 − 0.4.
+
+      // cortinillas: entran en t0 − 0.4 (back.out), el glifo sella el corte y salen hacia arriba; ~0.8 s en total
+      SC.scenes.slice(1).forEach((s) => {
+        const b = s.t0;
+        tl.fromTo("#wipe i", { y: 2700, skewX: -14 }, { y: 0, skewX: -14, duration: 0.32, ease: "back.out(1.4)", stagger: { each: 0.02, from: "center" }, immediateRender: false }, b - 0.4);
+        tl.fromTo("#wipeGlyph", { scale: 0.4, opacity: 0, rotation: -12 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.26, ease: "back.out(2)", immediateRender: false }, b - 0.2);
+        tl.to("#wipeGlyph", { scale: 1.15, opacity: 0, duration: 0.18, ease: "power2.in" }, b + 0.12);
+        tl.to("#wipe i", { y: -2700, duration: 0.3, ease: "power2.in", stagger: { each: 0.02, from: "center" } }, b + 0.12);
+      });
 
       // cierre: tarjeta y luego la pastilla del link
       if (E && T.card != null) { pop("#end", T.card, 1.6, 0.85); pop("#endLink", T.card + 1.2, 2, 0.7); }

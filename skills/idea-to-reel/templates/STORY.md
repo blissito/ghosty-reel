@@ -19,13 +19,18 @@ Estilo: <id de templates/estilos/ESTILOS.md; «casa» sólo para FixterGeek o Gh
 Cada frase se entiende sola: nada de «eso», «lo anterior», pronombres que apunten a otra frase.
 Primer segundo = la frase que detiene el scroll. El dato más fuerte va antes del segundo 3.
 
-Columna «Imagen»: qué objeto se genera con MAI Flash en estilo plano (ver `ref/imagenes.md`; $1–2 MXN por reel) o «—».
+Columna «Imagen»: qué objeto se genera con `generate_image` (MAI Flash) en estilo plano (ver `ref/imagenes.md`;
+$1–2 MXN por reel) o «—». Nunca fotos de bancos de stock.
 
-| Beat | Tiempo aprox. | Lo que se ve (objeto concreto, no diagrama) | Imagen | Frase literal (voz y subtítulo) |
-|---|---|---|---|---|
-| hook | 0–3 s | | | |
-| … | | | | |
-| cierre | | | | CTA con verbo + URL |
+**Tiempo de lectura:** «Armado hasta» = segundo en que entra el último elemento de la escena; «Quieta hasta» =
+segundo en que entra su cortinilla. Entre los dos van **≥ 2.5 s**. Máximo **6 beats en 30 s** (8 en 45, 10 en 60).
+Si no cabe, se recorta texto o beats, nunca el tiempo de lectura.
+
+| Beat | Tiempo aprox. | Lo que se ve (objeto concreto, no diagrama) | Imagen | Armado hasta | Quieta hasta | Frase literal (voz y subtítulo) |
+|---|---|---|---|---|---|---|
+| hook | 0–5 s | | | | | |
+| … | | | | | | |
+| cierre | | | | | | CTA con verbo; la URL se dice como se lee («formmy punto app») y completa va sólo en pantalla |
 
 ## Datos y fuentes
 Cada número o afirmación del guion tiene su fila en `FUENTES.md`. Lo que no tenga fuente se quita o se

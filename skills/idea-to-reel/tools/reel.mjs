@@ -19,6 +19,8 @@
 //   node $SK/tools/reel.mjs granja <carpeta> <scene.py> <desde> <hasta> [fps] [samples] → 3D en la granja de GPUs → MP4
 //   node $SK/tools/reel.mjs blender <carpeta> [entry] [maxMin]   → 3D en un pod GPU (respaldo)
 //   node $SK/tools/reel.mjs status <jobId>
+//   node $SK/tools/reel.mjs verify [jobId]            → números del MP4 entregado (LUFS, negros, start_time, cuadro 0);
+//                                                       sin jobId usa el último render/arranque. Sale 5 si hay problemas.
 //   node $SK/tools/reel.mjs unpack <url> <carpeta>    → abre el .tgz de Blender (out/)
 // Corre desde la carpeta del proyecto (la que tiene index.html y STORY.md).
 //
@@ -86,10 +88,12 @@ export function findRemoteRefs(html) {
   return [...new Set(found)];
 }
 
-/** Segundos de la mitad de cada cortinilla: data-wipe-at="…" en el HTML más los de --wipes. */
-export function wipeTimes(htmls, extra = "") {
+/** Segundos de la mitad de cada cortinilla: data-wipe-at="…" en el HTML más los de --wipes. Con
+ *  data-wipe-at="score" (la plantilla) salen de score.gen.json: un corte en cada t0 de escena, mitad en t0 + 0.05. */
+export function wipeTimes(htmls, extra = "", score = null) {
   const t = [];
   for (const [, h] of htmls) for (const m of h.matchAll(/data-wipe-at\s*=\s*["']?([\d.]+)/g)) t.push(Number(m[1]));
+  if (score?.scenes && htmls.some(([, h]) => /data-wipe-at\s*=\s*["']score["']/.test(h))) for (const s of score.scenes.slice(1)) t.push(+(Number(s.t0) + 0.05).toFixed(2));
   for (const x of String(extra || "").split(",")) if (x.trim()) t.push(Number(x));
   return [...new Set(t.filter((x) => Number.isFinite(x) && x >= 0))].sort((a, b) => a - b);
 }
@@ -120,6 +124,7 @@ export function preflight(dir = ".") {
     const rows = story.split("\n").filter((l) => l.startsWith("|") && !/^\|[\s:|-]+\|?\s*$/.test(l));
     if (rows.length < 4) problems.push("STORY.md: falta el guion por beat (tabla: tiempo | lo que se ve | frase literal)");
     if (/tu [^.?!]{1,40} ya hace/i.test(story)) problems.push("STORY.md abre/usa el cliché «Tu X ya hace Y»: abre con una pregunta directa al espectador");
+    problems.push(...storyProblems(story));
   }
   const all = projectHtml(dir);
   const text = all.map(([, h]) => h).join("\n");
@@ -304,12 +309,45 @@ else C.forEach(function(c){var hit=document.elementsFromPoint(c[0],c[1]).some(fu
  if(!hit)probs.push('la cortinilla no tapa la esquina '+c[2])});
 tapa(probs,'${STRIPE.wipe}')}
 chk();setInterval(chk,40)})();</script>`;
+// Tiempo de lectura (regla de bliss, 28-nov-2026): cada escena queda QUIETA y completa ≥ 2.5 s después de que
+// entra su último elemento, antes de su cortinilla (y la última, antes del final). Se mide en la línea de tiempo de
+// GSAP (window.__timelines), no a ojo: cortinilla = tweens sobre data-role="wipe" (agrupados si se tocan);
+// «armado» = el último tween que termina antes de la cortinilla. No cuentan: fondo (data-role="bg"), Ghosty
+// (#gh-layer, data-role="ghosty"), karaoke (#kara, .cap, data-role="captions"), bucles (repeat ≠ 0, son vida, no
+// entrada) ni derivas largas (> 4 s). El resultado viaja en el PNG: un cuadrito de 24 px por escena en y 30–54
+// con rgb(round(s × 20), 165, 90) (92 = la última escena; 200 = sin línea de tiempo; 230 = sin cortinilla en ella).
+export const MIN_HOLD = 2.5;
+export const HOLD_CHECK = `<script>(function(){var MIN=${MIN_HOLD};
+var SKIP='[data-role="bg"],[data-role="ghosty"],[data-role="captions"],#gh-layer,#gh-stage,#kara,[id^="__"]',CAP=/kara|caption|subt|^cap\\d|^w\\d+_\\d+$/i;
+function cls(n){return typeof n.className==='string'?n.className:(n.className&&n.className.baseVal)||''}
+function ambient(e){if(e.closest(SKIP))return true;for(var n=e;n&&n.nodeType===1;n=n.parentElement)if(CAP.test(n.id||'')||CAP.test(cls(n)))return true;return false}
+function isWipe(e){return !!e.closest('[data-role="wipe"]')}
+function collect(tl,off,out,seen){tl.getChildren(false,true,true).forEach(function(c){var s=off+c.startTime();if(c.getChildren){collect(c,s,out,seen);return}if(seen.has(c))return;seen.add(c);
+ var tg=(c.targets()||[]).filter(function(x){return x&&x.nodeType===1});if(!tg.length)return;var d=c.totalDuration();out.push({s:s,e:s+d,d:d,rep:c.repeat(),tg:tg})})}
+function paint(blocks,probs){var b=document.getElementById('__hold');if(!b){b=document.createElement('div');b.id='__hold';b.style.cssText='position:fixed;left:0;top:30px;z-index:99999;pointer-events:none;display:flex';document.body.appendChild(b)}
+ b.innerHTML=blocks.map(function(c){return '<i style="display:block;width:24px;height:24px;background:rgb('+c[0]+',165,'+c[1]+')"></i>'}).join('');
+ if(probs.length){var t=document.getElementById('__holdmsg')||document.createElement('div');t.id='__holdmsg';t.style.cssText='position:fixed;left:0;right:0;top:980px;z-index:99999;pointer-events:none;background:#e11d48;color:#fff;font:700 34px sans-serif;padding:10px 16px';t.innerHTML=probs.join('<br>');document.body.appendChild(t)}}
+function run(){var T=window.__timelines;var keys=T?Object.keys(T).filter(function(k){return T[k]&&T[k].getChildren}):[];if(!keys.length)return false;
+ keys.sort(function(a,b){return (b==='main')-(a==='main')});var tw=[],seen=new Set();
+ keys.forEach(function(k){var host=k==='main'?null:document.querySelector('[data-composition-id="'+k+'"]');collect(T[k],host?(+host.getAttribute('data-start')||0):0,tw,seen)});
+ var cl=[];tw.filter(function(x){return x.tg.some(isWipe)}).sort(function(a,b){return a.s-b.s}).forEach(function(x){var l=cl[cl.length-1];if(l&&x.s<=l.e+0.35)l.e=Math.max(l.e,x.e);else cl.push({s:x.s,e:x.e})});
+ cl=cl.filter(function(c){return c.e-c.s>=0.15});
+ if(!cl.length){paint([[0,230]],[]);return true}
+ var C=tw.filter(function(x){return x.rep===0&&x.d<=4&&!x.tg.some(isWipe)&&x.tg.some(function(e){return !ambient(e)})});
+ var root=document.querySelector('[data-composition-id="main"]')||document.querySelector('[data-duration]');var dur=root?+root.getAttribute('data-duration'):0;
+ var ends=cl.map(function(c){return c.s}).concat(dur>cl[cl.length-1].e?[dur]:[]),blocks=[],probs=[];
+ ends.forEach(function(ws,i){var lo=i?cl[i-1].e:0,last=lo;C.forEach(function(x){if(x.e>lo-0.001&&x.s<ws-0.05)last=Math.max(last,Math.min(x.e,ws))});
+  var hold=Math.max(0,ws-last),fin=i===cl.length;blocks.push([Math.min(255,Math.round(hold*20)),fin?92:90]);
+  if(hold<MIN)probs.push('Escena '+(i+1)+': sólo '+hold.toFixed(1)+' s quieta antes '+(fin?'del final':'de la cortinilla de '+ws.toFixed(2)+' s')+' (mínimo '+MIN+'; armada hasta '+last.toFixed(2)+' s)')});
+ paint(blocks,probs);return true}
+var n=0;(function go(){if(run()||++n>25){if(n>25)paint([[0,200]],[]);return}setTimeout(go,40)})()})();</script>`;
+
 function inject(html, check) {
   return html.includes("</body>") ? html.replace("</body>", check + "</body>") : html + check;
 }
 
-/** PNG → color de la franja de arriba ("placement" | "wipe" | null). Decodificador mínimo: 8 bits, RGB/RGBA, filtros 0–4. */
-export async function stripeOf(path) {
+/** PNG → {w, h, bpp, rows[]} con las primeras `maxY` filas ya sin filtro. Decodificador mínimo: 8 bits, RGB/RGBA, filtros 0–4. */
+async function pngRows(path, maxY) {
   const { inflateSync } = await import("node:zlib");
   const b = readFileSync(path);
   let o = 8, w = 0, h = 0, ct = 0; const idat = [];
@@ -321,8 +359,8 @@ export async function stripeOf(path) {
   }
   const bpp = ct === 6 ? 4 : 3, stride = w * bpp, raw = inflateSync(Buffer.concat(idat));
   let prev = Buffer.alloc(stride);
-  const rows = Math.min(h, Math.ceil(20 * h / 1920) + 1);
-  for (let y = 0; y < rows; y++) {
+  const rows = [];
+  for (let y = 0; y < Math.min(h, maxY(h)); y++) {
     const f = raw[y * (stride + 1)], line = Buffer.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
     for (let i = 0; i < stride; i++) {
       const a = i >= bpp ? line[i - bpp] : 0, up = prev[i], c = i >= bpp ? prev[i - bpp] : 0;
@@ -330,13 +368,39 @@ export async function stripeOf(path) {
       line[i] = (line[i] + (f === 1 ? a : f === 2 ? up : f === 3 ? (a + up) >> 1 : f === 4 ? (pa <= pb && pa <= pc ? a : pb <= pc ? up : c) : 0)) & 255;
     }
     prev = line;
-    if (y >= Math.floor(5 * h / 1920)) {
-      const x = Math.floor(w / 2) * bpp, [r, g, bl] = [line[x], line[x + 1], line[x + 2]];
-      if (r > 240 && g < 20 && bl > 240) return "placement";
-      if (r < 20 && g > 240 && bl > 240) return "wipe";
-    }
+    rows.push(line);
+  }
+  return { w, h, bpp, rows };
+}
+
+/** PNG → color de la franja de arriba ("placement" | "wipe" | null). */
+export async function stripeOf(path) {
+  const { w, h, bpp, rows } = await pngRows(path, (h) => Math.ceil(20 * h / 1920) + 1);
+  for (let y = Math.floor(5 * h / 1920); y < rows.length; y++) {
+    const x = Math.floor(w / 2) * bpp, [r, g, bl] = [rows[y][x], rows[y][x + 1], rows[y][x + 2]];
+    if (r > 240 && g < 20 && bl > 240) return "placement";
+    if (r < 20 && g > 240 && bl > 240) return "wipe";
   }
   return null;
+}
+
+/** PNG con HOLD_CHECK → {holds:[{scene, hold, final}]} o {error}. Lee los cuadritos de y 30–54. */
+export async function holdsOf(path) {
+  const { w, h, bpp, rows } = await pngRows(path, (h) => Math.ceil(56 * h / 1920));
+  const line = rows[Math.round(42 * h / 1920)];
+  if (!line) return { error: "el cuadro no trae la medición" };
+  const holds = [];
+  for (let i = 0; i < 44; i++) {
+    const x = Math.round((12 + 24 * i) * w / 1080) * bpp;
+    if (x + 2 >= line.length) break;
+    const [r, g, b] = [line[x], line[x + 1], line[x + 2]];
+    if (Math.abs(g - 165) > 4) break;
+    if (Math.abs(b - 200) <= 4) return { error: "no encontré la línea de tiempo de GSAP (window.__timelines)" };
+    if (Math.abs(b - 230) <= 4) return { error: 'la línea de tiempo no anima ninguna cortinilla (data-role="wipe")' };
+    if (Math.abs(b - 90) <= 1 || Math.abs(b - 92) <= 1) holds.push({ scene: i + 1, hold: +(r / 20).toFixed(2), final: Math.abs(b - 92) <= 1 });
+    else break;
+  }
+  return holds.length ? { holds } : { error: "el cuadro no trae la medición" };
 }
 
 // Huella del proyecto: render/arranque exigen que la última vista previa de ESTE proyecto haya pasado.
@@ -358,6 +422,7 @@ const NEEDS = {
   granja: ["GS_VIDEO_URL", "FLEET_TOKEN"],
   blender: ["GS_VIDEO_URL", "FLEET_TOKEN"],
   status: ["GS_VIDEO_URL", "FLEET_TOKEN"],
+  verify: ["GS_VIDEO_URL", "FLEET_TOKEN"],
   unpack: [],
 };
 const USES_STORAGE = new Set(["doctor", "frames", "arranque", "render", "granja", "blender"]);
@@ -386,6 +451,24 @@ async function doctor(cmd) {
   return { errs, ok };
 }
 
+/** Resumen de la verificación que hace la caja de video sobre el archivo entregado (detail.verify). */
+export function deliveredSummary(job) {
+  const v = job?.detail?.verify || job?.verify || null;
+  const state = job?.state || job?.status || "desconocido";
+  if (!v) return { state, url: job?.url || null, problems: state === "done" ? ["la caja de video no devolvió la verificación del MP4"] : [] };
+  const starts = (v.startTimes || []).map((s) => s.start || 0);
+  return {
+    state,
+    url: job?.url || null,
+    durationSeconds: v.durationSeconds ?? null,
+    lufs: v.lufs ?? null,
+    startTime: starts.length ? Math.max(...starts.map(Math.abs)) : null,
+    frame0Ok: !(v.blackSegments || []).some(([a]) => a === 0),
+    blackSegments: v.blackSegments || [],
+    problems: v.problems || [],
+  };
+}
+
 // ── Narración desde STORY.md: una sola pista (voice/voz.wav) con cada frase en el segundo de su beat ──
 // Sin ffmpeg: los WAV PCM16 de kokoro-svc se pegan en node con silencio entre frases.
 export function storyBeats(story) {
@@ -395,15 +478,38 @@ export function storyBeats(story) {
   for (const row of rows) {
     const cells = row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
     if (/^[\s:|-]+$/.test(cells.join(""))) continue;
-    if (/frase/i.test(cells.at(-1))) { header = cells.map((c) => c.toLowerCase()); continue; }
+    // Encabezado: última columna «Frase…» y ninguna celda con rango de tiempo (una frase puede decir «frase»).
+    if (/frase/i.test(cells.at(-1)) && !cells.some((c) => /\d\s*[–-]\s*\d/.test(c))) { header = cells.map((c) => c.toLowerCase()); continue; }
     if (!header) continue;
     const iT = header.findIndex((h) => /tiempo/.test(h)), iV = header.findIndex((h) => /^voz/.test(h));
     const phrase = cells.at(-1).replace(/[«»"*_`]/g, "").trim();
     const m = (cells[iT] || "").match(/([\d.]+)\s*[–-]\s*([\d.]+)/);
     if (!phrase || phrase === "—" || !m) continue;
-    beats.push({ id: cells[0], start: Number(m[1]), end: Number(m[2]), text: phrase, voice: iV >= 0 ? cells[iV] : "" });
+    const num = (re) => { const i = header.findIndex((h) => re.test(h)); const n = i >= 0 ? (cells[i] || "").match(/[\d.]+/) : null; return n ? Number(n[0]) : null; };
+    beats.push({ id: cells[0], start: Number(m[1]), end: Number(m[2]), text: phrase, voice: iV >= 0 ? cells[iV] : "", armed: num(/armad/), still: num(/quiet/) });
   }
   return beats;
+}
+/** Beats máximos por duración: 6 en 30 s, 8 en 45, 10 en 60 (cada escena necesita ≥ 2.5 s quieta para leerse). */
+export const maxBeats = (dur) => (dur <= 35 ? 6 : dur <= 50 ? 8 : 10);
+const SPOKEN_URL = /(?:[\w-]+\.)+(?:app|com|mx|studio|page|me|io|dev|org|net|ai|cloud|co|store|shop|link)(?![\w-])|\w\/\w/i;
+const HOUSE_VOICE = "em_santa";
+/** Reglas del guion que se pueden medir en STORY.md: beats por duración, voz de la casa y URLs en la voz. */
+export function storyProblems(story) {
+  const problems = [];
+  const beats = storyBeats(story);
+  if (!beats.length) return problems;
+  const dur = Math.max(...beats.map((b) => b.end));
+  const max = maxBeats(dur);
+  if (beats.length > max) problems.push(`STORY.md: ${beats.length} beats en ${Math.round(dur)} s; el máximo es ${max} (6 en 30 s, 8 en 45, 10 en 60) para que cada escena quede quieta ≥ ${MIN_HOLD} s. Junta o quita beats`);
+  const other = [...new Set(beats.map((b) => (b.voice || "").split(/[\s·/]+/)[0]).filter((v) => v && v !== HOUSE_VOICE))];
+  if (other.length && !/^Voz pedida por la persona:\s*\S/im.test(story))
+    problems.push(`STORY.md usa ${other.join(", ")}: la voz es ${HOUSE_VOICE} (es-419) salvo que la persona pida otra; si la pidió, agrega «Voz pedida por la persona: <lo que dijo>»`);
+  for (const b of beats) if (b.armed != null && b.still != null && b.still - b.armed < MIN_HOLD - 0.01)
+    problems.push(`STORY.md beat ${b.id}: armado hasta ${b.armed} s y quieta hasta ${b.still} s = ${(b.still - b.armed).toFixed(1)} s de lectura (mínimo ${MIN_HOLD}). Adelanta las entradas o recorta texto; nunca el tiempo de lectura`);
+  for (const b of beats) if (SPOKEN_URL.test(b.text))
+    problems.push(`STORY.md beat ${b.id}: la frase hablada trae una URL («${b.text.match(SPOKEN_URL)[0]}»). Escríbela como se dice («formmy punto app») o evítala («en su propia dirección»); la URL completa va sólo en pantalla`);
+  return problems;
 }
 function wavPcm(buf) {
   let o = 12, fmt = null, data = null;
@@ -420,6 +526,8 @@ async function narrate() {
   const story = readFileSync("STORY.md", "utf-8");
   const beats = storyBeats(story);
   if (!beats.length) throw new Error("voz: no encontré beats con tiempo y frase literal en STORY.md");
+  const sp = storyProblems(story);
+  if (sp.length) throw new Error("voz: corrige STORY.md primero:\n" + sp.map((x) => "  · " + x).join("\n"));
   const TTS = env("GS_TTS_URL").replace(/\/$/, "");
   mkdirSync("voice", { recursive: true });
   let sr = 24000, ch = 1;
@@ -464,7 +572,7 @@ async function main(cmd, args) {
   const positional = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && args[i - 1] !== "--keep-audio"));
 
   if (!NEEDS[cmd]) {
-    console.error("uso: reel.mjs doctor|voz|frames|arranque|render|granja|blender|status|unpack …  (lee el encabezado de tools/reel.mjs)");
+    console.error("uso: reel.mjs doctor|voz|frames|arranque|render|verify|granja|blender|status|unpack …  (lee el encabezado de tools/reel.mjs)");
     process.exit(2);
   }
   const d = await doctor(cmd);
@@ -519,7 +627,9 @@ async function main(cmd, args) {
     const times = String(positional[0] ?? "0").split(",").map(Number);
     if (!times.length || times.length > 24 || times.some((t) => !Number.isFinite(t) || t < 0)) throw new Error("frames: tiempos = lista de 1 a 24 segundos ≥ 0 separados por coma");
     const htmls = projectHtml(".");
-    const wipes = wipeTimes(htmls, flag("--wipes"));
+    let score = null;
+    try { score = JSON.parse(readFileSync("score.gen.json", "utf-8")); } catch {}
+    const wipes = wipeTimes(htmls, flag("--wipes"), score);
     const t0 = Date.now();
     const bundle = await bundleProject(".");
     const r = await framesRequest({ ...bundle, indexHtml: inject(bundle.indexHtml, PLACEMENT_CHECK) }, times, "frames");
@@ -528,27 +638,37 @@ async function main(cmd, args) {
     for (const f of r.frames || []) if (f.path && (await stripeOf(f.path))) bad.push(f.t);
     // Cortinillas: un cuadro a la mitad de cada una, con su propia comprobación de las 4 esquinas.
     const badWipes = [];
+    // Tiempo quieto antes de cada cortinilla: se mide en la línea de tiempo dentro de los cuadros de cortinilla
+    // (HOLD_CHECK) y se lee del primero. Sin esa medición no hay ✓ (y sin ✓ no hay arranque ni render).
+    let holdResult = null;
+    const holdProblems = [];
     if (wipes.length) {
       for (let i = 0; i < wipes.length; i += 24) {
         const chunk = wipes.slice(i, i + 24);
-        const rw = await framesRequest({ ...bundle, indexHtml: inject(bundle.indexHtml, WIPE_CHECK) }, chunk, "frames/cortinillas");
+        const rw = await framesRequest({ ...bundle, indexHtml: inject(inject(bundle.indexHtml, WIPE_CHECK), HOLD_CHECK) }, chunk, "frames/cortinillas");
         for (const f of rw.frames || []) {
           console.log(`cortinilla t=${f.t}s → ${f.path ?? f.url}`);
-          if (f.path && (await stripeOf(f.path))) badWipes.push(f.t);
+          if (!f.path) continue;
+          if (await stripeOf(f.path)) badWipes.push(f.t);
+          if (!holdResult) holdResult = await holdsOf(f.path);
         }
       }
+      if (!holdResult || holdResult.error) holdProblems.push(`no pude medir el tiempo quieto de cada escena (${holdResult?.error || "no bajó ningún cuadro de cortinilla"}). Las cortinillas se animan con GSAP en window.__timelines y llevan data-role="wipe".`);
+      else for (const h of holdResult.holds) if (h.hold < MIN_HOLD) holdProblems.push(`Escena ${h.scene}: sólo ${h.hold.toFixed(1)} s quieta antes ${h.final ? "del final" : "de la cortinilla"} (mínimo ${MIN_HOLD})`);
     } else if (hasWipes(htmls)) {
       badWipes.push("sin tiempo");
     } else if ((bundle.indexHtml.match(/class="[^"]*\bscene\b/g) || []).length + bundle.scenes.length > 1) {
-      console.log('⚠ hay varias escenas y ninguna cortinilla marcada: marca cada una con data-role="wipe" data-wipe-at="<mitad en s>" para que se compruebe.');
+      holdProblems.push('hay varias escenas y ninguna cortinilla marcada: cada cambio de escena lleva cortinilla con data-role="wipe" data-wipe-at="<mitad en s>" (o --wipes); sin ella no se mide el tiempo quieto de cada escena.');
     }
     rmSync(".frames-ok", { force: true });
     if (bad.length) console.error(`✗ colocación con errores en t=${bad.join(", ")} s: abre esos PNG de frames/ con Read (el texto rojo dice qué) y corrige.`);
     if (badWipes.includes("sin tiempo")) console.error('✗ hay cortinillas (data-role="wipe") sin tiempo: ponles data-wipe-at="<segundo de su mitad>" o pasa --wipes 4.2,9.8.');
     else if (badWipes.length) console.error(`✗ cortinilla que no tapa las 4 esquinas en t=${badWipes.join(", ")} s: abre frames/cortinillas/ con Read y agranda o sesga más las franjas.`);
-    if (bad.length || badWipes.length) process.exit(4);
+    if (holdProblems.length) console.error("✗ tiempo de lectura:\n" + holdProblems.map((x) => "  · " + x).join("\n") + `\n→ Cada escena queda completa y quieta ≥ ${MIN_HOLD} s antes de su cortinilla: adelanta las entradas, recorta texto o beats; nunca el tiempo de lectura.`);
+    if (bad.length || badWipes.length || holdProblems.length) process.exit(4);
     writeFileSync(".frames-ok", await projectHash());
     console.log(`✓ colocación: nada sobre el protagonista, Ghosty completo, zonas de TikTok libres${wipes.length ? `; ${wipes.length} cortinilla(s) tapan las 4 esquinas` : ""}.`);
+    if (holdResult?.holds) console.log(`✓ tiempo quieto por escena: ${holdResult.holds.map((h) => `${h.scene}${h.final ? " (final)" : ""}: ${h.hold.toFixed(1)} s`).join(" · ")} (mínimo ${MIN_HOLD}).`);
     console.log("→ Mira los PNG con Read y repasa la lista del 10/10 de SKILL.md antes de enseñarlos.");
     console.log(`→ Aviso a la persona (un renglón): «Cuadros listos (${Math.round((Date.now() - t0) / 1000)} s); sigo con el arranque.»`);
   } else if (cmd === "arranque") {
@@ -556,15 +676,20 @@ async function main(cmd, args) {
     const seg = Number(positional[0] ?? 3);
     if (!Number.isFinite(seg) || seg < 1 || seg > 15) throw new Error("arranque: segundos entre 1 y 15 (por defecto 3)");
     const mix = await mixFromArgs();
-    out(await postRender({ end: seg, mix, name: "arranque.mp4", label: `arranque: los primeros ${seg} s con voz y música (aprobación 2)` }));
+    const job = await postRender({ end: seg, mix, name: "arranque.mp4", label: `arranque: los primeros ${seg} s con voz y música (aprobación 2)` });
+    out(job);
+    if (job?.jobId) writeFileSync(".last-render.json", JSON.stringify({ jobId: job.jobId, kind: "arranque", at: new Date().toISOString() }));
     console.log(`→ Aviso a la persona (un renglón): «Se está armando el arranque (${seg} s con voz y música); te lo paso en cuanto salga.» Termina el turno: Studio te despierta con la liga.`);
     console.log(`→ Al llegar, usa la plantilla de la aprobación 2: «Esto es el arranque: los primeros ${seg} s con voz y música. La hoja son N cuadros del video completo. ¿Va así?»`);
   } else if (cmd === "render") {
     await needFramesOk();
     const label = positional[0] || "reel";
     const mix = await mixFromArgs();
-    out(await postRender({ mix, name: "final.mp4", label }));
+    const job = await postRender({ mix, name: "final.mp4", label });
+    out(job);
+    if (job?.jobId) writeFileSync(".last-render.json", JSON.stringify({ jobId: job.jobId, kind: "render", at: new Date().toISOString() }));
     console.log("→ Aviso a la persona (un renglón): «Se está renderizando el video completo; te aviso al salir.» Termina el turno: Studio te despierta con la liga. No esperes en un bucle.");
+    console.log("→ Al llegar la liga: node $SK/tools/reel.mjs verify → LUFS, negros, start_time y cuadro 0 medidos sobre el MP4 final; se enseñan con el video (aprobación 3).");
   } else if (cmd === "voz") {
     if (!existsSync("STORY.md")) throw new Error("voz: no hay STORY.md aquí; corre desde la carpeta del reel");
     await narrate();
@@ -596,6 +721,16 @@ async function main(cmd, args) {
   } else if (cmd === "status") {
     if (!positional[0]) throw new Error("uso: reel.mjs status <jobId>");
     out(await request(`${env("GS_VIDEO_URL")}?status=${encodeURIComponent(positional[0])}`, { method: "POST" }, "status"));
+  } else if (cmd === "verify") {
+    let id = positional[0];
+    if (!id && existsSync(".last-render.json")) id = JSON.parse(readFileSync(".last-render.json", "utf-8")).jobId;
+    if (!id) throw new Error("uso: reel.mjs verify <jobId> (o corre antes reel.mjs render desde esta carpeta)");
+    const job = await request(`${env("GS_VIDEO_URL")}?status=${encodeURIComponent(id)}`, { method: "POST" }, "verify");
+    const v = deliveredSummary(job);
+    out(v);
+    if (v.state !== "done") { console.log(`→ El trabajo va en «${v.state}»: no esperes en un bucle; Studio te despierta con la liga.`); return; }
+    if (v.problems.length) { console.error(`✗ el MP4 entregado no pasa: ${v.problems.join("; ")}. Corrige y vuelve a renderizar; no lo entregues así.`); process.exit(5); }
+    console.log(`✓ medido sobre el MP4 final: ${v.lufs} LUFS · start_time ${v.startTime} · cuadro 0 con imagen · ${v.blackSegments.length} tramos negros. Dilo así al entregar («medido, no oído»).`);
   } else if (cmd === "unpack") {
     const [url, dest = "."] = positional;
     if (!url) throw new Error("uso: reel.mjs unpack <url> <carpeta>");

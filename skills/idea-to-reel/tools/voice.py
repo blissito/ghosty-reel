@@ -23,13 +23,34 @@ SR = 24000
 MAX_SPEED = 1.18
 
 
+# Misma lectura de URLs que kokoro-svc (speak_urls de su server.py): dentro de una URL, «.app» → «punto ap»,
+# «.com» → «punto com», «/» → nada (claves que empiezan con «.» o «/» en el léxico).
+URL_RE = re.compile(
+    r"(?<![\w@./-])(?:[\w-]+\.)+(?:app|com|mx|studio|page|me|io|dev|org|net|ai|cloud|co|store|shop|link)(?![\w-])"
+    r"(?:/[\w\-./?=&#%]*[\w/])?",
+    re.I,
+)
+
+
 def load_lexicon():
     lex = {}
     for p in (os.path.join(HERE, "lexicon.es.json"), "lexicon.json"):
         if os.path.exists(p):
             lex.update({k.lower(): v for k, v in json.load(open(p, encoding="utf8")).items() if not k.startswith("_") and v})
+    affix = {k: v for k, v in lex.items() if k[0] in "./"}
+    lex = {k: v for k, v in lex.items() if k[0] not in "./"}
     rx = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(k) for k in sorted(lex, key=len, reverse=True)) + r")(?!\w)", re.I)
-    return lambda t: rx.sub(lambda m: lex[m.group(0).lower()], t)
+    word = lambda t: rx.sub(lambda m: lex[m.group(0).lower()], t)
+
+    def url(m):
+        tok = word(m.group(0))
+        for k in sorted((k for k in affix if k != "/"), key=len, reverse=True):
+            tok = re.sub(re.escape(k) + r"(?![\w])", affix[k], tok, flags=re.I)
+        tok = re.sub(r"(?<=\w)\.(?=\w)", " punto ", tok)
+        tok = re.sub(r"/+", affix.get("/", " "), tok).replace("-", " ")
+        return re.sub(r"\s+", " ", tok).strip()
+
+    return lambda t: word(URL_RE.sub(url, t))
 
 
 def trim(s):

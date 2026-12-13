@@ -14,6 +14,12 @@ description: Short IA (también «Videos con IA» o «el plugin de video») - si
 La persona escribe una frase («hazme un reel de por qué los rayos van en zigzag») y recibe **el video**
 (1080×1920, voz, subtítulos, efectos y música), **la portada** y **el texto del post**. Nada se publica sin ella.
 
+> **⏱ Tiempo de lectura (la regla que más se rompe):** cada escena queda **completa y quieta ≥ 2.5 s** después
+> de que entra su último elemento, antes de su cortinilla (y la última, antes del final). La cortinilla dura
+> 0.6–0.9 s. Si el guion no cabe, se recortan texto o beats, **nunca** el tiempo de lectura. Por eso: máximo
+> **6 beats en 30 s** (8 en 45, 10 en 60). `reel.mjs frames` lo mide en la línea de tiempo y sin ✓ no hay
+> arranque ni render («Escena N: sólo X s quieta antes de la cortinilla (mínimo 2.5)»).
+
 `$SK` es la carpeta de esta skill (donde está este SKILL.md). Los comandos se corren **dentro de la carpeta del
 reel**. Cada paso tiene dos carriles: **En tu Mac** (todo local) y **En caja** (caja de Ghosty, por `reel.mjs`).
 
@@ -46,14 +52,19 @@ reel**. Cada paso tiene dos carriles: **En tu Mac** (todo local) y **En caja** (
 2. **Arranque** (paso 5): antes de pedirla, revisa tú los cuadros con la **lista del 10/10** y corrige lo que
    encuentres. Luego manda exactamente: «Esto es el arranque: los primeros 3 s con voz y música. La hoja son N
    cuadros del video completo. ¿Va así?», con el MP4 del arranque y los PNG.
-3. **Video final** (paso 7): se enseña con sus números (LUFS, cuadro 0, negros). No se publica sin su sí.
+3. **Video final** (paso 7): se enseña con sus números (LUFS, cuadro 0, negros) que da `reel.mjs verify`. No se
+   publica sin su sí.
 
 ## Lista del 10/10 (en los cuadros, antes de las aprobaciones 2 y 3)
 
 - **Ghosty ≥ 260 px de ancho** y separado de la orilla (no pegado al borde ni cortado).
 - Contenido **centrado en la zona segura**; nada de la mitad de abajo (o de arriba) vacía.
 - **Texto 3D legible**: relieve plano o poca extrusión, buen contraste y ≥ 80 px de alto en el cuadro.
-- **Cada cortinilla tapa las 4 esquinas** (`reel.mjs frames` lo mide en su punto medio).
+- **Cada cortinilla tapa las 4 esquinas** (`reel.mjs frames` lo mide en su punto medio) y **cada escena queda
+  quieta ≥ 2.5 s** antes de ella (también lo mide).
+- **El glifo que sella la cortinilla** es el logo de la marca del reel o el objeto protagonista de la escena que
+  entra; **nunca Ghosty** si Ghosty ya sale en las escenas.
+- **Ninguna escena casi vacía**: cada una tiene su objeto concreto protagonista, grande.
 - **Ghosty sin boca**: habla con gestos del rig; nunca prometas que «mueve la boca».
 - Cuadro 0 completo (es la miniatura), cada escena con un objeto concreto, nada tapado ni en las zonas de TikTok.
 
@@ -81,7 +92,12 @@ primaria cuando exista). Lo que no tenga fuente no entra al guion. Nunca de memo
 
 **La historia manda**: nada de HTML, voz ni render antes del sí. `STORY.md` con las 3 líneas (abre · cierra · se lleva), la tabla de beats (tiempo · lo que se ve · **imagen** ·
 frase literal) y el reparto de voces. Reglas en `ref/guion.md`; qué objetos van como imagen en `ref/imagenes.md`.
-**30–60 s, 8–12 frases**, el dato más fuerte antes del segundo 3. Enseña `STORY.md` + `FUENTES.md` y espera el sí.
+**30–60 s**, **máximo 6 beats en 30 s (8 en 45, 10 en 60)**, cada beat con sus columnas «Armado hasta» y «Quieta
+hasta» (≥ 2.5 s entre las dos), el dato más fuerte antes del segundo 3. Voz **`em_santa` es-419** siempre; otra
+sólo si la persona la pide (queda escrito: `Voz pedida por la persona: …`). En la frase hablada las URLs se
+escriben como se dicen («formmy punto app») o se evitan («en su propia dirección»); la URL completa va sólo en
+pantalla. Las imágenes salen **sólo de `generate_image`** (MAI Flash): nunca bancos de stock. Enseña `STORY.md` +
+`FUENTES.md` y espera el sí.
 
 ## 4. Voz y tiempos
 
@@ -106,8 +122,9 @@ protagonista con `data-role="hero"`, el fondo con `data-role="bg"` y cada cortin
   node $SK/tools/reel.mjs frames 0,<t1>,<t2>,…   # PNG en frames/ + frames/cortinillas/ (síncrono) → míralos con Read
   node $SK/tools/reel.mjs arranque 3             # primeros 3 s con voz y música (ASÍNCRONO: avisa y termina el turno)
   ```
-  `frames` falla con franja magenta (algo tapado o en zona de TikTok) o cian (cortinilla que no cubre). Pide un
-  cuadro de cada escena y de cada momento en que algo entra. `arranque` y `render` exigen el último ✓ de `frames`.
+  `frames` falla con franja magenta (algo tapado o en zona de TikTok), cian (cortinilla que no cubre) o «tiempo
+  de lectura» (escena quieta < 2.5 s antes de su cortinilla). Pide un cuadro de cada escena y de cada momento en
+  que algo entra. `arranque` y `render` exigen el último ✓ de `frames`.
 
 Revisa la lista del 10/10, corrige, y pide la aprobación 2 con la plantilla.
 
@@ -126,8 +143,10 @@ en `ref/voz.md`. **En caja** `measure` no corre (sin ffmpeg): elige por tags y d
   node $SK/tools/reel.mjs render "<qué es>" --sfx sfx/pop.wav@1.2 --sfx sfx/whoosh.wav@4.5
   ```
   Toma solos `voice/voz.wav` y `music/bed.mp3` (o `--voice`/`--bed` con `@segundo`). Es ASÍNCRONO: avisa y
-  termina el turno. Al llegar, revisa `detail.verify.problems` (vacío o se corrige y se vuelve a renderizar) y
-  entrega con `deliver({url, name})` de `/opt/gs-sdk/video.mjs`. La cama **nunca** va como `<audio>`.
+  termina el turno. Al llegar la liga corre **`node $SK/tools/reel.mjs verify`**: da, medidos sobre el MP4 final,
+  LUFS integrado, `start_time`, cuadro 0 y tramos negros (`blackdetect`), y sale con error si algo no pasa
+  (se corrige y se vuelve a renderizar). Entrega con `deliver({url, name})` de `/opt/gs-sdk/video.mjs` y esos
+  números («medido, no oído»). La cama **nunca** va como `<audio>`.
 
 3D en cualquier paso: `node $SK/tools/reel.mjs granja <carpeta> scene.py <desde> <hasta> [fps]` (`ref/3d.md`).
 
@@ -138,8 +157,22 @@ en `ref/voz.md`. **En caja** `measure` no corre (sin ffmpeg): elige por tags y d
 
 Llena `POST.md` (Reels/TikTok y YouTube) con las fuentes y el crédito de `music/bed.credit.txt`.
 
+## 9. Programar en sus redes (con su sí)
+
+Se programa con **«Usa tu Chrome»**: las tools `browser_*` de ghosty-browser, en el Chrome de la persona con sus
+sesiones. Nunca digas «no tengo forma de programar en tus redes».
+- Abre el estudio de cada red (`browser_tabs` + `browser_navigate`), mira con `browser_read_page`/`browser_find`.
+- Sube el video con **`browser_file_upload` y la liga https firmada** del MP4 (`url: "<liga>"`, o `paths: ["<liga>"]`)
+  sobre el input de «Subir archivos» que lista `read_page`. **Nunca una ruta de la caja** (`/tmp/…`, `/data/…`):
+  Chrome corre en la computadora de la persona y no la ve (YouTube marca «Archivo ilegible»).
+- Si la tool rechaza la liga (p. ej. «paths debe traer rutas absolutas»), es la extensión vieja: dile a la persona
+  el error exacto y que actualice la extensión Ghosty de Chrome; no inventes otro camino.
+- Texto de `POST.md`, portada y fecha/hora que la persona eligió; al final, un renglón por red con lo programado.
+
 ## Lo que no se hace
 - Publicar sin el sí de la persona, o sin el crédito de la música CC BY.
 - Inventar datos o citar fuentes que no se leyeron.
 - Copiar la marca, personajes o el look de otro creador; el reel es de quien lo pide.
 - En caja: renderizar, mezclar o instalar fuera de `reel.mjs`.
+- Fotos de bancos de stock (Unsplash, Pexels…): las imágenes salen de `generate_image`.
+- Otra voz que no sea `em_santa` sin que la persona la pida.

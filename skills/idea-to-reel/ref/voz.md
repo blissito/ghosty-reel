@@ -2,8 +2,9 @@
 
 ## Narración
 
-- Español: **`em_santa` (Kokoro) en `es-419`**, nunca `es` (sale castellana), con el léxico de la casa y
-  **speed 1.0** (≈3.2 palabras/s). Más ritmo sólo si la persona lo pide: 1.15 (medido el 11-dic-2026, Parakeet
+- Español: **`em_santa` (Kokoro) en `es-419`** por default, siempre. **Nunca `ef_dora` ni otra** sin que la
+  persona la pida (queda en STORY.md: `Voz pedida por la persona: …`; sin esa línea `reel.mjs` la rechaza).
+  Nunca `es` (sale castellana), con el léxico de la casa y **speed 1.0** (≈3.2 palabras/s). Más ritmo sólo si la persona lo pide: 1.15 (medido el 11-dic-2026, Parakeet
   la transcribe completa); más de 1.3 se atropella. En caja: `VOICE_SPEED=1.15 node $SK/tools/reel.mjs voz`.
 - Inglés: voces Kokoro en inglés. Voces: español `em_santa` (casa), `em_alex`, `ef_dora`; inglés `af_heart`,
   `af_bella`, `am_michael`, `am_adam` (en-us) y `bf_emma`, `bm_george` (en-gb).
@@ -16,6 +17,9 @@
 - **En caja**: `node $SK/tools/reel.mjs voz` pide cada frase literal de la tabla de `STORY.md` a `kokoro-svc` y
   la pone en el segundo de su beat en `voice/voz.wav`, con los tiempos en `voice/voz.json`. Avisa si una frase
   no cabe en su beat: se recorta texto o se alarga el beat. Kokoro no se instala en la caja.
+- **URLs**: en la frase hablada se escriben como se dicen («formmy punto app») o se evitan («en su propia
+  dirección»); la URL completa va sólo en pantalla. De respaldo, el léxico de la casa lee dentro de una URL
+  `.app` → «punto ap», `.com` → «punto com» y `/` → nada.
 - Palabra mal leída (siglas, marcas, inglés) → `lexicon.json` en la carpeta del reel (`{"CFDI": "ce efe de i"}`);
   el texto nunca se cambia: es el subtítulo literal.
 
