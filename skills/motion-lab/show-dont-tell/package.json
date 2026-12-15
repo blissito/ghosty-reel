@@ -1,0 +1,2 @@
+{ "name": "ghosty-demuestra", "private": true, "type": "module",
+  "scripts": { "check": "npx --yes hyperframes@0.9.107 check", "render": "npx --yes hyperframes@0.9.107 render --fps 60" } }

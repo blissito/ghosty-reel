@@ -1,6 +1,6 @@
 # motion-lab — mecánicas de motion graphics medidas cuadro a cuadro
 
-Treinta recetas HyperFrames + GSAP. Las primeras quince salieron de replicar, el 17 sep 2026, las escenas de
+34 recetas HyperFrames. Las primeras quince salieron de replicar, el 17 sep 2026, las escenas de
 motion graphics de un video corporativo de TypeSafe AI (laboratorio en `videos/replica-typesafe/`). No son
 copias de esas escenas: se midieron posiciones, tamaños, eases y tiempos sobre los cuadros y se
 reescribió **la mecánica**, parametrizada, determinista y en las paletas de la casa. Galería con
@@ -9,7 +9,8 @@ previews en video: <https://blissito.github.io/ghosty-reel/motion-lab/>.
 Las demás llegaron después: tres en canvas 2D (24 sep) que replican el explainer «how browsers work» con rough.js
 con semilla y Ghosty oficial (`blueprint-tree`, `blueprint-route`, `sketch-layers`; rompen a propósito la caricatura
 plana: glow, degradado y grano de papel); `glass-pill` (22 oct); las de la investigación de motion del 20–21 oct;
-y tres de HyperFrames 0.8.212 (28 oct): `beat-scenes`, `echo-smear` y `filmed-screen`. Varias son 1080×1920.
+tres de HyperFrames 0.8.212 (28 oct): `beat-scenes`, `echo-smear` y `filmed-screen`;
+y cuatro del 15 dic: `pixel-springs`, `show-dont-tell`, `desk-in-a-click` y `spring-curves`. Varias son 1080×1920.
 
 **Fuente de verdad: este repo (`blissito/ghosty-reel`, `skills/motion-lab/`).** La copia de
 `fixter2025/videos/_shared/recipes/motion-lab/` se sincroniza desde aquí.
@@ -47,6 +48,10 @@ El contrato de una receta está en `MOLDE.md`. Hoja de contactos: `GALERIA.png`.
 | `blueprint-route` | ida y vuelta con parada fallida y respuesta tecleada; Ghosty carga el dato (canvas 2D) | "dns lookup" de cute.mp4 (24 sep) |
 | `sketch-layers` | página que se inclina y se separa en hojas, piel de boceto técnico con rough.js | "layers" de cute.mp4 (24 sep) |
 | `glass-pill` | pastilla de vidrio tipo Apple Liquid Glass (refracción en el filo, blur saturado) con ícono que se dibuja; 1080×1920 | aviso «steps in the caption» de un short (22 oct) |
+| `pixel-springs` | **default para video 2D en pixel art**: motor 216×384 (×5) con resortes simulados, golpes, partículas, ola noche → día y audio sintetizado; 1080×1920 a 60 fps | short «Ghosty caza bugs» (15 dic) |
+| `show-dont-tell` | short de marca «No se lo dices. Se lo demuestras.»: trazos a mano, silueta térmica, objetos pixel art rígidos que vuelan por curvas y hacen algo, nombre letra por letra; voz y música incluidas; 1080×1920 a 24 fps | short «Se lo demuestras» de Ghosty (15 dic) |
+| `desk-in-a-click` | escritorio 3D de una app (Three.js): barra de tela, pantallas que se desenrollan como hojas, cursor que se vuelve el personaje y letrero final; desenfoques y sombras de estudio por acumulación; 1080×1920 a 30 fps | short «Un solo clic» de Ghosty (15 dic) |
+| `spring-curves` | siete curvas medidas que completan los resortes (`dropSettle`, `popRing`, `hitRecoil`, `dipRebound`, `turnNod`, `hangArc`, `edgeStretch`): un JS sin dependencias, con GSAP o canvas; 1920×1080 a 30 fps la demo | medición de un video de Piqo Studio (15 dic) |
 | `beat-scenes` | cinco escenas que tocan con la música medida: metrónomo (`beats`), batería (`audio --band`), split-flap (`sections`), sello (`downbeats`) y vúmetro (`loudness,envelope`); `score-tracks.mjs` elige la pista; 1080×1920 | demo de `beats`/`audio` de HyperFrames 0.8.212 (28 oct) |
 | `echo-smear` | estela automática que escala con la velocidad (Echo de AE, operador Maximum) pegada a cualquier tween con una línea; 1080×1920 | componente del registro HyperFrames 0.8.212 (28 oct) |
 | `filmed-screen` | captura real de la UI en perspectiva de monitor, con órbita y cámara que persigue lo que se teclea; parche con `glow`, `grain` y `bg` como opciones; 1080×1920 | componente del registro HyperFrames 0.8.212 + parche (28 oct) |

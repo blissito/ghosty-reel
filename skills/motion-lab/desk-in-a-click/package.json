@@ -1,0 +1,3 @@
+{ "name": "un-dia-en-clic", "private": true, "type": "module",
+  "scripts": { "build": "esbuild src/main.js --bundle --format=iife --outfile=scene.js --log-level=warning", "render": "npm run build && npx --yes hyperframes@0.9.107 render --fps 30" },
+  "dependencies": { "three": "0.181.2" }, "devDependencies": { "esbuild": "*" } }

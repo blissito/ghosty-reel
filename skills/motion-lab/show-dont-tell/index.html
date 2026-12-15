@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Outfit"; src: url("assets/Outfit.woff2") format("woff2"); font-weight: 100 900; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #e8e7eb; }
+      #root, #scene { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Outfit", sans-serif; font-weight: 800; }
+      #cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      #bank { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="21.25" data-fps="24" data-width="1080" data-height="1920">
+      <div id="scene" class="clip" data-start="0" data-duration="21.25" data-track-index="0" data-track-kind="graphics" data-layout-allow-overflow data-layout-allow-overlap>
+        <div id="bank"><img id="i-taza" src="assets/taza.png" alt="" /><img id="i-diente" src="assets/diente.png" alt="" /><img id="i-llave" src="assets/llave.png" alt="" /><img id="i-casa" src="assets/casa.png" alt="" /><img id="i-calendario" src="assets/calendario.png" alt="" /><img id="i-moneda" src="assets/moneda.png" alt="" /><img id="i-celular" src="assets/celular.png" alt="" /><img id="i-tijeras" src="assets/tijeras.png" alt="" /><img id="i-recibo" src="assets/recibo.png" alt="" /><img id="i-planta" src="assets/planta.png" alt="" /><img id="i-perfil" src="assets/perfil.jpg" alt="" /><img id="i-mano" src="assets/mano.jpg" alt="" /><img id="i-ghosty" src="assets/ghosty.svg" width="640" height="760" alt="" /><span>á</span></div>
+        <canvas id="cv" width="1080" height="1920"></canvas>
+      </div>
+      <audio id="mix" src="assets/mezcla.wav" data-start="0" data-duration="21.25" data-track-index="1" data-volume="1"></audio>
+    </div>
+    <script src="engine.js"></script>
+  </body>
+</html>

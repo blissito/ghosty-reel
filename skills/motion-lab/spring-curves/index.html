@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Outfit"; src: url("assets/Outfit.woff2") format("woff2"); font-weight: 100 900; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #15133a; }
+      #root, #scene { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #c { position: absolute; left: 0; top: 0; }
+      #ghosty { position: absolute; left: -900px; top: 0; width: 360px; }
+      #font { position: absolute; left: -900px; top: 600px; font: 800 20px Outfit; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-fps="30" data-width="1920" data-height="1080">
+      <div id="scene" class="clip" data-start="0" data-duration="14" data-track-index="0" data-track-kind="graphics" data-layout-allow-overflow>
+        <img id="ghosty" src="assets/ghosty-oficial.svg" alt="" /><span id="font">Ghosty</span>
+        <canvas id="c" width="1920" height="1080"></canvas>
+      </div>
+    </div>
+    <script src="spring-curves.js"></script>
+    <script src="measured.js"></script>
+    <script src="demo.js"></script>
+  </body>
+</html>

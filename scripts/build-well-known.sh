@@ -22,16 +22,19 @@ cp assets/harness-frame.jpg assets/hero.mp4 assets/hero-poster.jpg assets/partit
 # Galería de motion-lab: una página con el preview en video de cada receta y link a su SKILL.md
 if [ -d skills/motion-lab ]; then
   mkdir -p "$OUT/motion-lab"
-  tiles=""
-  for r in skills/motion-lab/*/; do
-    [ -f "$r/SKILL.md" ] || continue
-    n=$(basename "$r")
+  tiles=""; seen=""
+  fresh="spring-curves desk-in-a-click show-dont-tell pixel-springs"   # lo nuevo va primero y con etiqueta
+  count=$(ls -d skills/motion-lab/*/SKILL.md | wc -l | tr -d ' ')
+  for n in $fresh $(for r in skills/motion-lab/*/; do basename "$r"; done); do
+    r="skills/motion-lab/$n"; [ -f "$r/SKILL.md" ] || continue
+    case " $seen " in *" $n "*) continue;; esac; seen="$seen $n"
+    tag=""; case " $fresh " in *" $n "*) tag="<span class=\"new\">Nuevo</span>";; esac
     # la descripción del frontmatter puede ser multilínea (description: |); se juntan las líneas indentadas
     d=$(awk '/^---/{c++; next} c==1 && /^description:/{ if ($0 ~ /\|[ ]*$/) {m=1; next} sub(/^description:[ ]*/,""); print; exit } m && /^[ ]+/{sub(/^[ ]+/,""); printf "%s ", $0; next} m{exit}' "$r/SKILL.md" | sed 's/ *$//')
     v=""; [ -f "$r/preview.mp4" ] && v="<video src=\"../.well-known/skills/motion-lab/$n/preview.mp4\" poster=\"../.well-known/skills/motion-lab/$n/preview.png\" muted loop playsinline preload=\"metadata\"></video>"
-    tiles="$tiles<a class=\"tile\" href=\"../.well-known/skills/motion-lab/$n/SKILL.md\"><div class=\"media\">$v</div><div class=\"body\"><h3>$n</h3><p>$d</p></div></a>"
+    tiles="$tiles<a class=\"tile\" href=\"../.well-known/skills/motion-lab/$n/SKILL.md\"><div class=\"media\">$v</div><div class=\"body\"><h3>$n$tag</h3><p>$d</p></div></a>"
   done
-  awk -v tiles="$tiles" '{ if (index($0,"<!--TILES-->")) print tiles; else print }' scripts/gallery-template.html > "$OUT/motion-lab/index.html"
+  awk -v tiles="$tiles" '{ if (index($0,"<!--TILES-->")) print tiles; else print }' scripts/gallery-template.html | sed "s/{{COUNT}}/$count/g" > "$OUT/motion-lab/index.html"
 fi
 
 # La página: plantilla + una tarjeta por skill, con links a sus archivos
