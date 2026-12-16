@@ -25,14 +25,14 @@
 
 ## Cambiar una frase sin que suene a otra persona
 
-Pasó en un video real: tres frases grabadas aparte, con la misma voz, sonaban a otra persona.
+Pasó en un video real: se repitieron tres frases con la misma voz pero con otra instrucción de estilo, y parecían de otra persona.
 
-- **Se regenera toda la narración, no la frase suelta**: cambia el texto y vuelve a correr la voz completa (`voice.py` en tu Mac, `reel.mjs voz` en caja).
-- Con voces que interpretan (Gemini, ElevenLabs): **una sola toma de todo el guion**, con el mismo modelo, la misma voz y la
-  misma instrucción de estilo, y luego se corta por frases. Dos tomas aparte cambian de tono y ritmo aunque la voz se llame igual.
+- **Se repite sólo la frase que cambia, con la configuración idéntica**: mismo modelo, misma voz, misma velocidad y la misma
+  instrucción de estilo, palabra por palabra. Guarda esa configuración junto a la voz (`voice/`) para poder repetirla.
 - La pronunciación se corrige en **cómo se escribe la palabra**, nunca en la instrucción de estilo: eso cambia la interpretación.
-- Si sólo se puede una frase suelta (voz cara), compárala con las vecinas en tono, ritmo y timbre. Igualar el volumen no basta.
-- Si cambian los tiempos, se reajustan las escenas y se renderiza de nuevo.
+- Las voces que interpretan (Gemini, ElevenLabs) varían entre tomas aun con todo igual: saca 3 o 4 y quédate con la más parecida a
+  las frases vecinas en **tono, ritmo y timbre**, medido. Igualar el volumen no basta. Ayuda grabarla junto con la frase de al lado y cortarla.
+- Sólo si ninguna toma empata se regenera la narración completa.
 
 **Marcas y consonantes finales**: revisa que se oiga la última letra («Deník» salía «deni»). Un transcriptor normal lo esconde
 porque adivina la palabra: usa `$SK/tools/fonetica.py <wav o mp4>` (en tu Mac; pide torch y transformers) y revisa también la mezcla final, con la música encima.
