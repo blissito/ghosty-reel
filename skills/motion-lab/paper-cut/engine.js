@@ -74,10 +74,10 @@
     crew(s, t) { // gente con etiqueta; el total se suma, o cae un sello y barre las etiquetas
       const n = s.n, two = n > 3, L = s.marks.seal, hit = s.seal ? t - L : -1, up = two ? Math.ceil(n / 2) : n, sc = two ? 1.5 : 1.7, pos = (i) => { const row = i < up ? 0 : 1, c = row ? n - up : up, j = row ? i - up : i; return [CX + (j - (c - 1) / 2) * (two ? 300 : 320), two ? 850 + row * 385 + (c === 3 && j === 1 && !row ? -36 : 0) : 1060]; };
       if (hit > 0) flecks(t, L, 540, 1300, 46, 1500);
-      for (let i = 0; i < n; i++) { const d = t - s.in[i]; if (d <= 0) continue; const [x, y] = pos(i), k = s.seen ? 1 : spring(d, 2.2, 0.46), u = clamp((hit - i * 0.05) / 0.42), k2 = Math.min(1.25, 5.4 / n), px = lerp(x, CX + (i - (n - 1) / 2) * Math.min(176, 860 / n), ease(u)), py = lerp(lerp(2250, y, k), 890 + (i % 2) * 22, u) - Math.sin(u * Math.PI) * 120, hop = u >= 1 ? -Math.abs(Math.sin((hit - 0.5) * 7 + i * 0.7)) * 26 : 0;
-        PR.draw(g, { what: "person", who: i, mood: hit > 0 ? "happy" : s.tag ? "sad" : "ok", tag: s.tag, t: s.in[i], tagOff: s.seal ? L : null, seed: i, size: 200 }, { x: px, y: py + hop, r: Math.sin(u * 6.28) * 0.12, s: lerp(sc, k2, u) }); }
-      if (s.seal) { const d = hit + 0.16; if (d > 0) { const q = inn(d / 0.16); at(g, CX + 20, 1330, 0.1 - (1 - q) * 0.9, (hit > 0 ? 1 + Math.exp(-hit * 9) * Math.cos(hit * 46) * 0.06 : lerp(3.2, 1, q)) * 2.85, (g) => PR.seal(g, s.seal, s.sealColor || (s.bg === "pink" ? "indigo" : "pink"))); } }
-      else if (s.total) { const c = s.in.filter((q) => t > q).length; if (c) { const v = Math.round((s.total.to * c) / n), q = s.seen ? 1 : spring(t - s.in[c - 1], 2.6, 0.4); at(g, CX + 10, 1570, -0.03, 0.84 + 0.16 * q, (g) => { piece(g, rect(760, 180, 31, 3), s.bg === "yellow" ? "lime" : "yellow", { sh: 2 }); const str = `${s.total.prefix || ""}${v.toLocaleString("es-MX")}`, sf = s.total.suffix || "", l = S.fitLines([{ text: upper(str) }], { y0: -62, y1: 62, w: sf ? 360 : 640, cx: sf ? -150 : 0, kmax: 110 })[0]; word(g, l.text, { x: l.x, y: l.y, size: l.k, lv: l.lv, color: "ink", seed: 9, sh: 0.5 }); if (sf) print(g, sf, 200, 24, fitPrint(sf, 280, 74)); }); } }
+      for (let i = 0; i < n; i++) { const d = t - s.in[i]; if (d <= 0) continue; const [x, y] = pos(i), k = s.seen ? 1 : spring(d, 2.2, 0.46), u = clamp((hit - i * 0.05) / 0.42), k2 = Math.min(1.25, 5.4 / n), px = lerp(x, CX + (i - (n - 1) / 2) * Math.min(176, 860 / n), ease(u)), py = lerp(lerp(y + 90, y, k), 890 + (i % 2) * 22, u) - Math.sin(u * Math.PI) * 120, hop = u >= 1 ? -Math.abs(Math.sin((hit - 0.5) * 7 + i * 0.7)) * 26 : 0;
+        PR.draw(g, { what: "person", who: i, mood: hit > 0 ? "happy" : s.tag ? "sad" : "ok", tag: s.tag, t: s.in[i], tagOff: s.seal ? L : null, seed: i, size: 200 }, { x: px, y: py + hop, r: Math.sin(u * 6.28) * 0.12, s: lerp(sc, k2, u) * Math.max(0.01, k) }); }
+      if (s.seal) { const d = hit + 0.16; if (d > 0) { const q = inn(d / 0.16); at(g, CX + 20, 1330, 0.1 - (1 - q) * 0.9, (hit > 0 ? 1 + Math.exp(-hit * 9) * Math.cos(hit * 46) * 0.06 : lerp(3.2, 1, q)) * 2.85, (g) => PR.seal(g, s.seal, S.visible(C, s.sealColor || (s.bg === "pink" ? "indigo" : "pink"), s.bg))); } }
+      else if (s.total) { const c = s.in.filter((q) => t > q).length; if (c) { const v = Math.round((s.total.to * c) / n), q = s.seen ? 1 : spring(t - s.in[c - 1], 2.6, 0.4); at(g, CX + 10, 1570, -0.03, 0.84 + 0.16 * q, (g) => { piece(g, rect(760, 180, 31, 3), C[s.bg] === C.yellow ? "white" : "yellow", { sh: 2 }); const str = `${s.total.prefix || ""}${v.toLocaleString("es-MX")}`, sf = s.total.suffix || "", l = S.fitLines([{ text: upper(str) }], { y0: -62, y1: 62, w: sf ? 360 : 640, cx: sf ? -150 : 0, kmax: 110 })[0]; word(g, l.text, { x: l.x, y: l.y, size: l.k, lv: l.lv, color: "ink", seed: 9, sh: 0.5 }); if (sf) print(g, sf, 200, 24, fitPrint(sf, 280, 74)); }); } }
     },
     inbox(s, t) { // un sobre vuela y cae en el teléfono como aviso nuevo
       const L = s.marks.land, land = t - L, up = spring(t - s.marks.up, 2, 0.6), buzz = land > 0 && land < 0.5 ? Math.sin(land * 90) * 9 : 0, x = CX + 10; flecks(t, L, x, 960, 26, 1100);
@@ -93,7 +93,7 @@
     },
   };
   function drawScene(s, t) {
-    const k = S.COLORS[s.bg] || C[s.bg] ? s.bg : "cream"; ground(g, k, s.i);
+    const k = S.COLORS[s.bg] || C[s.bg] ? s.bg : "cream"; window.Paper.clock.bg = k; ground(g, k, s.i);
     if (s.type === "cta" || s.type === "title") { const a = t * 0.05, c = s.bg; g.save(); g.translate(W / 2, 1000); g.rotate(a); g.globalAlpha = 0.1; g.fillStyle = darkBg(c) ? "#fff" : "#2a1a06"; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-190, -1700); g.lineTo(190, -1700); g.fill(); } g.restore(); }
     if (s.type !== "stage" && s.type !== "cta" && s.type !== "pile") lines(s, t);
     if (s.type !== "title") DRAW[s.type](s, t);
@@ -101,7 +101,7 @@
     if (s.g) window.PaperGhosty.draw(g, s.g, t);
   }
   // cortinas: hojas de papel que tapan la escena; la última trae el color de la que sigue
-  const sheets = (next) => ["pink", "teal", "indigo", "yellow", "orange", "lime"].filter((c) => c !== next).slice(0, 2);
+  const sheets = (next) => { const a = (scene.brand ? ["accent", "brand", "dark", "soft"] : ["pink", "teal", "indigo", "yellow"]).filter((c) => C[c] !== C[next]); return [a[0], a[1] || a[0]]; };
   function cover(kind, u, next, sd) {
     const cs = sheets(next); if (u <= 0) return;
     if (kind === "bars") { const n = 5, w = W / n; [cs, [next]].forEach((set, p) => { for (let i = 0; i < n; i++) { const q = out((u - p * 0.3 - i * 0.07) / 0.42); if (q <= 0) continue; const y = lerp(H + 60, -60, q); piece(g, cut([[i * w - 10, y], [(i + 1) * w + 10, y + 14 * jit(i)], [(i + 1) * w + 10, H + 60], [i * w - 10, H + 60]], i + 60, 2), set[i % set.length], { seed: i, sh: 1.6 }); } }); }
@@ -110,11 +110,14 @@
     if (kind === "petals") [0, 1, 2, 3].forEach((i) => { const q = out(u / 0.95), R = 1500; g.save(); g.translate(W / 2, 960); g.rotate((i * Math.PI) / 2 + Math.PI / 4); g.translate(0, -lerp(R * 1.1, -6, q)); piece(g, cut([[0, 14], [R, -R], [R, -R * 2], [-R, -R * 2], [-R, -R]], i + 80, 3, 140), i % 2 ? next : next + "-d", { seed: i, sh: 3 }); g.restore(); });
   }
   function uncover(kind, u, c) { if (kind !== "petals" || u >= 1) return; const o = inn(u), R = 1500; [0, 1, 2, 3].forEach((i) => { g.save(); g.translate(W / 2, 960); g.rotate((i * Math.PI) / 2 + Math.PI / 4); g.translate(0, 6 - o * R * 1.2); piece(g, cut([[0, 14], [R, -R], [R, -R * 2], [-R, -R * 2], [-R, -R]], i + 80, 3, 140), i % 2 ? c : c + "-d", { seed: i, sh: 3 }); g.restore(); }); }
+  // logo de la marca: chico y quieto arriba en todo el video; en el cierre crece
+  function logo(s, t) { const m = scene.brand && PR.IMG[scene.brand.image]; if (!m) return; const k = Math.min(330 / m.width, 92 / m.height), w = m.width * k, h = m.height * k, u = s.type === "cta" ? spring(t - s.t0 - 0.05, 1.8, 0.6) : 0; at(g, W / 2, lerp(178, 238, u), 0, 1 + 0.75 * u, (g) => { piece(g, rect(Math.round(w + 44), Math.round(h + 34), 5, 1.5), "white", { sh: 1.1 }); g.drawImage(m, -w / 2, -h / 2, w, h); }); }
   function frame(T) {
     const t = Math.floor(clamp(T, 0, score.seconds - 0.001) * S.DRAW + 0.001) / S.DRAW, R = score.scenes; let i = R.findIndex((s) => t < s.t1 - 1e-6); if (i < 0) i = R.length - 1; const s = R[i];
     setTime(t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; const z = 1 + 0.02 * ((t - s.t0) / s.seconds); g.setTransform(z, 0, 0, z, (W / 2) * (1 - z), 900 * (1 - z)); drawScene(s, t); g.setTransform(1, 0, 0, 1, 0, 0);
-    if (i && R[i - 1].cover === "petals") uncover("petals", (t - s.t0) / 0.34, s.bg);
+    if (i && R[i - 1].cover === "petals") uncover("petals", (t - s.t0) / 0.5, s.bg);
     if (s.cover) cover(s.cover, (t - (s.t1 - S.COVER)) / (S.COVER - 1 / S.DRAW), R[i + 1].bg, i);
+    logo(s, t);
   }
   let want = 0, shown = -1, ok = false; const go = () => { const n = Math.floor(want * S.DRAW + 0.001); if (ok && n !== shown) { frame(want); shown = n; } };
   const ready = (async () => { warm(); const names = new Set(); JSON.stringify(scene, (k, v) => { if (k === "image" && typeof v === "string") names.add(v); return v; }); await Promise.all([document.fonts.load("700 50px Outfit"), document.fonts.load("500 50px Outfit"), ...[...names].map(async (n) => { const m = new Image(); m.src = (window.PAPER_IMAGES || {})[n] || "assets/" + n; await m.decode(); PR.IMG[n] = m; })]); ok = true; go(); })();

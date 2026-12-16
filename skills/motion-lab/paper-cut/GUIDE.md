@@ -2,17 +2,20 @@
 Describes el video en un JSON; el motor dibuja, acomoda letras, sincroniza con la voz y pone música y efectos. No escribes código.
 
 ## Antes de escribir
+0. La marca primero. Un video de negocio lleva SU logo y SUS colores: usa los que te dio la persona, su marca guardada o los de su página. Si no los encuentras, pídeselos; no inventes una paleta.
 1. Una persona concreta con un problema concreto (oficio, momento, objeto). La primera escena es SU dolor, en palabras que oye o dice cada día. Nada de «¿Sabías que…?».
 2. Orden: dolor → se agrava → aparece la ayuda → se ve funcionando con datos reales (precio, hora, nombre) → resultado → cierre. Quitar una escena debe romper la historia.
 3. Cada escena muestra lo que dice la voz. Si la voz dice «te pagan», se ve el pago. Nunca un objeto de adorno.
-4. 5 a 8 escenas, 12 a 25 s. Cuenta las palabras de todas las `say` juntas: la voz dice unas 2.3 por segundo, así que 15 s son unas 32 palabras en total. Una idea por escena. Los renglones son frases completas repartidas («COBRA EL / ANTICIPO»), de 1 a 3 palabras cada uno.
+4. 5 a 8 escenas, 12 a 25 s. Cuenta las palabras de todas las `say` juntas: la voz dice unas 2.3 por segundo, y además cada texto tiene que alcanzar a leerse: 15 s son unas 28 palabras en total. Una idea por escena. Los renglones son frases completas repartidas («COBRA EL / ANTICIPO»), de 1 a 3 palabras cada uno.
 5. Al menos una escena `stage` con los objetos de ESE negocio haciendo algo que cuente la historia (el pedido llega, el dinero entra, lo viejo sale volando). Un protagonista grande (size 420–620) y 2 a 4 secundarios (200–320); algo pasa cada 1.5 s como máximo.
 6. Alterna tipos y fondos: nunca dos escenas seguidas con el mismo fondo ni tres del mismo tipo.
 7. Usa sólo datos que te dio la persona. No inventes cifras, clientes ni promesas.
 
 ## Archivo
-{"title", "url": "midominio.com", "mood": "playful|warm|urgent", "voice": "em_santa|em_alex|ef_dora|none", "colors": {"indigo": "#hex"} (opcional, cambia la paleta a la marca), "scenes": [...]}
+{"title", "url": "midominio.com", "mood": "playful|warm|urgent", "voice": "em_santa|em_alex|ef_dora|none", "brand": {"image": logo, "main": "#hex", "accent": "#hex", "soft": "#hex claro", "dark": "#hex oscuro"}, "scenes": [...]}
 Colores: indigo yellow lime teal pink orange lila cream ink white green red brown.
+
+Con `brand`, el logo sale arriba en todo el video y crece en el cierre, y TODO toma los colores de la marca: usa los fondos brand, accent, soft y dark.
 
 Toda escena: {"type", "bg": color, "lines": ["UNO", "DOS"], "say": "frase de la voz", "ghosty"?, "prop"?, "seconds"?, "out"?: "bars|slabs|petals|drop"}
 - Renglón: máximo 15 letras; puede ser {"text", "color", "on": "palabra de la voz en la que entra"}. Sin `on` se acomoda solo.

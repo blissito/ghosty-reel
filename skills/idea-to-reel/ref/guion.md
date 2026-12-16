@@ -44,7 +44,8 @@ completa; no es un demo de efectos.
 - Con un video de referencia, mide primero (`npx hyperframes measure cuts ref.mp4`): duración media de toma y qué pasa en cada una.
 - Cada entrada se ancla a la palabra que la motiva, no a un segundo inventado. Sin voz, los cortes caen en el golpe de la música.
 - La transición ya trae el color o un objeto de la escena que sigue, y su primer texto viene entrando al abrirse: ningún cuadro vacío.
-- Un texto se queda lo que tarda en leerse: 0.27 s por palabra, mínimo 0.75 s.
+- Un texto se queda lo que tarda en leerse: 0.38 s por palabra, mínimo 1.15 s; la transición, 0.6 s. Con 0.27 y 0.4 no se alcanzaba a leer.
+- Un video de negocio lleva su logo a la vista y sus colores en fondos, objetos y transiciones.
 - Los objetos son rígidos: entran, giran y brincan con curvas; no se estiran. Deformar un ícono para «darle vida» se ve roto.
 - Todo es función del tiempo y cada cuadro pinta el lienzo completo.
 - Mira una hoja de cuadros de la versión EXACTA que vas a renderizar: si el paquete no se volvió a armar, el render sale con lo viejo.
