@@ -49,6 +49,17 @@ completa; no es un demo de efectos.
 - Todo es función del tiempo y cada cuadro pinta el lienzo completo.
 - Mira una hoja de cuadros de la versión EXACTA que vas a renderizar: si el paquete no se volvió a armar, el render sale con lo viejo.
 
+## Reel que enseña un producto
+
+- Cuenta algo del producto que aún no se haya contado, comprobado en la app o en su código. No prometas resultados: «que tu día flojo deje de ser flojo», no «se llena».
+- Interfaz fiel: etiquetas, textos y colores se copian de la app. DOM + CSS + GSAP basta.
+- La cámara se acerca campo por campo, sin pasar de ~1.3×: con 1.5× se cortaban las etiquetas.
+- El cuadro 0 es la portada y se lee completo: ahí sólo se mueve lo que ya está.
+- Palabra gigante partida en letras: `white-space: nowrap` y mide el ancho; si no cabe, una letra se baja y se encima.
+- Voz en una sola toma, cortada en sus pausas y acomodada por frase.
+- Tras un render, revisa el código de salida y la hora del archivo: si falló, las hojas de cuadros salen del mp4 anterior y parecen correctas.
+- La copia ligera puede pesar más que el original: compara antes de mandarla.
+
 ## Diálogo dictado o texto literal
 
 «Que diga exactamente…» o un anuncio con su copy: la voz se respeta palabra por palabra, pero **no es permiso
