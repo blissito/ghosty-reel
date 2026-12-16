@@ -4,6 +4,8 @@ set -euo pipefail
 OUT="${1:-_site}"
 rm -rf "$OUT" && mkdir -p "$OUT/.well-known/skills"
 entries=""
+# Cambia la línea de la marca por el texto. Va por archivo: Linux no deja pasar más de 128 KB en un argumento.
+insert() { local tmp; tmp=$(mktemp); printf '%s\n' "$2" > "$tmp"; awk -v mark="$1" -v src="$tmp" '{ if (index($0,mark)) { while ((getline line < src) > 0) print line } else print }' "$3"; rm -f "$tmp"; }
 for dir in skills/*/; do
   name=$(basename "$dir")
   cp -R "$dir" "$OUT/.well-known/skills/$name"
@@ -34,7 +36,7 @@ if [ -d skills/motion-lab ]; then
     v=""; [ -f "$r/preview.mp4" ] && v="<video src=\"../.well-known/skills/motion-lab/$n/preview.mp4\" poster=\"../.well-known/skills/motion-lab/$n/preview.png\" muted loop playsinline preload=\"metadata\"></video>"
     tiles="$tiles<a class=\"tile\" href=\"../.well-known/skills/motion-lab/$n/SKILL.md\"><div class=\"media\">$v</div><div class=\"body\"><h3>$n$tag</h3><p>$d</p></div></a>"
   done
-  awk -v tiles="$tiles" '{ if (index($0,"<!--TILES-->")) print tiles; else print }' scripts/gallery-template.html | sed "s/{{COUNT}}/$count/g" > "$OUT/motion-lab/index.html"
+  insert "<!--TILES-->" "$tiles" scripts/gallery-template.html | sed "s/{{COUNT}}/$count/g" > "$OUT/motion-lab/index.html"
 fi
 
 # La página: plantilla + una tarjeta por skill, con links a sus archivos
@@ -43,5 +45,5 @@ cards=$(jq -r '.skills[] as $s | ($s.files|length) as $n
   + (if $n > 12 then "<details class=\"files-wrap\"><summary>\($n) archivos</summary>" else "" end)
   + "<div class=\"files\">" + ([$s.files[] | "<a href=\".well-known/skills/\($s.name)/\(.)\">\(.)</a>"] | join(" ")) + "</div>"
   + (if $n > 12 then "</details>" else "" end) + "</div>"' "$OUT/.well-known/skills/index.json" | tr -d "\n")
-awk -v cards="$cards" '{ if (index($0,"<!--SKILLS-->")) print cards; else print }' scripts/pages-template.html > "$OUT/index.html"
+insert "<!--SKILLS-->" "$cards" scripts/pages-template.html > "$OUT/index.html"
 cat "$OUT/.well-known/skills/index.json"
