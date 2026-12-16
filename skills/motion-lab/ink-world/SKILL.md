@@ -39,5 +39,5 @@ Una idea que cabe en una metáfora («mensajes sin contestar = ruinas»). **No**
 - Llenar el plano mata la escala: vacío, un objeto enorme y un personaje chico.
 - El personaje mira hacia donde camina. De espaldas, los lentes van detrás del cuerpo.
 - Si la línea completa tiembla, hierve: mueve sólo el grano.
-- Necesita GPU: por CPU es lentísimo.
+- Necesita GPU: por CPU es lentísimo. Probada sólo en una Mac con HyperFrames 0.9.107; falta probarla en la nube con `ghosty video`.
 - `nunito.ttf` es Nunito (licencia OFL en `assets/Nunito-OFL.txt`).
