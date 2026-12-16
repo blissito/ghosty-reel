@@ -1,0 +1,173 @@
+{
+ "title": "La pastelería de Lupita",
+ "url": "ghosty.studio",
+ "mood": "playful",
+ "voice": "em_santa",
+ "scenes": [
+  {
+   "type": "pile",
+   "bg": "ink",
+   "say": "Todo el día te escriben: ¿tienes pastel?, ¿a qué hora abren?",
+   "notes": [
+    "¿TIENES / PASTEL?",
+    "?",
+    "$",
+    "¿A QUÉ / HORA ABREN?",
+    "!",
+    "?",
+    "$"
+   ]
+  },
+  {
+   "type": "stage",
+   "bg": "yellow",
+   "say": "Y entonces, o atiendes, o horneas.",
+   "lines": [
+    "ATIENDES",
+    "O HORNEAS"
+   ],
+   "items": [
+    {
+     "what": "cake",
+     "x": 540,
+     "y": 1200,
+     "size": 760,
+     "in": "drop",
+     "at": 0.3,
+     "do": "still"
+    },
+    {
+     "what": "bubble",
+     "x": 190,
+     "y": 800,
+     "size": 270,
+     "color": "pink",
+     "in": "pop",
+     "at": 0.9,
+     "do": "shake"
+    },
+    {
+     "what": "bell",
+     "x": 870,
+     "y": 790,
+     "size": 260,
+     "color": "orange",
+     "in": "pop",
+     "at": 1.2,
+     "do": "shake"
+    },
+    {
+     "what": "clock",
+     "x": 210,
+     "y": 1590,
+     "size": 280,
+     "color": "teal",
+     "in": "left",
+     "at": 1.55
+    },
+    {
+     "what": "phone",
+     "x": 850,
+     "y": 1560,
+     "size": 300,
+     "color": "pink",
+     "in": "right",
+     "at": 1.9,
+     "do": "shake"
+    }
+   ]
+  },
+  {
+   "type": "title",
+   "bg": "cream",
+   "say": "Ghosty contesta por ti.",
+   "lines": [
+    "GHOSTY",
+    "CONTESTA"
+   ],
+   "ghosty": {
+    "do": "run",
+    "enter": "left",
+    "then": [
+     {
+      "at": 1.0,
+      "do": "proud"
+     }
+    ]
+   },
+   "prop": {
+    "what": "bubble",
+    "color": "pink",
+    "at": 1.0
+   }
+  },
+  {
+   "type": "chat",
+   "bg": "teal",
+   "say": "Dice qué hay y cuánto cuesta, a cualquier hora.",
+   "lines": [
+    "A CUALQUIER",
+    "HORA"
+   ],
+   "messages": [
+    {
+     "text": "¿Tienes pastel de tres leches?"
+    },
+    {
+     "from": "me",
+     "text": "¡Sí! Para 20 personas cuesta $650."
+    },
+    {
+     "text": "Lo quiero para el sábado."
+    }
+   ]
+  },
+  {
+   "type": "phone",
+   "bg": "orange",
+   "say": "Cobra el anticipo en el mismo chat.",
+   "lines": [
+    "COBRA EL",
+    "ANTICIPO"
+   ],
+   "app": "Pastel tres leches",
+   "detail": "Sábado, 5:00 p.m.",
+   "amount": "$325",
+   "button": "Pagar",
+   "done": "¡Pedido listo!",
+   "pressOn": "mismo"
+  },
+  {
+   "type": "sheet",
+   "bg": "lime",
+   "say": "Y lo anota en tu agenda.",
+   "lines": [
+    "Y LO ANOTA"
+   ],
+   "header": "Pedidos del sábado",
+   "rows": [
+    "12:00",
+    "5:00",
+    "7:00"
+   ],
+   "row": 1,
+   "card": {
+    "title": "Tres leches · Ana",
+    "note": "Anticipo pagado"
+   },
+   "landOn": "anota"
+  },
+  {
+   "type": "cta",
+   "bg": "yellow",
+   "say": "Tú hornea. Ghosty vende.",
+   "lines": [
+    "TÚ HORNEA,",
+    "GHOSTY VENDE"
+   ],
+   "ghosty": {
+    "do": "cheer"
+   }
+  }
+ ]
+}

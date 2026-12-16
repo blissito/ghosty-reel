@@ -67,7 +67,7 @@ mitad de abajo vacía ni todo apretado arriba.
 ## Recetas de animación
 
 motion-anything y motion-lab (~1,000 archivos) NO van en el bundle de la skill. En caja viven una vez en
-`/data/plugins/video-motion/skills/`; si no están, `bash $SK/tools/recetas.sh`. En tu Mac, en
+`/data/plugins/video-motion/skills/`; si no están, clona `https://github.com/blissito/ghosty-reel` (`skills/motion-lab/`). En tu Mac, en
 `~/fixter2025/videos/_shared/recipes/` o el repo ghosty-reel. Busca ahí (`README`/`SKILL.md` de cada receta)
 antes de escribir un efecto; sólo CSS/WAAPI/GSAP pausado es seek-safe.
 

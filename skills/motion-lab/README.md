@@ -10,7 +10,7 @@ Las demás llegaron después: tres en canvas 2D (24 sep) que replican el explain
 con semilla y Ghosty oficial (`blueprint-tree`, `blueprint-route`, `sketch-layers`; rompen a propósito la caricatura
 plana: glow, degradado y grano de papel); `glass-pill` (22 oct); las de la investigación de motion del 20–21 oct;
 tres de HyperFrames 0.8.212 (28 oct): `beat-scenes`, `echo-smear` y `filmed-screen`;
-y cuatro del 15 dic: `pixel-springs`, `show-dont-tell`, `desk-in-a-click` y `spring-curves`. Varias son 1080×1920.
+y cinco del 15 dic: `paper-cut`, `pixel-springs`, `show-dont-tell`, `desk-in-a-click` y `spring-curves`. Varias son 1080×1920.
 
 **Fuente de verdad: este repo (`blissito/ghosty-reel`, `skills/motion-lab/`).** La copia de
 `fixter2025/videos/_shared/recipes/motion-lab/` se sincroniza desde aquí.
@@ -48,6 +48,7 @@ El contrato de una receta está en `MOLDE.md`. Hoja de contactos: `GALERIA.png`.
 | `blueprint-route` | ida y vuelta con parada fallida y respuesta tecleada; Ghosty carga el dato (canvas 2D) | "dns lookup" de cute.mp4 (24 sep) |
 | `sketch-layers` | página que se inclina y se separa en hojas, piel de boceto técnico con rough.js | "layers" de cute.mp4 (24 sep) |
 | `glass-pill` | pastilla de vidrio tipo Apple Liquid Glass (refracción en el filo, blur saturado) con ícono que se dibuja; 1080×1920 | aviso «steps in the caption» de un short (22 oct) |
+| `paper-cut` | **historia de negocio sin programar**: `scene.json` (11 tipos de escena, 38 objetos, Ghosty) → letras, tiempos, voz, cortinas, música y efectos; trae un candado que revisa lectura, contraste, encimados y ritmo antes de renderizar; 1080×1920 | «La pastelería de Lupita» (15 dic) |
 | `pixel-springs` | **default para video 2D en pixel art**: motor 216×384 (×5) con resortes simulados, golpes, partículas, ola noche → día y audio sintetizado; 1080×1920 a 60 fps | short «Ghosty caza bugs» (15 dic) |
 | `show-dont-tell` | short de marca «No se lo dices. Se lo demuestras.»: trazos a mano, silueta térmica, objetos pixel art rígidos que vuelan por curvas y hacen algo, nombre letra por letra; voz y música incluidas; 1080×1920 a 24 fps | short «Se lo demuestras» de Ghosty (15 dic) |
 | `desk-in-a-click` | escritorio 3D de una app (Three.js): barra de tela, pantallas que se desenrollan como hojas, cursor que se vuelve el personaje y letrero final; desenfoques y sombras de estudio por acumulación; 1080×1920 a 30 fps | short «Un solo clic» de Ghosty (15 dic) |

@@ -39,6 +39,16 @@ completa; no es un demo de efectos.
 - **Voz `em_santa` es-419** siempre; otra sólo si la persona la pide, con la línea
   `Voz pedida por la persona: <lo que dijo>` en STORY.md (sin ella `reel.mjs` la rechaza).
 
+## Ritmo: se mide, no se adivina
+
+- Con un video de referencia, mide primero (`npx hyperframes measure cuts ref.mp4`): duración media de toma y qué pasa en cada una.
+- Cada entrada se ancla a la palabra que la motiva, no a un segundo inventado. Sin voz, los cortes caen en el golpe de la música.
+- La transición ya trae el color o un objeto de la escena que sigue, y su primer texto viene entrando al abrirse: ningún cuadro vacío.
+- Un texto se queda lo que tarda en leerse: 0.27 s por palabra, mínimo 0.75 s.
+- Los objetos son rígidos: entran, giran y brincan con curvas; no se estiran. Deformar un ícono para «darle vida» se ve roto.
+- Todo es función del tiempo y cada cuadro pinta el lienzo completo.
+- Mira una hoja de cuadros de la versión EXACTA que vas a renderizar: si el paquete no se volvió a armar, el render sale con lo viejo.
+
 ## Diálogo dictado o texto literal
 
 «Que diga exactamente…» o un anuncio con su copy: la voz se respeta palabra por palabra, pero **no es permiso
