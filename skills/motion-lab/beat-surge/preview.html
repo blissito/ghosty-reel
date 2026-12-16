@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="beat-surge.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1280px; height: 720px; overflow: hidden; }
+      #root { position: absolute; inset: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+      .clip { position: absolute; inset: 0; overflow: hidden; }
+      .belt { position: absolute; left: 0; display: flex; white-space: nowrap; will-change: transform; }
+      #words { top: 44px; font-weight: 800; font-size: 128px; line-height: 160px; letter-spacing: -5px; }
+      #words span { padding-right: 56px; }
+      #words span:nth-child(even) { color: var(--accent); }
+      #cards { top: 250px; }
+      .card { width: 270px; height: 170px; margin-right: 26px; border-radius: 24px; padding: 26px; font-weight: 800; font-size: 34px; line-height: 38px; display: flex; align-items: flex-end; white-space: normal; color: var(--bg); background: var(--ink); }
+      .card:nth-child(3n + 2) { background: var(--accent); }
+      .card:nth-child(3n) { background: var(--accent2); }
+      .lane { position: absolute; left: 80px; width: 1120px; height: 4px; border-radius: 2px; background: var(--muted); }
+      .lane b { position: absolute; left: 0; top: -60px; font: 500 22px "Geist Mono", monospace; color: var(--muted); }
+      .lane i { position: absolute; left: -17px; top: -15px; width: 34px; height: 34px; border-radius: 50%; background: var(--muted); }
+      #laneB b { color: var(--ink); } #laneB i { background: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-fps="60" data-width="1280" data-height="720">
+      <div class="clip" data-start="0" data-duration="6" data-track-index="0" data-layout-allow-overflow>
+        <div id="words" class="belt"></div>
+        <div id="cards" class="belt"></div>
+        <div id="laneA" class="lane" style="top: 530px"><b></b><i></i></div>
+        <div id="laneB" class="lane" style="top: 650px"><b></b><i></i></div>
+      </div>
+    </div>
+    <script>
+      const PARAMS = {
+        palette: "fixtergeek", // "fixtergeek" | "easybits"
+        duration: 6, // igual al data-duration
+        beats: Array.from({ length: 12 }, (_, i) => i * 0.5), // 120 BPM; aquí van los de tu pista
+        words: { drift: 248, kick: 289, dur: 0.426, items: ["Escucha.", "Contesta.", "Agenda.", "Cobra."] },
+        cards: { drift: 90, kick: 120, dur: 0.426, items: ["Citas de hoy", "Pagos al día", "Mensajes sin leer", "Clientes nuevos", "Ventas del mes", "Recordatorios"] },
+        lanes: ["parejo", "con empujón en cada beat"],
+      };
+      const PALETTES = {
+        fixtergeek: { bg: "#0E1317", ink: "#F2F5F4", accent: "#85DDCB", accent2: "#8DCF6E", muted: "#7C8A8E" },
+        easybits: { bg: "#0b0b0f", ink: "#ffffff", accent: "#7c3aed", accent2: "#fbbf24", muted: "#8a8a99" },
+      };
+      const $ = (id) => document.getElementById(id);
+      for (const [k, v] of Object.entries(PALETTES[PARAMS.palette])) $("root").style.setProperty("--" + k, v);
+      const fill = (el, items, make) => { for (let r = 0; r < 4; r++) items.forEach((x) => el.appendChild(make(x))); };
+      const node = (tag, cls) => (x) => Object.assign(document.createElement(tag), { className: cls, textContent: x });
+      fill($("words"), PARAMS.words.items, node("span", ""));
+      fill($("cards"), PARAMS.cards.items, node("div", "card"));
+      $("laneA").querySelector("b").textContent = PARAMS.lanes[0];
+      $("laneB").querySelector("b").textContent = PARAMS.lanes[1];
+
+      const move = (el, x) => { el.style.transform = `translateX(${x.toFixed(2)}px)`; };
+      const surge = (t, o) => beatSurge(t, { beats: PARAMS.beats, drift: o.drift, kick: o.kick, dur: o.dur });
+      function draw(t) {
+        // el contenido va repetido 4 veces: al pasar una vuelta se regresa una y no se nota
+        const w = $("words").scrollWidth / 4, c = $("cards").scrollWidth / 4;
+        move($("words"), -(surge(t, PARAMS.words) % w));
+        move($("cards"), (surge(t, PARAMS.cards) % c) - c); // al revés
+        // misma distancia y mismo tiempo; sólo cambia cómo se reparte
+        const o = { drift: 112, kick: 130.7, dur: 0.426 }, end = surge(PARAMS.duration, o);
+        move($("laneA").querySelector("i"), (1120 * t) / PARAMS.duration);
+        move($("laneB").querySelector("i"), (1120 * surge(t, o)) / end);
+      }
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: PARAMS.duration, duration: PARAMS.duration, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

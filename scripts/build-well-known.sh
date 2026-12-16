@@ -23,7 +23,7 @@ cp assets/harness-frame.jpg assets/hero.mp4 assets/hero-poster.jpg assets/partit
 if [ -d skills/motion-lab ]; then
   mkdir -p "$OUT/motion-lab"
   tiles=""; seen=""
-  fresh="ink-world paper-cut spring-curves desk-in-a-click show-dont-tell pixel-springs"   # lo nuevo va primero y con etiqueta
+  fresh="beat-surge ink-world paper-cut spring-curves desk-in-a-click show-dont-tell pixel-springs"   # lo nuevo va primero y con etiqueta
   count=$(ls -d skills/motion-lab/*/SKILL.md | wc -l | tr -d ' ')
   for n in $fresh $(for r in skills/motion-lab/*/; do basename "$r"; done); do
     r="skills/motion-lab/$n"; [ -f "$r/SKILL.md" ] || continue

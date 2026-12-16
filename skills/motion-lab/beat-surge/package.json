@@ -1,0 +1,1 @@
+{ "name": "beat-surge", "private": true, "scripts": { "test": "node tools/test.cjs", "render": "npx --yes hyperframes@0.9.107 render . -c preview.html --fps 60 -w 2 -o preview.mp4" } }
