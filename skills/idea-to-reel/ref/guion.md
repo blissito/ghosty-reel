@@ -50,6 +50,8 @@ completa; no es un demo de efectos.
 - Un texto se queda lo que tarda en leerse: 0.38 s por palabra, mínimo 1.15 s; la transición, 0.6 s. Con 0.27 y 0.4 no se alcanzaba a leer.
 - Un video de negocio lleva su logo a la vista y sus colores en fondos, objetos y transiciones.
 - Los objetos son rígidos: entran, giran y brincan con curvas; no se estiran. Deformar un ícono para «darle vida» se ve roto.
+- La cámara gira máximo 90° por transición (~1.1 s, con arranque y frenado suaves) y siempre hacia el mismo lado; 180° de
+  golpe se siente violento. Un objeto acompaña el giro para que no barra el vacío.
 - Todo es función del tiempo y cada cuadro pinta el lienzo completo.
 - Mira una hoja de cuadros de la versión EXACTA que vas a renderizar: si el paquete no se volvió a armar, el render sale con lo viejo.
 
