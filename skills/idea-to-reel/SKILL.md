@@ -153,6 +153,13 @@ en `ref/voz.md`. **En caja** `measure` no corre (sin ffmpeg): elige por tags y d
 
 3D en cualquier paso: `node $SK/tools/reel.mjs granja <carpeta> scene.py <desde> <hasta> [fps]` (`ref/3d.md`).
 
+**Antes de entregar, los tres:**
+- **El cierre se queda quieto ≥ 3 s**: logo, llamado y liga completos y sin moverse. La música puede seguir.
+- **Lista de datos en pantalla**: escribe a la persona cada nombre, fecha, número, precio, teléfono y liga que se ve
+  o se oye, leídos del video ya renderizado (no del guion), y marca los que faltan por confirmar con el cliente.
+- **Un cambio a la vez**: en cada corrección repite qué cambia y qué se queda igual; al terminar, compara los cuadros
+  que no debían moverse contra la versión anterior.
+
 ## 8. Portada y texto del post
 
 - **En tu Mac**: `bash $SK/tools/cover.sh renders/final.mp4 <segundo> "<frase gancho, ≤ 6 palabras>"`.
