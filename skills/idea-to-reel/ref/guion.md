@@ -25,6 +25,9 @@ completa; no es un demo de efectos.
 
 - **Abre con una pregunta directa al espectador sobre su situación real** (o con un objeto concreto en
   pantalla). Prohibido «Tu X ya hace Y. Ahora Z» y «¿Y si tu X…?».
+- **El primer cuadro es la portada:** el gancho completo, grande y solo texto, visible desde el segundo 0 (nada de
+  «¿Todavía» a medias ni la escena compitiendo detrás). La escena entra hacia el 0.9 s y el texto se va a su lugar de
+  título. WhatsApp y las redes usan ese cuadro como miniatura: sácalo y míralo antes de entregar.
 - **Cierre circular**: la imagen de apertura vuelve transformada.
 - **Frases concretas** que se entienden solas, sin pronombres que apunten a otra frase.
 - **Clímax en el orden real** del proceso (p. ej. pago → «cerró una venta»).
