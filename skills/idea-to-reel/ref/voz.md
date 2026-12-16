@@ -23,6 +23,20 @@
 - Palabra mal leída (siglas, marcas, inglés) → `lexicon.json` en la carpeta del reel (`{"CFDI": "ce efe de i"}`);
   el texto nunca se cambia: es el subtítulo literal.
 
+## Cambiar una frase sin que suene a otra persona
+
+Pasó en un video real: tres frases grabadas aparte, con la misma voz, sonaban a otra persona.
+
+- **Se regenera toda la narración, no la frase suelta**: cambia el texto y vuelve a correr la voz completa (`voice.py` en tu Mac, `reel.mjs voz` en caja).
+- Con voces que interpretan (Gemini, ElevenLabs): **una sola toma de todo el guion**, con el mismo modelo, la misma voz y la
+  misma instrucción de estilo, y luego se corta por frases. Dos tomas aparte cambian de tono y ritmo aunque la voz se llame igual.
+- La pronunciación se corrige en **cómo se escribe la palabra**, nunca en la instrucción de estilo: eso cambia la interpretación.
+- Si sólo se puede una frase suelta (voz cara), compárala con las vecinas en tono, ritmo y timbre. Igualar el volumen no basta.
+- Si cambian los tiempos, se reajustan las escenas y se renderiza de nuevo.
+
+**Marcas y consonantes finales**: revisa que se oiga la última letra («Deník» salía «deni»). Un transcriptor normal lo esconde
+porque adivina la palabra: usa `$SK/tools/fonetica.py <wav o mp4>` (en tu Mac; pide torch y transformers) y revisa también la mezcla final, con la música encima.
+
 ## Personajes
 
 - **Nunca la misma voz en dos personajes**: reparto en `STORY.md` (`Personaje | Voz | Preset | Nota`).
