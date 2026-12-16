@@ -42,9 +42,32 @@
     truck: (g, c) => { at(g, -28, -18, 0, 1, (g) => piece(g, rect(128, 100, 4, 2), c)); at(g, 64, 0, 0, 1, (g) => { piece(g, poly("cab", [[-28, -40], [14, -40], [36, -4], [36, 32], [-28, 32]], 1), "cream"); piece(g, poly("cabw", [[-14, -28], [8, -28], [22, -4], [-14, -4]], 0.6), "teal", { sh: 0.1 }); }); [-58, 58].forEach((x) => at(g, x, 40 + Math.abs(Math.sin(clock.t * 11 + x)) * 2, clock.t * 7, 1, (g) => { piece(g, disc(25, 6), "ink"); piece(g, disc(10, 7), "cream", { sh: 0 }); piece(g, rect(5, 18, 3, 0.4), "ink", { sh: 0, edge: 0 }); })); },
     wrench: (g, c) => at(g, 0, 0, 0.7, 1, (g) => { piece(g, rect(38, 120, 3, 1.5), c); at(g, 0, -62, 0, 1, (g) => piece(g, poly("wr", [[-40, 20], [-44, -20], [-20, -38], [-15, -6], [15, -6], [20, -38], [44, -20], [40, 20], [14, 34], [-14, 34]], 1.5), c)); at(g, 0, 64, 0, 1, (g) => { piece(g, disc(30, 5), c); piece(g, disc(12, 6), "ink", { sh: 0 }); }); }),
   };
+  // ---- gente: playera, cabeza, pelo y ojos que parpadean. it = {who, mood, tag, t, tagOff, cheer, text}
+  const FACE = [["brown", "ink"], ["orange", "red"], ["cream", "brown"], ["brown", "yellow"], ["orange", "ink"], ["cream", "orange"]], SHIRT = ["pink", "teal", "yellow", "orange", "indigo", "lime"];
+  function person(g, who = 0, mood = "ok", shirt) {
+    const i = ((Math.round(who) % 6) + 6) % 6, t = clock.t, [skin, hair] = FACE[i], J = hash(i) * 2 - 1;
+    piece(g, memo("sh" + i, () => cut([[-78, 100], [-66, 28], [-28, 4], [28, 4], [66, 28], [78, 100]], i + 3, 2)), shirt || SHIRT[i], { sh: 1.1, seed: i });
+    at(g, 0, -46, J * 0.06 + (mood === "happy" ? Math.sin(t * 9 + i) * 0.07 : 0), 1, (g) => {
+      if (i % 2) piece(g, memo("hb" + i, () => cut([[-62, -10], [-50, -56], [0, -70], [50, -56], [62, -10], [58, 52], [-58, 52]], i, 2)), hair, { sh: 0.6 });
+      piece(g, disc(54, i + 4, 20), skin, { sh: 0.7, seed: i }); piece(g, memo("ha" + i, () => cut([[-56, -8], [-50, -46], [-8, -62], [40, -52], [56, -10], [22, -30], [-20, -24]], i + 9, 2)), hair, { sh: 0.5 });
+      const bl = (t * 0.6 + hash(i)) % 1 > 0.95; g.fillStyle = g.strokeStyle = C.ink; g.lineWidth = 6; g.lineCap = "round";
+      for (const q of [-1, 1]) { g.beginPath(); if (mood === "happy") { g.arc(q * 19, 8, 9, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } else if (bl) { g.moveTo(q * 19 - 7, 6); g.lineTo(q * 19 + 7, 6); g.stroke(); } else { g.arc(q * 19, 5, 6.5, 0, 7); g.fill(); } }
+      g.beginPath(); if (mood === "happy") g.arc(0, 18, 14, 0.2, Math.PI - 0.2); else if (mood === "sad") g.arc(0, 36, 11, Math.PI * 1.15, Math.PI * 1.85); else { g.moveTo(-9, 27); g.lineTo(9, 27); } g.stroke(); });
+  }
+  const S = window.PaperScore, dark = (c) => S.contrast(C[c] || C.cream, "#FFFFFF") > 3.2, fit = (s, w, max) => Math.min(max, w / Math.max(0.01, S.printW(s, 1)));
+  function tag(g, text, color = "red") { piece(g, memo("tag", () => cut([[-100, 0], [-72, -38], [96, -38], [96, 38], [-72, 38]], 21, 1.5)), color, { sh: 1.5 }); at(g, -70, 0, 0, 1, (g) => piece(g, disc(8, 3), "cream", { sh: 0 })); const px = fit(text, 140, 54); print(g, text, 16, px * 0.34, px, { color: dark(color) ? "#fff" : C.ink, a: 1 }); }
+  function seal(g, text, color = "pink") { piece(g, memo("seal", () => cut(Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * TAU, r = i % 2 ? 86 : 98; return [Math.cos(a) * r, Math.sin(a) * r]; }), 3, 1)), color, { sh: 2 }); const l = S.fitLines([{ text: S.upper(text) }], { y0: -50, y1: 50, w: 138, cx: 0, kmax: 66 })[0]; if (l) word(g, l.text, { x: 0, y: l.y, size: l.k, lv: l.lv, color: dark(color) ? "white" : "ink", seed: 4, sh: 0.5 }); }
+  function sign(g, text, color = "white") { piece(g, rect(196, 56, 12, 1), color, { sh: 1.2 }); const px = fit(text, 172, 34); print(g, text, 0, px * 0.34, px, { color: dark(color) ? "#fff" : color === "white" || color === "cream" ? C.indigo : C.ink, a: 1 }); }
+  O.person = (g) => person(g, 0); O.tag = (g, c) => tag(g, "$", c); O.seal = (g, c) => seal(g, "$", c); O.sign = (g, c) => sign(g, "", c);
+  const texted = { tag, seal, sign };
+  function figure(g, it) {
+    const t = clock.t;
+    if (it.what === "person") person(g, it.who, it.cheer != null && t >= it.cheer ? "happy" : it.mood || "ok"); else if (texted[it.what]) texted[it.what](g, String(it.text || ""), it.color); else (O[it.what] || O.star)(g, it.color);
+    if (it.tag) { const a = t - it.t - 0.2, e = it.tagOff != null ? Math.max(0, t - it.tagOff) : 0, d = (it.seed ?? 0) % 2 ? 1 : -1; if (a > 0 && e < 1) at(g, 46 + e * d * 900, 78 - e * 700 + e * e * 1300, 0.12 + Math.exp(-4 * a) * Math.cos(a * 14) * 0.6 + e * 8 * d, S.spring(a, 2.4, 0.45) * 0.72, (g) => tag(g, String(it.tag), it.tagColor || "red")); }
+  }
   const IMG = {};
   /** Foto con orilla de papel crema. */
   function photo(g, name, size) { const m = IMG[name]; if (!m) return; const k = size / Math.max(m.width, m.height), w = m.width * k, h = m.height * k; piece(g, rect(Math.round(w + 26), Math.round(h + 26), 7, 2.5), "white", { sh: 1.6 }); g.drawImage(m, -w / 2, -h / 2, w, h); }
-  function draw(g, it, st) { if (!st || st.s <= 0.01) return; at(g, st.x, st.y, st.r, (it.image ? 1 : it.size / 200) * st.s, (g) => (it.image ? photo(g, it.image, it.size) : (O[it.what] || O.star)(g, it.color))); }
-  window.PaperProps = { O, IMG, draw, photo }; void hash; void print; void C;
+  function draw(g, it, st) { if (!st || st.s <= 0.01) return; at(g, st.x, st.y, st.r, (it.image ? 1 : it.size / 200) * st.s, (g) => (it.image ? photo(g, it.image, it.size) : figure(g, it))); }
+  window.PaperProps = { O, IMG, draw, photo, person, tag, seal, sign }; void hash; void print; void C;
 })();
