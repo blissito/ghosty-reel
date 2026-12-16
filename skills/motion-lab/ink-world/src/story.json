@@ -1,0 +1,65 @@
+{
+ "text": {
+  "ruin": [
+   "¿Siguen",
+   "abiertos?"
+  ],
+  "alive": [
+   "¿Tienen",
+   "para hoy?"
+  ],
+  "reply": [
+   "Sí, aquí estamos."
+  ],
+  "line": [
+   "Ningún cliente",
+   "espera mil años."
+  ],
+  "promise": "Ghosty contesta por ti.",
+  "url": "ghosty.studio"
+ },
+ "shots": [
+  0,
+  4.1,
+  7.3,
+  10.3,
+  15.3,
+  20.3
+ ],
+ "end": 24.0,
+ "ding1": 0.35,
+ "go": 1.0,
+ "ding2": 5.9,
+ "dings3": [
+  7.8,
+  8.8,
+  9.7
+ ],
+ "ding4": 10.55,
+ "reply": 12.7,
+ "wakeHero": 15.65,
+ "wakes": [
+  16.25,
+  16.45,
+  16.62,
+  16.77,
+  16.9,
+  17.02,
+  17.13,
+  17.23,
+  17.33,
+  17.42,
+  17.51,
+  17.6,
+  17.68,
+  17.76,
+  17.84,
+  17.92,
+  18.0,
+  18.08,
+  18.16,
+  18.24
+ ],
+ "line": 20.65,
+ "url": 21.4
+}

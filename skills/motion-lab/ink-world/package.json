@@ -1,0 +1,3 @@
+{ "name": "ink-world", "private": true, "type": "module",
+  "scripts": { "build": "esbuild src/main.js --bundle --format=esm --loader:.svg=text --banner:js='(async()=>{' --footer:js='})();' --outfile=scene.js --log-level=warning", "render": "npm run build && npx --yes hyperframes@0.9.107 render --fps 30 --browser-gpu -w 2 -o out/ink-world.mp4" },
+  "dependencies": { "three": "0.181.2" }, "devDependencies": { "esbuild": "*" } }

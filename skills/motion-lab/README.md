@@ -10,7 +10,7 @@ Las demás llegaron después: tres en canvas 2D (24 sep) que replican el explain
 con semilla y Ghosty oficial (`blueprint-tree`, `blueprint-route`, `sketch-layers`; rompen a propósito la caricatura
 plana: glow, degradado y grano de papel); `glass-pill` (22 oct); las de la investigación de motion del 20–21 oct;
 tres de HyperFrames 0.8.212 (28 oct): `beat-scenes`, `echo-smear` y `filmed-screen`;
-y cinco del 15 dic: `paper-cut`, `pixel-springs`, `show-dont-tell`, `desk-in-a-click` y `spring-curves`. Varias son 1080×1920.
+y seis del 15 dic: `ink-world`, `paper-cut`, `pixel-springs`, `show-dont-tell`, `desk-in-a-click` y `spring-curves`. Varias son 1080×1920.
 
 **Fuente de verdad: este repo (`blissito/ghosty-reel`, `skills/motion-lab/`).** La copia de
 `fixter2025/videos/_shared/recipes/motion-lab/` se sincroniza desde aquí.
@@ -51,6 +51,7 @@ El contrato de una receta está en `MOLDE.md`. Hoja de contactos: `GALERIA.png`.
 | `paper-cut` | **historia de negocio sin programar**: `scene.json` (11 tipos de escena, 38 objetos, Ghosty) → letras, tiempos, voz, cortinas, música y efectos; trae un candado que revisa lectura, contraste, encimados y ritmo antes de renderizar; 1080×1920 | «La pastelería de Lupita» (15 dic) |
 | `pixel-springs` | **default para video 2D en pixel art**: motor 216×384 (×5) con resortes simulados, golpes, partículas, ola noche → día y audio sintetizado; 1080×1920 a 60 fps | short «Ghosty caza bugs» (15 dic) |
 | `show-dont-tell` | short de marca «No se lo dices. Se lo demuestras.»: trazos a mano, silueta térmica, objetos pixel art rígidos que vuelan por curvas y hacen algo, nombre letra por letra; voz y música incluidas; 1080×1920 a 24 fps | short «Se lo demuestras» de Ghosty (15 dic) |
+| `ink-world` | mundo 3D que se ve dibujado a tinta (Three.js): planos casi vacíos, ruinas con musgo, agua con reflejo y línea hecha a mano con dos pases; textos y tiempos en `src/story.json`; 1080×1920 a 30 fps | corto «Mil años» de Ghosty (15 dic) |
 | `desk-in-a-click` | escritorio 3D de una app (Three.js): barra de tela, pantallas que se desenrollan como hojas, cursor que se vuelve el personaje y letrero final; desenfoques y sombras de estudio por acumulación; 1080×1920 a 30 fps | short «Un solo clic» de Ghosty (15 dic) |
 | `spring-curves` | siete curvas medidas que completan los resortes (`dropSettle`, `popRing`, `hitRecoil`, `dipRebound`, `turnNod`, `hangArc`, `edgeStretch`): un JS sin dependencias, con GSAP o canvas; 1920×1080 a 30 fps la demo | medición de un video de Piqo Studio (15 dic) |
 | `beat-scenes` | cinco escenas que tocan con la música medida: metrónomo (`beats`), batería (`audio --band`), split-flap (`sections`), sello (`downbeats`) y vúmetro (`loudness,envelope`); `score-tracks.mjs` elige la pista; 1080×1920 | demo de `beats`/`audio` de HyperFrames 0.8.212 (28 oct) |
