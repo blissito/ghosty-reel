@@ -7,7 +7,6 @@ triggers:
   - "short / reel en papel recortado, stop-motion o collage"
   - "video para un negocio con su historia, sin 3D"
   - "video rápido que sólo se llena con textos"
-origin: «Cobra al reservar» de Deník (15 dic 2026); generalizada para que la llene cualquier agente
 ---
 
 # paper-cut
