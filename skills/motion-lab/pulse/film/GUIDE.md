@@ -31,11 +31,11 @@ Crear pieza → darle entrada con un tiempo → `dance`. Quita, mueve, duplica o
 **Tiempos, nunca segundos sueltos:** `s.beat(n)` = n golpes de medio segundo desde que abre la escena · `s.word("pedidos")` = cuando la voz dice esa palabra de `text` · `s.word("tienda", 2)` = la segunda vez · se les puede sumar: `s.word("hoy") + 0.2`.
 
 **Piezas** (lienzo 1080×1920; `x`,`y` = centro; en `text`, `button` y `bubble`, `y` = borde de arriba):
-`s.text(txt,{x,y,size,color,align,lines,bold})` · `s.icon(nombre,{x,y,r,color,check})` · `s.svg(dibujo,{x,y,w,h,view})` · `s.photo("foto.jpg",{x,y,w,h})` · `s.logo("logo.png",{x,y,r})` · `s.button(txt,{y,color})` · `s.bubble(txt,{y,mine})` · `s.coin({x,y,r})` · `s.rect({x,y,w,h,color})` · `s.floor(y)` · `s.stopwatch({x,y})` · `s.html(html,{x,y,w,h})`
+`s.text(txt,{x,y,size,color,align,lines,bold})` · `s.icon(nombre,{x,y,r,color,check})` · `s.svg(dibujo,{x,y,w,h,view})` · `s.photo("foto.jpg",{x,y,w,h})` · `s.logo("logo.png",{x,y,r})` · `s.button(txt,{y,color})` · `s.bubble(txt,{y,mine})` · `s.coin({x,y,r})` (moneda con $; sólo si se habla de dinero, nunca de fondo de un logo) · `s.rect({x,y,w,h,color})` · `s.floor(y)` · `s.stopwatch({x,y})` · `s.html(html,{x,y,w,h})`
 
 **Entradas** `(pieza, tiempo)`: `pop` aparece · `rise` texto que sube · `drop` cae con peso · `fall` cae y rebota · `fly` sale de `{from:[x,y]}` · `slide` de lado `{from:"left"}`. **Después:** `s.move(p,t,{x,y,scale})` · `s.check(p,t)` · `s.hide(p,t)` · `s.kick(p,t,{y,rotation})` · `s.pulse(p,t)` · `s.scatter([p])` salen volando al cortar.
 
-**Conjuntos:** `s.cover(pregunta,{accent})` sólo en la primera · `s.waves()` · `s.marquee("NAVIDAD")` · `s.columns([{label,value,at}])` · `s.pile(n,t,{x,y,cols,make})` · `s.send(a,b,t)` pelotita que va y vuelve · `s.steps({x,y},[[t,"1"],[t,"2"]])`.
+**Conjuntos:** `s.cover(pregunta,{accent})` sólo en la primera (parte los renglones sola; si la persona pide un salto, ponlo con `\n`: en `cover` y en `text` manda el tuyo) · `s.waves()` · `s.marquee("NAVIDAD")` · `s.columns([{label,value,at}])` · `s.pile(n,t,{x,y,cols,make})` · `s.send(a,b,t)` pelotita que va y vuelve · `s.steps({x,y},[[t,"1"],[t,"2"]])`.
 
 Cada entrada ya trae su efecto. Otro: `{sound:"ding"}` (pop, swish, whoosh, ding, thud, slam, coin, zip, bloop, tick, rise).
 

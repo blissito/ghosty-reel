@@ -99,7 +99,7 @@
       e.box = { el: e, ...b, kind, name: e.name, t0: this.start, t1: Infinity, over: o.over }; this.boxes.push(e.box); this.els.push(e); return e;
     }
     text(str, o = {}) {
-      const weight = o.bold === false ? 600 : 800, center = o.align === "center", x = o.x ?? (center ? 540 : 82), max = o.w || (center ? 2 * Math.min(x - 60, 1020 - x) : 1000 - x); let size = o.size || 84, lines = Array.isArray(str) ? str : null;
+      const weight = o.bold === false ? 600 : 800, center = o.align === "center", x = o.x ?? (center ? 540 : 82), max = o.w || (center ? 2 * Math.min(x - 60, 1020 - x) : 1000 - x); let size = o.size || 84, lines = Array.isArray(str) ? str : /\n/.test(str) ? String(str).split("\n").map((l) => l.trim()).filter(Boolean) : null;
       if (str == null || str === "") { fail(this, "un texto llegó vacío; revisa TEXT"); str = " "; }
       if (!lines) { lines = [String(str)]; for (let n = 2; n <= (o.lines || 1) && widthOf(wrapInto(String(str), n - 1, size, weight).lines.reduce((a, b) => (widthOf(a, size, weight) > widthOf(b, size, weight) ? a : b)), size, weight) > max; n++) lines = wrapInto(String(str), n, size, weight).lines; }
       const wide = Math.max(...lines.map((l) => widthOf(l, size, weight)));
@@ -127,12 +127,14 @@
 
     // --- portada: sólo texto en el cuadro 0; luego se hace chica arriba a la izquierda
     cover(str, o = {}) {
-      str = String(str || " "); this.covered = true; const ws = str.split(/\s+/).filter(Boolean), acc = norm(o.accent || "").split(" ").filter(Boolean), all = ws.map(norm); let a0 = -1, best = null; for (let i = 0; i + acc.length <= all.length && acc.length; i++) if (acc.every((w, j) => all[i + j] === w)) a0 = i;
+      str = String(str || " "); const own = str.split("\n").map((l) => l.trim()).filter(Boolean); this.covered = true; const ws = str.split(/\s+/).filter(Boolean), acc = norm(o.accent || "").split(" ").filter(Boolean), all = ws.map(norm); let a0 = -1, best = null; for (let i = 0; i + acc.length <= all.length && acc.length; i++) if (acc.every((w, j) => all[i + j] === w)) a0 = i;
+      // si la persona puso sus saltos (\n), mandan esos
+      if (own.length > 1) best = { size: Math.min(168, 91200 / Math.max(...own.map((l) => widthOf(l, 100))), 1040 / (own.length * 1.08)), lines: own.map((l) => l.replace(/\s+/g, " ")) };
       // prueba todos los cortes: letra grande, renglones parejos, lo destacado en renglón propio y sin terminar en «de»
-      for (let m = 1; m < 1 << Math.min(13, ws.length - 1); m++) { const lines = [[]]; ws.forEach((w, i) => { lines[lines.length - 1].push(w); if (m >> i & 1) lines.push([]); }); if (lines.length < 2 || lines.length > 5 || !lines[lines.length - 1].length) continue; const L = lines.map((l) => l.join(" ")), W2 = L.map((l) => widthOf(l, 100)), size = Math.min(168, 91200 / Math.max(...W2), 1040 / (L.length * 1.08));
+      if (!best) for (let m = 1; m < 1 << Math.min(13, ws.length - 1); m++) { const lines = [[]]; ws.forEach((w, i) => { lines[lines.length - 1].push(w); if (m >> i & 1) lines.push([]); }); if (lines.length < 2 || lines.length > 5 || !lines[lines.length - 1].length) continue; const L = lines.map((l) => l.join(" ")), W2 = L.map((l) => widthOf(l, 100)), size = Math.min(168, 91200 / Math.max(...W2), 1040 / (L.length * 1.08));
         const score = size - lines.slice(0, -1).filter((l) => WEAK.has(norm(l[l.length - 1]))).length * 9 - (a0 > 0 && !(m >> (a0 - 1) & 1) ? 12 : 0) - W2.reduce((q, w) => q + (w < 0.45 * Math.max(...W2) ? 7 : 0), 0) - L.length; if (!best || score > best.score) best = { score, size, lines: L }; }
       best ||= { size: 168, lines: [str] };
-      const size = Math.floor(best.size), n = best.lines.length, h = size * 1.08 * n, top = Math.max(300, Math.min(560, 930 - h / 2)); if (o.accent && a0 < 0) fail(this, `accent "${o.accent}" no está en la pregunta`); if (size < 96) fail(this, "la pregunta es larga para la portada; déjala en 10 palabras o menos"); let k = 0;
+      const size = Math.floor(best.size), n = best.lines.length, h = size * 1.08 * n, top = Math.max(300, Math.min(560, 930 - h / 2)); if (o.accent && a0 < 0) fail(this, `accent "${o.accent}" no está en la pregunta`); if (size < (own.length > 1 ? 64 : 96)) fail(this, "la pregunta es larga para la portada; déjala en 10 palabras o menos"); let k = 0;
       const html = best.lines.map((l) => `<div>${l.split(" ").map((w) => { const on = a0 >= 0 && k >= a0 && k < a0 + acc.length; k++; return on ? `<span style="color:${col(o.color || "main")}">${esc(w)}</span>` : esc(w); }).join(" ")}</div>`).join("");
       const k2 = Math.min(0.47, 330 / h), w = Math.max(...best.lines.map((l) => widthOf(l, size))), e = this._put("text", { x: 84, y: 260, w: w * k2, h: h * k2 }, "", "", { name: "título", over: o.over });
       e.style.cssText = `position:absolute;left:84px;top:${top}px;width:912px;height:${h}px;color:${col(inkOn(this.bg[0]))}`; e.inner.style.cssText = `font-size:${size}px;line-height:1.08;letter-spacing:-0.02em;white-space:nowrap`; e.inner.innerHTML = html; e.armed = e.isCover = true;
