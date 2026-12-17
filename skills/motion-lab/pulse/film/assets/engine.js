@@ -54,7 +54,8 @@
   const WEAK = new Set("a al con de del el en la las lo los mi o para por que se si sin su sus tu tus un una y".split(" "));
 
   // ---------- capas y piezas
-  const make = (host, css, html = "", cls = "") => { const e = doc.createElement("div"); if (cls) e.className = cls; e.style.cssText = "position:absolute;" + css; e.innerHTML = html; host.appendChild(e); return e; };
+  let cutOf = ""; // qué cortinilla se está armando: su nombre va en la clase para que, al señalarla, se sepa qué es
+  const make = (host, css, html = "", cls = "") => { const e = doc.createElement("div"); if (cutOf && host === wipe) cls = (cls + " " + cutOf).trim(); if (cls) e.className = cls; e.style.cssText = "position:absolute;" + css; e.innerHTML = html; host.appendChild(e); return e; };
   const layer = (z) => make(root, `z-index:${z}`, "", "s on");
   const wipe = layer(30), capLayer = layer(50);
   const cue = (t, name, pan = 0.5) => cues.push({ t: r2(t), s: name, p: r2(pan) });
@@ -64,7 +65,11 @@
   // ---------- cortinillas: cada una trae un objeto con peso; `pre` = cuánto antes del golpe empieza
   const TR = {
     none: { pre: 0, rest: 0, run() {} },
-    ball: { pre: 1, rest: 1, hit: 0.36, run(s, S) { const x = 540, y = 1080, b = make(wipe, `left:${x - 80}px;top:${y - 80}px;width:160px;height:160px;background:${s.bg[0]}`, "", "d");
+    ball: { pre: 1, rest: 1, hit: 0.36, run(s, S) { const p = s.o.from;
+      // `from`: no cae nada; una pieza redonda que ya está en pantalla late y crece hasta ser la escena que sigue
+      if (p) { const r = p.r || 40, k = r / 80, far = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) / 80 * 1.08, b = make(wipe, `left:${p.x - 80}px;top:${p.y - 80}px;width:160px;height:160px;background:${s.bg[0]}`, "", "d"); tl.set(b, { opacity: 0 }, 0); tl.set(b, { opacity: 1 }, S - 0.96);
+        later(b, { scale: k }, { scale: k * 1.7, duration: 0.3, ease: E.pop }, S - 0.95); cue(S - 0.95, "pop"); later(b, { scale: k * 1.7 }, { scale: far, duration: 0.56, ease: "power3.in" }, S - 0.62); cue(S - 0.6, "whoosh"); cue(S - 0.04, "slam"); tl.set(b, { opacity: 0 }, S + 0.02); if (s.bg[1]) halves(s, S - 0.06, 0.06); return; }
+      const x = 540, y = 1080, b = make(wipe, `left:${x - 80}px;top:${y - 80}px;width:160px;height:160px;background:${s.bg[0]}`, "", "d");
       from(b, { y: -1300 }, { y: 0, duration: 0.36, ease: "power2.in" }, S - 1); cue(S - 0.64, "slam"); later(b, { scale: 1 }, { scale: 17.5, duration: 0.56, ease: "power3.in" }, S - 0.62); cue(S - 0.6, "whoosh"); tl.set(b, { opacity: 0 }, S + 0.02); if (s.bg[1]) halves(s, S - 0.06, 0.06); } },
     halves: { pre: 0.5, rest: 0, hit: 0.3, run(s, S) { halves(s, S, 0.5); cue(S - 0.45, "whoosh"); cue(S - 0.02, "slam"); } },
     columns: { pre: 0.6, rest: 1, hit: 0.25, run(s, S) { (s.o.colors || ["#c5c9da", "main", "peach"]).slice(0, 3).forEach((c, i) => { const e = make(wipe, `left:${i * 360 - 1}px;top:0;width:362px;height:2200px;background:${col(c)}`);
@@ -252,7 +257,7 @@
       total = r2(at); scenes.forEach((s, i) => { const n = scenes[i + 1]; s.end = n ? r2(n.start - TR[n.enter].pre) : total; });
       scenes.forEach((s, i) => {
         s.node = make(root, `z-index:${i + 1};background:${s.bg[1] ? `linear-gradient(${s.bg[0]} ${s.split}px, ${s.bg[1]} ${s.split}px)` : s.bg[0]}`, "", i ? "s" : "s on"); const sv = doc.createElementNS("http://www.w3.org/2000/svg", "svg"); for (const [k, v] of [["width", W], ["height", H], ["fill", "none"], ["stroke-width", 7], ["stroke-linecap", "round"], ["style", "position:absolute;left:0;top:0"]]) sv.setAttribute(k, v); s.node.appendChild(sv); s.wires = sv;
-        const hit = TR[s.enter]; if (i) { tl.set(s.node, { opacity: 1 }, s.start - (s.enter === "ball" ? 0.06 : 0)); hit.run(s, s.start); } if (scenes[i + 1]) tl.set(s.node, { opacity: 0 }, s.next + 0.04);
+        const hit = TR[s.enter]; if (i) { tl.set(s.node, { opacity: 1 }, s.start - (s.enter === "ball" ? 0.06 : 0)); cutOf = `cut--${s.id}--${s.enter}`; hit.run(s, s.start); cutOf = ""; } if (scenes[i + 1]) tl.set(s.node, { opacity: 0 }, s.next + 0.04);
         s.landed = s.start + 0.66; s.build(s); const n = scenes[i + 1]; if (n) s.leaves.forEach((f) => f(n.start - TR[n.enter].pre + TR[n.enter].hit));
         if (s._g && n) rig.exit(s.end - 0.3, { to: [s._g.x, -400] });
         s.dances.forEach(([els, v]) => { let j = 0; for (let t = Math.ceil((v.from ?? s.settled) / BEAT - 0.02) * BEAT; t < s.end - 0.6; t += (v.every || 2) * BEAT, j++) { els.forEach((e, k) => s.kick(e, t + k * 0.07, v.by || (v.nod ? { rotation: j % 2 ? -v.nod : v.nod } : { y: -14, rotation: k % 2 ? -4 : 4 }))); cue(t, "bloop", 0.5); } });

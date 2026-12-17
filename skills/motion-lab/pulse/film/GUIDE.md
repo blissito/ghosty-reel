@@ -28,6 +28,10 @@ Crear pieza → darle entrada con un tiempo → `dance`. Quita, mueve, duplica o
 
 **Opciones:** `bg` un color, o dos `["mist","soft"]` partidos en `split` (760) · `enter`: `ball`, `halves`, `columns`, `disc`, `burst` (no repitas dos seguidas) · `colors` de la cortinilla · `soft: true` música tranquila · `captions: false` si el texto ya está en pantalla · `voice: false` sin voz · `label`.
 
+**Cortinillas (`enter`):** tapan el cambio de escena y van **encima** de las dos: no son parte de ningún dibujo. Empiezan hasta 1 s antes de su escena, así que se ven sobre la escena anterior. Si piden quitar o cambiar algo que cae, cruza o tapa justo antes de un cambio de escena, es el `enter` de la escena **que sigue**: cambia eso y no toques el dibujo.
+- `ball`: cae una bola del color de la escena nueva y crece hasta taparlo todo · `halves`: dos mitades se cierran · `columns`: tres columnas suben y bajan · `disc`: un círculo enorme pasa de arriba abajo · `burst`: cuatro círculos salen del centro y caen.
+- `enter: "ball", from: { x, y, r }`: **no cae nada**; un círculo que ya está en pantalla (un día del calendario, un botón, una rueda) crece hasta ser la escena que sigue. `x`,`y`,`r` = centro y radio de ese círculo en el lienzo, y `bg` de la escena nueva = su mismo color. En un `s.svg` de ancho `w` y lienzo 200: x del círculo = x del dibujo + (cx − 100) × w/200; igual en y.
+
 **Tiempos, nunca segundos sueltos:** `s.beat(n)` = n golpes de medio segundo desde que abre la escena · `s.word("pedidos")` = cuando la voz dice esa palabra de `text` · `s.word("tienda", 2)` = la segunda vez · se les puede sumar: `s.word("hoy") + 0.2`.
 
 **Piezas** (lienzo 1080×1920; `x`,`y` = centro; en `text`, `button` y `bubble`, `y` = borde de arriba):
