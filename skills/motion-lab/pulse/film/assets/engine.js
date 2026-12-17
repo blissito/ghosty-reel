@@ -34,6 +34,46 @@
     bag: '<path d="M18 34H82L88 88H12Z"/><path d="M34 46V28Q34 12 50 12Q66 12 66 28V46"/>', house: '<path d="M10 50L50 14L90 50"/><path d="M22 42V86H78V42"/><path d="M42 86V62H58V86"/>', people: '<circle cx="36" cy="32" r="15"/><path d="M8 84Q8 56 36 56Q64 56 64 84"/><path d="M66 18Q82 22 80 36Q78 46 68 47M76 60Q92 66 92 84"/>',
   };
   const icon = (s, k, stroke = "ink") => { if (!I[k]) { fail(s, `no existe el icono "${k}". Hay: ${Object.keys(I).join(", ")}. Dibuja otro en ICONS.`); return ""; } return `<svg viewBox="0 0 100 100" fill="none" stroke="${col(stroke)}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">${tint(I[k])}</svg>`; };
+  // Personas en su círculo (lienzo 200×200, recorte redondo). who 0–5: 0 mujer de pelo largo, 1 hombre de pelo corto,
+  // 2 mujer de chongo, 3 hombre rizado con barba, 4 mujer de cola de caballo, 5 hombre con lentes.
+  const SKIN = ["#c98d63", "#8d5a3b", "#f3d2b8", "#a8704c", "#efc29e", "#dca47c"], HAIR = ["#2b1d18", "#211b22", "#b4582a", "#3a271f", "#d9a84a", "#6b3f26"];
+  const WEAR = ["main", "warm", "peach", "deep", "soft", "main"];
+  const personSvg = (who, o) => {
+    const skin = col(o.skin || SKIN[who]), hair = col(o.hair || HAIR[who]), bg = col(o.color || "mist"), shirt = [o.shirt, WEAR[who], "main", "deep"].map(col).find((c) => c && (o.shirt || contrast(c, bg) > 1.6)), shade = mix(skin, "#000000", 0.16), lite = mix(hair, "#ffffff", 0.28), ink = col("ink");
+    const f = (d, c, x = "") => `<path d="${d}" fill="${c}"${x}/>`, line = (d, c, w = 3.4, a = 1) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${a}"/>`;
+    const back = [
+      // 0: pelo largo que cae por detrás de los hombros, con puntas redondeadas y mechones; la cara y el cuello quedan libres
+      f("M62 88Q58 44 100 42Q142 44 138 88L142 132Q146 152 136 160Q128 166 120 158Q114 166 106 160L106 128H94V160Q86 166 80 158Q72 166 64 160Q54 152 58 132Z", hair) + line("M70 96Q66 124 70 150M130 96Q134 124 130 150", lite, 3, 0.7),
+      "",
+      // 2: chongo arriba, con su liga
+      `<circle cx="100" cy="38" r="20" fill="${hair}"/>` + line("M88 34Q100 24 112 34", lite, 3, 0.7) + f("M88 54H112V60H88Z", col(o.band || "warm")),
+      "",
+      // 4: cola de caballo que asoma a un lado
+      f("M122 58Q164 62 158 110Q154 136 166 152Q138 152 138 120Q140 86 118 74Z", hair) + line("M146 76Q154 104 150 136", lite, 3, 0.7),
+      "",
+    ][who];
+    const front = [
+      // 0: copete con raya de lado; el pelo enmarca la frente y deja libres las mejillas
+      f("M64 94Q60 50 100 48Q140 50 136 94Q132 72 116 60Q106 76 78 80Q68 84 64 94Z", hair) + line("M80 60Q92 54 106 55", lite, 3, 0.7),
+      // 1: corto, con patillas
+      f("M65 92Q60 48 100 47Q140 48 135 92Q132 74 122 68Q102 74 80 68Q69 74 65 92Z", hair) + f("M65 86H71V100H66Z", hair) + f("M129 86H135V100H129Z", hair),
+      // 2: recogido de lado, sin fleco
+      f("M64 92Q60 52 100 50Q140 52 136 92Q128 66 100 64Q80 64 70 74Q66 82 64 92Z", hair) + line("M80 58Q96 54 116 60", lite, 3, 0.7),
+      // 3: rizos (bolitas) y barba que deja ver la boca
+      [[70, 70], [80, 56], [94, 48], [108, 48], [122, 56], [131, 70], [68, 84], [133, 84]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="${hair}"/>`).join("") + f("M66 96Q68 136 100 138Q132 136 134 96Q128 114 116 116Q100 110 84 116Q72 114 66 96Z", hair) + `<ellipse cx="100" cy="114" rx="11" ry="6" fill="${skin}"/>`,
+      // 4: frente despejada con la raya en medio
+      f("M64 92Q60 50 100 48Q140 50 136 92Q130 66 100 60Q70 66 64 92Z", hair) + line("M100 50V60", lite, 3, 0.8),
+      // 5: corto con raya de lado
+      f("M65 90Q60 48 100 47Q140 48 135 90Q132 70 120 64Q96 72 76 68Q68 76 65 90Z", hair) + line("M120 52Q118 60 120 64", lite, 3, 0.8),
+    ][who];
+    const face = `<circle cx="87" cy="95" r="4.3" fill="${ink}"/><circle cx="113" cy="95" r="4.3" fill="${ink}"/>` + line("M80 84Q87 80 94 84M106 84Q113 80 120 84", hair, 3.4) +
+      `<circle cx="78" cy="106" r="5.5" fill="#e8806f" opacity=".3"/><circle cx="122" cy="106" r="5.5" fill="#e8806f" opacity=".3"/>` + line("M91 111Q100 118 109 111", ink, 3.6) +
+      (who === 5 ? line("M77 95A10 10 0 1 0 97 95A10 10 0 1 0 77 95ZM103 95A10 10 0 1 0 123 95A10 10 0 1 0 103 95ZM97 94Q100 91 103 94", ink, 3) : "");
+    return `<svg viewBox="0 0 200 200" width="100%" height="100%" style="display:block"><g transform="translate(100 108) scale(1.14) translate(-100 -100)">` +
+      f("M26 212Q28 156 72 146H128Q172 156 174 212Z", shirt) + back +
+      f("M86 112H114V146Q100 158 86 146Z", skin) + f("M86 114H114V130Q100 140 86 130Z", shade) + f("M88 146L100 160L112 146Z", shade, ' opacity=".5"') +
+      `<circle cx="66" cy="96" r="8" fill="${skin}"/><circle cx="134" cy="96" r="8" fill="${skin}"/><ellipse cx="100" cy="91" rx="34" ry="38" fill="${skin}"/>` + front + face + `</g></svg>`;
+  };
   const CHECK = '<div class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5L10 17.5L19 7.5"/></svg></div>';
 
   // ---------- medidas de letra (avance real de Poppins, en milésimas de em)
@@ -117,6 +157,7 @@
     _bgAt(y) { return this.bg[1] && y > this.split ? this.bg[1] : this.bg[0]; }
     _disc(kind, html, o, css = "") { const r = o.r || 72, b = { x: (o.x ?? 540) - r, y: (o.y ?? 700) - r, w: 2 * r, h: 2 * r }, e = this._put(kind, b, `border-radius:50%;display:flex;align-items:center;justify-content:center;${css}`, html + (o.check ? CHECK : ""), o); if (o.check) { e.ck = e.querySelector(".ck"); tl.set(e.ck, { scale: 0 }, 0); } return e; }
     icon(name, o = {}) { return this._disc("icon", icon(this, name, o.stroke), { name: `icono ${name}`, ic: true, ...o }, `background:${col(o.color || "soft")}`); }
+    person(o = {}) { const who = ((Math.round(o.who ?? 0) % 6) + 6) % 6, r = o.r || 110; return this._disc("person", `<div style="position:absolute;inset:0;border-radius:50%;overflow:hidden">${personSvg(who, o)}</div>`, { name: `persona ${who}`, ...o, r }, `background:${col(o.color || "mist")};box-shadow:0 0 0 ${r2(Math.max(3, r * 0.04))}px #fff,0 14px 30px rgba(25,26,32,.16)`); }
     logo(file, o = {}) { this._file(file); return this._disc("logo", `<img src="assets/${file}" style="width:64%;height:64%;object-fit:contain">`, { name: file, ...o }, `background:${col(o.color || "white")}`); }
     coin(o = {}) { const r = o.r || 56; return this._disc("coin", `<span style="font-size:${r * 1.04}px;line-height:1">${esc(o.text ?? "$")}</span>`, { r, ...o }, `background:${col("coin")};border:${r2(r * 0.16)}px solid ${col("coinEdge")};color:${col("coinInk")}`); }
     photo(file, o = {}) { this._file(file); const w = o.w || 640, h = o.h || 640; return this._put("photo", { x: (o.x ?? 540) - w / 2, y: (o.y ?? 760) - h / 2, w, h }, `border-radius:${o.round ?? 48}px;overflow:hidden;background:#fff;border:14px solid #fff;box-shadow:0 18px 40px rgba(25,26,32,.14)`, `<img src="assets/${file}" style="width:100%;height:100%;object-fit:cover;border-radius:${(o.round ?? 48) - 12}px;display:block">`, { name: file, ...o }); }

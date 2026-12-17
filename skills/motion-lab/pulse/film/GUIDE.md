@@ -35,7 +35,7 @@ Crear pieza → darle entrada con un tiempo → `dance`. Quita, mueve, duplica o
 **Tiempos, nunca segundos sueltos:** `s.beat(n)` = n golpes de medio segundo desde que abre la escena · `s.word("pedidos")` = cuando la voz dice esa palabra de `text` · `s.word("tienda", 2)` = la segunda vez · se les puede sumar: `s.word("hoy") + 0.2`.
 
 **Piezas** (lienzo 1080×1920; `x`,`y` = centro; en `text`, `button` y `bubble`, `y` = borde de arriba):
-`s.text(txt,{x,y,size,color,align,lines,bold})` · `s.icon(nombre,{x,y,r,color,check})` · `s.svg(dibujo,{x,y,w,h,view})` · `s.photo("foto.jpg",{x,y,w,h})` · `s.logo("logo.png",{x,y,r})` · `s.button(txt,{y,color})` · `s.bubble(txt,{y,mine})` · `s.coin({x,y,r})` (moneda con $; sólo si se habla de dinero, nunca de fondo de un logo) · `s.rect({x,y,w,h,color})` · `s.floor(y)` · `s.stopwatch({x,y})` · `s.html(html,{x,y,w,h})`
+`s.text(txt,{x,y,size,color,align,lines,bold})` · `s.icon(nombre,{x,y,r,color,check})` · `s.svg(dibujo,{x,y,w,h,view})` · `s.photo("foto.jpg",{x,y,w,h})` · `s.person({x,y,r,who,color,shirt,hair,skin,check})` (una persona dentro de su círculo) · `s.logo("logo.png",{x,y,r})` · `s.button(txt,{y,color})` · `s.bubble(txt,{y,mine})` · `s.coin({x,y,r})` (moneda con $; sólo si se habla de dinero, nunca de fondo de un logo) · `s.rect({x,y,w,h,color})` · `s.floor(y)` · `s.stopwatch({x,y})` · `s.html(html,{x,y,w,h})`
 
 **Entradas** `(pieza, tiempo)`: `pop` aparece · `rise` texto que sube · `drop` cae con peso · `fall` cae y rebota · `fly` sale de `{from:[x,y]}` · `slide` de lado `{from:"left"}`. **Después:** `s.move(p,t,{x,y,scale})` · `s.check(p,t)` · `s.hide(p,t)` · `s.kick(p,t,{y,rotation})` · `s.pulse(p,t)` · `s.scatter([p])` salen volando al cortar.
 
@@ -55,6 +55,9 @@ Son `assets/ref-1.jpg`, `ref-2.png`… Si muestran su producto o su local, van g
 Hay: search doc calendar clock cake gift tree heart star chat phone camera store truck cart money pin scissors cup bag house people.
 Otro icono, en `icons({...})`, lienzo 100×100, sólo líneas: `taza: '<path d="M16 34H70V84H16Z"/><path d="M70 44Q90 50 70 66"/>'`.
 Dibujo grande: formas sólidas en 200×200 con `fill="main"` (nombres de COLORS), como `CAKE`. Dibuja un objeto que se reconozca: el producto del negocio. Sin degradados, sin contorno grueso, sin sombra dura.
+
+## Personas
+Clientes, pacientes o empleados van con `s.person({x, y, r, who})`: busto plano recortado limpio dentro de su círculo. `who`: 0 mujer de pelo largo · 1 hombre de pelo corto · 2 mujer de chongo · 3 hombre rizado con barba · 4 mujer de cola de caballo · 5 hombre con lentes. `color` es el fondo del círculo; la playera cambia sola si se confunde con él (o pon `shirt`). **Nunca dibujes personas en `icons` ni en `s.svg`**: el pelo sale como velo y la figura se sale del círculo.
 
 ## No toques
 `assets/engine.js`, `base.css`, `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes ni `!important`. Ghosty y otras marcas sólo si te los piden.
