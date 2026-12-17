@@ -1,0 +1,39 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: una cafetería que estrena su app para pedir desde el celular. -->
+<style>
+/* CSS propio, sólo para escenas "libre". Sin !important. */
+</style>
+<script>
+const COLORS = colors({
+  night: "#0c0503", // fondo, casi negro, con un toque del color del negocio
+  main: "#c4431f",  // color del negocio
+  soft: "#f09a7c",  // el mismo, más claro
+  spark: "#ffc04a", // destello cálido
+});
+icons({ // iconos propios: lienzo 100×100, sólo líneas
+  bean: '<path d="M30 78Q8 56 34 28Q60 4 78 24Q94 46 68 72Q46 94 30 78Z"/><path d="M30 78Q50 62 50 50Q50 36 78 24"/>',
+});
+
+scene("portada", { type: "portada", label: "Portada", lines: ["Pide tu café", "desde tu", "celular"] });
+
+scene("aparece", { type: "telefono", label: "La app", move: "canto", screen: { logo: "cup" } });
+
+scene("nombre", { type: "palabra", label: "Nombre", look: "luz", lines: ["Nube", "Café"] });
+
+scene("elige", { type: "tambor", label: "Todo lo que pides", start: "Pide tu", words: ["café", "pan", "postre", "desayuno"], total: ["Todo en", "una app"],
+  tiles: ["cup", "bean", "cake", "gift", "bag", "heart", "star", "store", "clock"] });
+
+scene("menu", { type: "telefono", label: "El menú", move: "giro", title: ["Escoges en", "el menú"],
+  screen: { title: "¿Qué se te antoja hoy?", rows: [["Café de olla", "Caliente, con canela", "cup"], ["Pan de elote", "Recién horneado", "cake"], ["Desayuno", "Para llevar", "bag"]] } });
+
+scene("recoge", { type: "pedido", label: "Cómo funciona", bar: "Tu pedido", ask: "Un café de olla y un pan de elote para llevar",
+  steps: ["Lo recibimos", "Lo preparamos", "Te avisamos", "Pasas por él"],
+  screen: { title: "Tu pedido va en camino", chat: ["> Un café de olla y un pan de elote", "¡Va! Lo estamos preparando", "Ya está listo en la barra", "> Voy por él"] } });
+
+scene("pasos", { type: "paso", label: "Para empezar", step: "Para empezar", title: "Es muy fácil", rows: [["Primero", "Bajas la app"], ["Luego", "Escoges tu café"], ["Al final", "Pasas por él"]] });
+
+scene("razones", { type: "lista", label: "Razones", items: ["Sin hacer fila", "A la hora que digas", "Guarda tu favorito"] });
+
+scene("descarga", { type: "boton", label: "Descarga", lines: ["Descárgala", "hoy"], name: "Nube Café", button: "Obtener", icon: "cup" });
+
+scene("cierre", { type: "cierre", label: "Cierre", name: "Nube Café", logo: "cup", url: "Búscala en tu celular", around: ["bean", "cake", "gift", "bag", "heart", "star", "store", "clock"] });
+</script>
