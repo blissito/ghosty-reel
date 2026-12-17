@@ -67,7 +67,7 @@
     none: { pre: 0, rest: 0, run() {} },
     ball: { pre: 1, rest: 1, hit: 0.36, run(s, S) { const p = s.o.from;
       // `from`: no cae nada; una pieza redonda que ya está en pantalla late y crece hasta ser la escena que sigue
-      if (p) { const r = p.r || 40, k = r / 80, far = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) / 80 * 1.08, b = make(wipe, `left:${p.x - 80}px;top:${p.y - 80}px;width:160px;height:160px;background:${s.bg[0]}`, "", "d"); tl.set(b, { opacity: 0 }, 0); tl.set(b, { opacity: 1 }, S - 0.96);
+      if (p) { const r = p.r || 40, k = r / 80, far = Math.hypot(Math.max(p.x, W - p.x), Math.max(p.y, H - p.y)) / 80 * 1.08, b = make(wipe, `left:${p.x - 80}px;top:${p.y - 80}px;width:160px;height:160px;opacity:0;background:${s.bg[0]}`, "", "d"); tl.set(b, { opacity: 1 }, S - 0.96);
         later(b, { scale: k }, { scale: k * 1.7, duration: 0.3, ease: E.pop }, S - 0.95); cue(S - 0.95, "pop"); later(b, { scale: k * 1.7 }, { scale: far, duration: 0.56, ease: "power3.in" }, S - 0.62); cue(S - 0.6, "whoosh"); cue(S - 0.04, "slam"); tl.set(b, { opacity: 0 }, S + 0.02); if (s.bg[1]) halves(s, S - 0.06, 0.06); return; }
       const x = 540, y = 1080, b = make(wipe, `left:${x - 80}px;top:${y - 80}px;width:160px;height:160px;background:${s.bg[0]}`, "", "d");
       from(b, { y: -1300 }, { y: 0, duration: 0.36, ease: "power2.in" }, S - 1); cue(S - 0.64, "slam"); later(b, { scale: 1 }, { scale: 17.5, duration: 0.56, ease: "power3.in" }, S - 0.62); cue(S - 0.6, "whoosh"); tl.set(b, { opacity: 0 }, S + 0.02); if (s.bg[1]) halves(s, S - 0.06, 0.06); } },
