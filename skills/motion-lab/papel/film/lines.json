@@ -1,0 +1,9 @@
+[
+ { "id": "portada", "text": "¿Ya tienes el pastel para el cumpleaños del sábado?", "say": "¿Ya tienes el pastel para el cumpleaños del sábado?" },
+ { "id": "dudas", "text": "Preguntas en todos lados de qué sabor hay y cuánto cuesta.", "say": "Preguntas en todos lados de qué sabor hay y cuánto cuesta." },
+ { "id": "horno", "text": "En Pastelería Lupita lo horneamos el mismo día.", "say": "En Pastelería Lupita lo horneamos el mismo día." },
+ { "id": "pide", "text": "Escríbenos y te decimos qué hay y cuánto cuesta.", "say": "Escríbenos y te decimos qué hay y cuánto cuesta." },
+ { "id": "aparta", "text": "Lo apartas con un anticipo en el mismo chat.", "say": "Lo apartas con un anticipo en el mismo chat." },
+ { "id": "agenda", "text": "Y queda anotado para el día y la hora que digas.", "say": "Y queda anotado para el día y la hora que digas." },
+ { "id": "cierre", "text": "Pide tu pastel en pastelerialupita.mx", "say": "Pide tu pastel en pastelería lupita punto eme equis." }
+]

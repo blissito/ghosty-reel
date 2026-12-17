@@ -1,0 +1,27 @@
+<!-- Muestra: una veterinaria de Querétaro que agenda vacunas por mensaje. Se copia encima de ../film (build.sh). -->
+<script>
+video({
+  url: "vetsanroque.mx",
+  mood: "warm",
+  logo: "logo.svg",
+  colors: { main: "#1f8a7a", accent: "#ffb347", soft: "#e6f4f1", dark: "#173b36" },
+});
+
+scene("portada", { type: "title", bg: "brand", lines: ["¿YA LE TOCA", "SU VACUNA?"] });
+
+scene("olvido", { type: "mark", bg: "soft", lines: ["NADIE SE", "ACUERDA"], title: "Cartilla de Max", detail: "Vacuna antirrábica", icon: "paw", text: "Próxima: 12 de marzo", markOn: "cartilla" });
+
+scene("agenda", { type: "grid", bg: "dark", lines: ["ESCOGE", "TU HORA"], cells: ["9:00", "10:00", "11:00", "12:00", "4:00", "5:00"], busy: [0, 2, 4], pick: 3, pickOn: "hora" });
+
+scene("aviso", { type: "inbox", bg: "accent", lines: ["TE LO", "RECORDAMOS"], app: "Mensajes", rows: [{ title: "Tu tienda", note: "Tu pedido va en camino" }, { title: "Mamá", note: "¿Vienes a comer?" }],
+  new: { title: "Mañana, 12:00", note: "Vacuna de Max" }, landOn: "recordatorio" });
+
+scene("consulta", { type: "stage", bg: "soft", lines: ["SALE", "FELIZ"], items: [
+  { what: "paw", x: 540, y: 1200, size: 520, color: "brand", in: "drop", at: 0.2, do: "hop", moves: [{ at: 1.9, x: 560, y: 1160, rot: 0.08, size: 560, how: "spring" }] },
+  { what: "person", who: 2, x: 210, y: 1560, size: 300, in: "left", at: 0.7, mood: "ok", cheerOn: "feliz", moves: [{ at: 3.4, x: 250, y: 1530, rot: 0.06, how: "arc" }] },
+  { what: "heart", x: 870, y: 820, size: 230, color: "pink", in: "pop", at: 1.1, do: "sway", moves: [{ on: "feliz", x: 820, y: 760, size: 300, how: "spring" }] },
+  { what: "seal", text: "LISTO", x: 860, y: 1560, size: 280, color: "accent", in: "drop", on: "vacunado" },
+] });
+
+scene("cierre", { type: "cta", bg: "brand", lines: ["AGENDA", "SU CITA"], people: 4 });
+</script>
