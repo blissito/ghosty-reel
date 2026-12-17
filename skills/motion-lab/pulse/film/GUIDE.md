@@ -44,6 +44,9 @@ En `scenes.html` hay más escenas para copiar: gráfica, foto, conversación, li
 ## Espacio
 Contenido entre y 240 y 1260; los subtítulos viven en y 1284–1396. De y 880 a 1400 deja libre x > 930. Una idea grande por escena, con aire. Título a 80–90; nada menor de 34.
 
+## Fotos de la persona
+Son `assets/ref-1.jpg`, `ref-2.png`… Si muestran su producto o su local, van grandes: copia la escena FOTO de `scenes.html` y pon `s.photo("ref-1.jpg", {x:540, y:690, w, h})` con `w` y `h` en la **misma proporción** de la foto (máximo 860 de ancho y 900 de alto), para no recortarla. El logo va con `s.logo("ref-2.png", {x,y,r})`: no se recorta ni se repinta. Con foto del producto ya no dibujes ese producto: repite la foto, más chica, en la portada o en el cierre.
+
 ## Iconos y dibujos
 Hay: search doc calendar clock cake gift tree heart star chat phone camera store truck cart money pin scissors cup bag house people.
 Otro icono, en `icons({...})`, lienzo 100×100, sólo líneas: `taza: '<path d="M16 34H70V84H16Z"/><path d="M70 44Q90 50 70 66"/>'`.
