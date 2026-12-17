@@ -67,6 +67,11 @@ por decir en gris. **En tu Mac** los tiempos salen de transcribir la mezcla fina
 
 ## Música y efectos
 
+**A la medida:** `ghosty video music . --style <estilo> --hits 4.2,9.8` → `music/bed.mp3`, en Mac y en caja. Estilos: `warm` (voz que
+explica), `lofi` (muy de fondo), `drive` (lanzamiento, tecnología), `cinematic` (historia, logo), `dark` (tensión), `playful`
+(humor). En `--hits` van los 1 a 4 segundos que importan (revelación, logo). Si la composición cambia de largo, córrelo otra
+vez; `--seed 2` da otra versión. Entrega dos y que elija la persona. Con instrumentos reales o un género que no está ahí, busca una pista:
+
 ```sh
 node $SK/tools/bgm.mjs search "ambient piano cinematic" music      # --speed calm por default
 node $SK/tools/bgm.mjs measure music --min-sec <duración del reel>  # sólo en tu Mac (usa ffmpeg)
@@ -74,7 +79,7 @@ node $SK/tools/bgm.mjs pick music <id> music/bed.mp3                # rechaza ve
 node $SK/tools/sfx.mjs sfx pop whoosh thud tick                     # CC0, dos variantes por rol
 python3 $SK/tools/sfx.py                                            # sólo en tu Mac: sfx.wav con cada efecto en su cue
 ```
-- **Música sólo de `bgm.mjs`** (o la skill `musica-cc`): leen `vetadas.json` y `usadas.json`. Vetadas: «Little
+- **Música sólo de `ghosty video music`, de `bgm.mjs`** o de la skill `musica-cc`: las dos últimas leen `vetadas.json` y `usadas.json`. Vetadas: «Little
   Tomcat», «Make Believe» de VITNE, «spaceman girly hips» y nada de rock. Antes de mezclar (en tu Mac):
   `node <musica-cc>/scripts/check-pista.mjs music/<pista>.mp3` (✗ = elige otra).
 - Cama **calma** para voz que explica; `--speed fast` sólo para piezas cortas sin narración densa. Instrumental

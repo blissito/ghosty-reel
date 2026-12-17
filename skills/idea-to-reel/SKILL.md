@@ -133,7 +133,8 @@ Revisa la lista del 10/10, corrige, y pide la aprobación 2 con la plantilla.
 
 ## 6. Música y efectos (mientras se aprueba)
 
-`node $SK/tools/bgm.mjs search|measure|pick` (sólo de ahí; rechaza vetadas y registra la pista) y
+Música, dos caminos: `ghosty video music . --style warm --hits 4.2,9.8` (original, a la medida y sin crédito; CLI ≥ 0.163) o
+`node $SK/tools/bgm.mjs search|measure|pick` para una pista con licencia (rechaza vetadas y registra la pista). Efectos:
 `node $SK/tools/sfx.mjs sfx pop whoosh …`. Cama calma, instrumental, un efecto por animación. Detalle y vetadas
 en `ref/voz.md`. **En caja** `measure` no corre (sin ffmpeg): elige por tags y duración y di que no se midió BPM.
 
