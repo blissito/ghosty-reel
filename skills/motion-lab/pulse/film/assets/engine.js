@@ -176,7 +176,7 @@
       this.frame((t) => { const n = Math.max(0, t - this.start); let u = 100 + 60 * n; for (let k = 0; k * BEAT < n; k++) u += 70 * (1 - 2 ** (-10 * Math.min(1, (n - k * BEAT) / 0.426))); G.gsap.set(a, { x: -u }); G.gsap.set(b, { x: u - total - 100 }); }); }
     send(a, b, t, o = {}) { // una pelotita va de una pieza a otra, toca y regresa; devuelve cuándo terminó
       t = this._time(t, "send"); const d = o.dur || 0.94, A = [a.c.x + a.c.r + 2, a.c.y], B = [b.c.x - b.c.r - 6, b.c.y], M = [(A[0] + B[0]) / 2 + 30, B[1] + (A[1] - B[1]) * 0.08], P = (u) => [0, 1].map((i) => (1 - u) ** 2 * A[i] + 2 * u * (1 - u) * M[i] + u * u * B[i]), bg = this._bgAt(A[1]);
-      const w = doc.createElementNS("http://www.w3.org/2000/svg", "path"); w.setAttribute("d", "M" + Array.from({ length: 25 }, (_, i) => P(i / 24).map((v) => v.toFixed(1)).join(" ")).join("L")); w.setAttribute("stroke", col(o.line || mix(bg, "ink", 0.22))); this.wires.appendChild(w); from(w, { opacity: 0 }, { opacity: 1, duration: 0.3 }, Math.min(t, this.beat(1)));
+      const w = doc.createElementNS("http://www.w3.org/2000/svg", "path"); w.setAttribute("d", "M" + Array.from({ length: 25 }, (_, i) => P(i / 24).map((v) => v.toFixed(1)).join(" ")).join("L")); w.setAttribute("stroke", col(o.line || mix(bg, "ink", 0.22))); this.wires.appendChild(w); (this.lines ||= []).push(Array.from({ length: 49 }, (_, i) => P(i / 48))); from(w, { opacity: 0 }, { opacity: 1, duration: 0.3 }, Math.min(t, this.beat(1)));
       const e = make(this.node, `left:-20px;top:-20px;width:40px;height:40px;background:${col(o.color || "main")}`, "", "d"), st = { u: 0 }, put = () => { const p = P(st.u); G.gsap.set(e, { x: p[0], y: p[1] }); }; put();
       from(e, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); tl.to(st, { u: 1, duration: d * 0.46, ease: "power2.inOut", onUpdate: put }, t); tl.to(st, { u: 0, duration: d * 0.46, ease: "power2.inOut", onUpdate: put }, t + d * 0.54); tl.set(e, { opacity: 0 }, t + d);
       this.kick(b, t + d * 0.45, { x: 16 }); cue(t, "zip", 0.3); cue(t + d * 0.45, "bloop", 0.75); this._arm(t, d); if (b.ck) this.check(b, t + d); return t + d; }
@@ -226,6 +226,8 @@
       else if (b.y < 238 || b.y + b.h > 1402) warn(s, `${say} queda donde TikTok pone sus botones; usa y entre 240 y 1400`);
       if (caps && b.y + b.h > 1276 && b.y < 1402) fail(s, `${say} tapa los subtítulos; súbelo arriba de y 1270`);
       for (const c of B) { if (c === b || c.el === b.el || c.over || b.t0 >= c.t1 || c.t0 >= b.t1) continue; if (b.kind !== "text" || (c.kind === "text" && B.indexOf(c) < B.indexOf(b))) continue; const ox = Math.min(b.x + b.w, c.x + c.w) - Math.max(b.x, c.x), oy = Math.min(b.y + b.h, c.y + c.h) - Math.max(b.y, c.y); if (ox > 10 && oy > 10) fail(s, `${b.name} se encima con ${c.name}; sepáralos (o pon over: true si es a propósito)`); } }
+    // un texto sobre la línea de s.send no se lee
+    for (const b of B) if (b.kind === "text" && !b.over && (s.lines || []).some((l) => l.some(([x, y]) => x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 4 && y < b.y + b.h + 4))) fail(s, `${b.name} queda encima de la línea de s.send; ponlo abajo o arriba de las líneas`);
     if (!s.index && !s.covered) return fail(s, "es la primera y no trae portada; empieza con s.cover(\"¿pregunta?\") y lo demás desde s.beat(2)");
     if (!s.index) for (const e of s.els) if (!e.isCover && (!e.armed || e.box.t0 < 0.8)) fail(s, `${e.name} saldría en la portada, que es sólo texto; dale entrada desde s.beat(2)`);
   }

@@ -47,7 +47,7 @@ scene("pregunta", { captions: false, label: "Pregunta" }, (s) => {
 scene("oferta", { bg: "main", enter: "ball", label: "Oferta" }, (s) => {
   s.waves(); s.marquee(TEXT.band);
   const badge = s.fall(s.icon("cake", { x: 540, y: 510, r: 200, color: "white" }), s.beat(0), { turn: -24 });
-  s.rise(s.text(TEXT.offer, { y: 770, size: 92, align: "center" }), s.beat(0.5));
+  s.rise(s.text(TEXT.offer, { y: 770, size: 92, align: "center" }), s.beat(0));
   s.rise(s.text(TEXT.offerBig, { y: 886, size: 140, align: "center", color: "light" }), s.beat(1), { sound: "ding" });
   s.rise(s.text(TEXT.offerNote, { y: 1086, size: 46, align: "center", bold: false }), s.beat(1.6));
   s.dance(badge, { nod: 7 });
@@ -56,12 +56,12 @@ scene("oferta", { bg: "main", enter: "ball", label: "Oferta" }, (s) => {
 // Antes y ahora: arriba tres vueltas, abajo un solo mensaje
 scene("cambio", { bg: ["mist", "soft"], split: 760, enter: "halves", label: "Antes y ahora" }, (s) => {
   s.pop(s.text(TEXT.before, { y: 262, size: 84 }), s.beat(0.2)); s.pop(s.text(TEXT.now, { y: 806, size: 84 }), s.beat(0.6));
-  const you = s.pop(s.icon("people", { x: 170, y: 492, r: 78, color: "white" }), s.beat(0.5), { sound: false });
-  const shops = [344, 494, 644].map((y, i) => s.pop(s.icon("store", { x: 800, y, r: 60, color: "white" }), s.beat(0.6) + i * 0.08, { sound: false }));
+  const you = s.pop(s.icon("people", { x: 170, y: 500, r: 78, color: "white" }), s.beat(0.5), { sound: false });
+  const shops = [392, 500, 608].map((y, i) => s.pop(s.icon("store", { x: 800, y, r: 48, color: "white" }), s.beat(0.6) + i * 0.08, { sound: false }));
   const phone = s.pop(s.icon("phone", { x: 170, y: 1036, r: 78, color: "white" }), s.beat(1), { sound: false });
   const cake = s.pop(s.icon("cake", { x: 780, y: 1036, r: 100, color: "white", check: true }), s.beat(1.1), { sound: false });
   shops.forEach((shop, i) => s.send(you, shop, s.beat(2 + i * 2)));
-  s.pop(s.text(TEXT.beforeNote, { y: 640, size: 46, bold: false }), s.word("tienda"), { sound: "bloop" });
+  s.pop(s.text(TEXT.beforeNote, { y: 674, size: 46, bold: false }), s.word("tienda"), { sound: "bloop" });
   const done = s.send(phone, cake, s.word("apartarlo"));
   s.pop(s.text(TEXT.nowNote, { y: 1176, size: 46, bold: false }), done, { sound: false });
   s.dance([...shops, cake]);
