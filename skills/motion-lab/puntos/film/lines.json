@@ -1,0 +1,9 @@
+[
+  { "id": "pregunta", "text": "¿Se te antoja un café de olla?", "say": "¿Se te antoja un café de olla?" },
+  { "id": "hecho", "text": "Todo recién hecho: café de olla, conchas y grano molido.", "say": "Todo recién hecho: café de olla, conchas y grano molido." },
+  { "id": "taza", "text": "Lo preparamos con canela y piloncillo, como en casa.", "say": "Lo preparamos con canela y piloncillo, como en casa." },
+  { "id": "pide", "text": "Pídelo por WhatsApp en una sola frase.", "say": "Pídelo por WhatsApp en una sola frase." },
+  { "id": "barra", "text": "Lo preparamos al momento y te avisamos cuando está listo.", "say": "Lo preparamos al momento y te avisamos cuando está listo." },
+  { "id": "remate", "text": "Tú escoges el antojo. Nosotros lo servimos.", "say": "Tú escoges el antojo. Nosotros lo servimos." },
+  { "id": "cierre", "text": "Pide el tuyo hoy en Nube Café.", "say": "Pide el tuyo hoy en Nube Café." }
+]

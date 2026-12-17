@@ -1,0 +1,36 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: una cafetería que vende café de olla y pan, y toma pedidos por WhatsApp. -->
+<style>
+/* CSS propio, sólo para escenas "libre". Sin !important. */
+</style>
+<script>
+const COLORS = colors({
+  main: "#b5532f",  // color del negocio (fuerte: lleva texto blanco encima)
+  soft: "#f2c6a8",  // el mismo, más claro
+  night: "#2b1a12", // oscuro, con un toque del color del negocio
+  mist: "#f6f1ec",  // gris muy claro, para el taller
+});
+brand("Nube Café"); // sale arriba, junto al reloj
+icons({ // iconos propios: lienzo 100×100, sólo líneas
+  bean: '<path d="M30 78Q8 56 34 28Q60 4 78 24Q94 46 68 72Q46 94 30 78Z"/><path d="M30 78Q50 62 50 50Q50 36 78 24"/>',
+});
+
+scene("portada", { type: "portada", label: "la pregunta", voice: "pregunta", lines: ["¿Se te antoja", "*un café*", "de olla?"], image: "taza.jpg", bubble: "Aquí hay." });
+
+scene("menu", { type: "tarjetas", label: "lo que hay", voice: "hecho", title: ["Todo *recién hecho*"],
+  cards: [{ image: "taza.png", top: "caliente", name: "Café de olla" }, { image: "concha.png", top: "del horno", name: "Conchas" }, { image: "bolsa.png", top: "para casa", name: "Grano molido" }] });
+
+scene("receta", { type: "imagen", label: "la receta", voice: "taza", lines: ["Con canela y", "*piloncillo*"], image: "taza.png", tag: "Como en casa" });
+
+scene("pedido", { type: "chat", label: "cómo se pide", voice: "pide", title: ["Pídelo en", "*una sola frase.*"], name: "Nube Café", logo: "cup", greet: "¿Qué se te antoja?", ask: "Un café de olla y dos conchas para llevar" });
+
+scene("barra", { type: "taller", label: "en la barra", voice: "barra", stamp: "Listo.", cards: [
+  { label: "tu pedido", lines: ["Café de olla", "Dos conchas", "Para llevar"] },
+  { label: "en la barra", image: "taza.png" },
+  { label: "te avisamos", icon: "bell" },
+  { label: "listo para ti", count: 1, unit: "pedido en la barra", button: "Pasa por él" },
+] });
+
+scene("remate", { type: "remate", label: "tú y nosotros", voice: "remate", lines: ["Tú escoges", "*el antojo.*", "Nosotros", "*lo servimos.*"], image: "concha.png" });
+
+scene("cierre", { type: "cierre", label: "pide el tuyo", voice: "cierre", name: "Nube Café", image: "taza.png", tagline: "Café de olla *de verdad.*", button: "Pide por WhatsApp", url: "@nubecafe" });
+</script>
