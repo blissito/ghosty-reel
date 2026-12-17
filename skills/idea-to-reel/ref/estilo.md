@@ -44,6 +44,19 @@ cualquier elemento se cruza con el hero, Ghosty queda cortado por el borde, o al
 TikTok (y 0–240, y 1400–1920, x 930–1080 entre y 880–1400). Centra el contenido en la zona segura: ni la
 mitad de abajo vacía ni todo apretado arriba.
 
+## Texto sobre video
+
+- **Un solo lugar de lectura a la vez.** Dos bloques de texto que crecen al mismo tiempo (una lista arriba y otra
+  abajo) obligan a elegir cuál leer y no se alcanza ninguno. Nombre y descripción van en el mismo renglón; cada
+  renglón entra con el objeto que lo respalda y queda completo ≥ 1.2 s.
+- **Márgenes laterales iguales**, medidos en el video ya montado y no en el HTML: primera y última columna con
+  tinta, a ±4 px. Un bloque alineado a la izquierda se compara con el margen del renglón más largo.
+- **Nada cruza un texto**: ni una línea que se dibuja, ni un objeto que pasa, ni otro texto. Revisa cuadro por
+  cuadro cada entrada y salida de texto y cada empalme; ahí es donde se enciman.
+- **Ningún cuadro suelto.** `python3 $SK/tools/parpadeo.py final.mp4` barre el video y avisa del cuadro que se aparta de sus dos
+  vecinos (el texto que no se pintó un cuadro, una capa que se apaga y vuelve). En cada empalme y cambio de texto
+  corre la prueba fina, que sí falla: `--en 1.5,11.7` (los segundos de tus empalmes).
+
 ## Escenas que se ven y cortinillas
 
 - Cada escena queda **completa y quieta ≥ 2.5 s** después de que entra su último elemento, antes de su

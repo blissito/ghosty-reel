@@ -2,7 +2,7 @@
 # Verificación sobre el ARCHIVO ENTREGADO (nunca sobre snapshots ni intermedios).
 #   bash tools/verify.sh renders/final.mp4 [script.json]
 # Revisa: arranca en 0 (start_time), fotograma 0 completo (lo guarda como verif-frame0.png: es la miniatura),
-# ningún tramo negro, volumen final, y —con script.json— transcribe el video y lo compara con el guion.
+# ningún tramo negro, cuadros sueltos (aviso; la prueba fina es tools/parpadeo.py --en), volumen final, y —con script.json— transcribe el video y lo compara con el guion.
 set -uo pipefail
 F=${1:?uso: verify.sh <video> [script.json]}; S=${2:-script.json}; MAL=0
 st=$(ffprobe -v error -show_entries stream=start_time -of csv=p=0 "$F" | sort -u | tr '\n' ' ')
@@ -10,6 +10,7 @@ st=$(ffprobe -v error -show_entries stream=start_time -of csv=p=0 "$F" | sort -u
 ffmpeg -v error -y -i "$F" -frames:v 1 verif-frame0.png && echo "✓ fotograma 0 → verif-frame0.png (míralo: es la miniatura)"
 neg=$(ffmpeg -hide_banner -i "$F" -vf blackdetect=d=0.05:pix_th=0.08 -an -f null - 2>&1 | grep -o "black_start:[0-9.]* black_end:[0-9.]*")
 [ -z "$neg" ] && echo "✓ sin cuadros negros" || { echo "✗ negros: $neg"; MAL=1; }
+python3 -c "import numpy" 2>/dev/null && python3 "$(dirname "$0")/parpadeo.py" "$F" | sed "s#$F: ##" || echo "  (sin numpy: no se buscaron cuadros sueltos; tools/parpadeo.py)"
 echo "  LUFS $(ffmpeg -hide_banner -i "$F" -af ebur128 -f null - 2>&1 | awk '/^ +I:/{print $2}' | tail -1) (meta ≈ −14.5)"
 echo "  $(ffprobe -v error -show_entries stream=codec_type,width,height,duration -of compact "$F" | tr '\n' ' ')"
 if [ -f "$S" ]; then
