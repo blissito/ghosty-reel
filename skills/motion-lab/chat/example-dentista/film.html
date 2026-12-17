@@ -1,0 +1,41 @@
+<!-- La muestra de la galería: un consultorio dental con Ghosty como asistente, hecho con esta plantilla. -->
+<style>
+</style>
+<script>
+const COLORS = colors({ bg: "#f2f7f8", ink: "#11202a", main: "#0e7383", accent: "#ffd36b" });
+cast({ ghosty: true });
+
+scene("portada", { type: "portada", label: "Portada", lines: ["¿Tus pacientes", "te escriben para", "*agendar *cita?"] });
+
+scene("presenta", { type: "presenta", label: "El asistente", top: "Te presentamos a", name: "Ghosty", sub: "el asistente de *Dental *Alba" });
+
+scene("pide", { type: "chat", label: "Pide cita", contact: { name: "Daniel", note: "WhatsApp de Dental Alba" }, msgs: [
+  { client: "Hola, ¿tienen lugar el lunes para una revisión?" },
+  { reply: "¡Hola, Daniel! Claro que sí. ¿Te queda en la mañana o en la tarde?" },
+  { client: "En la tarde, por favor" },
+] });
+
+scene("horarios", { type: "horarios", label: "Horarios", lines: ["Busca los", "*horarios *libres"], slots: ["9:00", "1:30", "4:00", "6:00"], busy: ["9:00", "1:30"] });
+
+scene("elige", { type: "chat", label: "Elige horario", msgs: [
+  { status: "Revisando la agenda…" },
+  { reply: "El lunes en la tarde tengo:", options: ["4:00", "6:00"], end: "¿Cuál te aparto?" },
+  { client: "A las 4:00", pick: "4:00" },
+] });
+
+scene("aparta", { type: "aparta", label: "Aparta", lines: ["*Aparta *el *lugar", "en tu agenda"], card: { title: "Daniel", detail: "Revisión", time: "4:00" } });
+
+scene("agenda", { type: "agenda", label: "Agenda", day: "Lunes", count: ["2 citas", "3 citas"], events: [
+  { time: "9:00", title: "Sara", detail: "Limpieza" },
+  { time: "1:30", title: "Jorge", detail: "Resina" },
+  { time: "4:00", title: "Daniel", detail: "Revisión", added: true },
+] });
+
+scene("confirma", { type: "titulo", label: "Confirma", lines: ["Y le *confirma", "a tu *paciente"] });
+
+scene("listo", { type: "chat", label: "Confirmación", msgs: [
+  { reply: "¡Listo, Daniel! Te espero el lunes a las 4:00 para tu revisión.", react: "🙏" },
+] });
+
+scene("cierre", { type: "cierre", label: "Cierre", lines: ["Tú *atiendes.", "!Ghosty *agenda."], logo: "tooth", url: "Escríbenos por WhatsApp", note: "Dental Alba" });
+</script>
