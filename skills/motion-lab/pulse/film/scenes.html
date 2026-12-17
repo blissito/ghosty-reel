@@ -1,0 +1,45 @@
+<!-- Escenas para copiar a film.html. Este archivo no se construye. Cada una necesita su renglón en lines.json con el mismo id. -->
+<script>
+// GRÁFICA DE COLUMNAS. Sólo con cifras que la persona dio. Subtítulo: «En octubre vendimos 12 y en diciembre 30.»
+scene("grafica", { enter: "columns", label: "La gráfica" }, (s) => {
+  s.rise(s.text("Pedidos por mes", { y: 262, size: 80 }), s.beat(1));
+  s.columns([
+    { label: "Octubre", value: 12, icon: "cake", at: s.word("12") },
+    { label: "Diciembre", value: 30, color: "main", icon: "gift", at: s.word("30") },
+  ]);
+});
+
+// FOTO DEL CLIENTE (assets/foto.jpg). Frase: «Así se ve nuestro pastel de tres leches.»
+scene("foto", { bg: "main", enter: "ball", label: "La foto" }, (s) => {
+  s.waves({ y: 720 });
+  const photo = s.fall(s.photo("foto.jpg", { x: 540, y: 720, w: 760, h: 760 }), s.beat(0), { turn: -10 });
+  s.rise(s.text("Pastel de tres leches", { y: 1140, size: 76, align: "center" }), s.beat(2));
+  s.dance(photo, { nod: 3, every: 4 });
+});
+
+// CONVERSACIÓN. Frase: «Nos escribes qué día lo necesitas y te confirmamos.»
+scene("chat", { bg: "mist", enter: "halves", label: "El mensaje" }, (s) => {
+  s.rise(s.text("Así de fácil", { y: 262, size: 84 }), s.beat(0.5));
+  s.pop(s.bubble("Hola, quiero un pastel para el 24", { y: 440, mine: true }), s.beat(1.5));
+  s.pop(s.bubble("¡Claro! ¿De qué sabor?", { y: 640 }), s.beat(3), { sound: "bloop" });
+  const ok = s.pop(s.icon("cake", { x: 500, y: 980, r: 130, color: "warm", check: true }), s.beat(4));
+  s.check(ok, s.word("confirmamos")); s.dance(ok);
+});
+
+// LISTA DE TRES. Frase: «Tenemos chocolate, vainilla y zanahoria.»
+scene("lista", { enter: "burst", label: "La lista" }, (s) => {
+  s.rise(s.text("Elige tu sabor", { y: 262, size: 88 }), s.beat(1));
+  const rows = ["Chocolate", "Vainilla", "Zanahoria"].map((name, i) => {
+    const at = s.word(name), y = 500 + i * 220;
+    const dot = s.drop(s.icon("cake", { x: 170, y, r: 84, color: ["peach", "warm", "soft"][i] }), at - 0.3);
+    s.rise(s.text(name, { x: 300, y: y - 48, size: 84 }), at); return dot;
+  });
+  s.dance(rows);
+});
+
+// GHOSTY (sólo si el video es de Ghosty). y = piso donde se para; se va solo al final de la escena.
+scene("ghosty", { label: "Ghosty" }, (s) => {
+  s.rise(s.text("Ghosty te ayuda", { y: 262, size: 88 }), s.beat(0.5)); s.floor(1160);
+  s.ghosty({ x: 500, y: 1160, size: 2.4, at: s.beat(1) }).happy(s.beat(3)).look(s.beat(5), "right").hop(s.beat(6)).wink(s.beat(8));
+});
+</script>

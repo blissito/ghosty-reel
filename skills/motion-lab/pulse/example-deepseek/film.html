@@ -1,0 +1,87 @@
+<!-- DeepSeek V4.1 Flash: el video del que salió la plantilla, con Ghosty y los logos. -->
+<script>
+const COLORS = colors({ paper: "#f4f5fb", main: "#4d6bfe", soft: "#8ad7c9", warm: "#edc75a", peach: "#e4ae8e", deep: "#1c2148", light: "#ffe08a", word: "#ffd75e" });
+icons({ key: '<circle cx="50" cy="26" r="18" stroke="warm"/><path d="M50 44V92M50 70H64M50 86H60" stroke="warm"/>' });
+const TEXT = {
+  question: "¿Tu agente de IA se tarda mucho?", accent: "tarda mucho?",
+  band: "V4.1 FLASH", brand: "DeepSeek", model: "V4.1 Flash", date: "Actualizado el 14 de diciembre",
+  before: "Antes", now: "Ahora",
+  test: "Prueba de terminal", testNote: "Terminal-Bench 4.1 · puntos que publicó DeepSeek",
+  price: "Por escribir lo mismo", priceNote: "Dólares por millón de tokens de salida, hora pico",
+  close: ["Crea tu propio", "Agente de IA en"], button: "ghosty.studio",
+};
+const JOBS = [["search", "soft"], ["doc", "warm"], ["calendar", "peach"]];
+
+// 1 · pregunta con objeto
+scene("v0", { captions: false, label: "La pregunta" }, (s) => {
+  s.cover(TEXT.question, { accent: TEXT.accent });
+  s.stretch(s.floor(1160, { x: 540, w: 1080 }), s.beat(2));
+  const watch = s.pop(s.stopwatch({ x: 540, y: 800, at: s.beat(3) }), s.beat(2.4));
+  const jobs = JOBS.map(([k, color], i) => s.drop(s.icon(k, { x: 500 + i * 175, y: 1084, color }), s.beat(2) + i * 0.1));
+  s.scatter(jobs); s.leave((t) => s.kick(watch, t, { y: -60, rotation: -10 }));
+  s.dance(jobs, { nod: 9 });
+  const g = s.ghosty({ x: 230, y: 1160, at: s.beat(2.7) });
+  g.look(s.beat(4), "right").blink(s.beat(5)).look(s.beat(5.6), "upRight").hop(s.beat(7), { h: 40 });
+});
+
+// 2 · la noticia sobre puntos en onda
+scene("v1", { bg: "main", enter: "ball", label: "La noticia" }, (s) => {
+  s.waves(); s.marquee(TEXT.band);
+  const whale = s.fall(s.logo("deepseek.svg", { x: 540, y: 510, r: 200 }), s.beat(0), { turn: -24 });
+  s.rise(s.text(TEXT.brand, { y: 770, size: 104, align: "center" }), s.beat(0.5));
+  s.rise(s.text(TEXT.model, { y: 890, size: 158, align: "center", color: "light" }), s.beat(1), { sound: "ding" });
+  s.rise(s.text(TEXT.date, { y: 1104, size: 46, align: "center", bold: false }), s.beat(1.6));
+  s.dance(whale, { nod: 7 });
+});
+
+// 3 · antes y ahora
+scene("v2", { bg: ["mist", "soft"], split: 760, enter: "halves", label: "Antes y ahora" }, (s) => {
+  const side = (name, y, color, at) => {
+    s.pop(s.text(name, { y, size: 88 }), at);
+    const from = s.pop(s.logo("deepseek.svg", { x: 170, y: y + 220, r: 78 }), at + 0.1, { sound: false });
+    const to = JOBS.map(([k], i) => s.pop(s.icon(k, { x: 800, y: y + 82 + i * 150, r: 60, color: "white", check: true }), at + 0.15 + i * 0.08, { sound: false }));
+    return { from, to };
+  };
+  const a = side(TEXT.before, 262, "white", s.beat(0.2)), b = side(TEXT.now, 800, "white", s.beat(0.6));
+  const one = s.beat(2), done = a.to.map((j, i) => s.send(a.from, j, one + i));
+  s.steps({ x: 84, y: 634 }, done.map((t, i) => [t, i ? `${i + 1} vueltas` : "1 vuelta"]));
+  const all = s.word("varias"), end = b.to.map((j) => s.send(b.from, j, all));
+  s.steps({ x: 84, y: 1150 }, [[end[0], "1 vuelta"]]);
+  s.kick(b.from, all, { x: -26, rotation: -8 }); s.dance([...a.to, ...b.to]);
+});
+
+// 4 · gráfica de columnas
+scene("v3", { enter: "columns", label: "La prueba" }, (s) => {
+  s.rise(s.text(TEXT.test, { y: 262, size: 80 }), s.beat(1)); s.rise(s.text(TEXT.testNote, { x: 86, y: 362, size: 34, bold: false, color: "grey" }), s.beat(1.4));
+  const c = s.columns([
+    { label: "Octubre", value: 39.2, color: "#c5c9da", logo: "deepseek.svg", at: s.word("39") },
+    { label: "Diciembre", value: 61.1, color: "main", logo: "deepseek.svg", at: s.word("61") - 0.2 },
+    { label: "Opus 5.5", value: 66.4, color: "peach", logo: "anthropic.svg", at: s.word("Opus") },
+  ]);
+  const g = s.ghosty({ x: c[0].x, y: c[0].top, size: 1.15, at: c[0].at + 0.25 });
+  g.moveTo(c[1].at + 0.35, c[1].x, c[1].top, { dur: 0.5, arc: 90 });
+  g.happy(c[1].at + 1, { hold: 0.5 }).look(c[2].at + 0.3, "right").blink(c[2].at + 1.2).look(c[2].at + 1.6, "upRight").hop(c[2].at + 2.2, { h: 46 });
+});
+
+// 5 · la pila que se acumula
+scene("v4", { bg: "deep", enter: "disc", colors: ["coin", "coinEdge"], land: { x: 240, y: 1048 }, soft: true, label: "El precio" }, (s) => {
+  s.rise(s.text(TEXT.price, { y: 262, size: 80 }), s.beat(0.9)); s.rise(s.text(TEXT.priceNote, { x: 86, y: 362, size: 34, bold: false, color: "#b9bfe6" }), s.beat(1.3)); s.floor(1104);
+  const one = s.coin({ x: 240, y: 1048 }); s.tl.fromTo(one, { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: true }, s.landed - 0.02); s.kick(one, s.landed, { y: -26 });
+  const tag = (x, big, small, t) => { s.pop(s.text(big, { x, y: 1124, size: 72, align: "center" }), t); s.pop(s.text(small, { x, y: 1204, size: 38, bold: false, align: "center" }), t + 0.1, { sound: false }); };
+  tag(240, "$1.20", "DeepSeek", s.word("DeepSeek")); tag(677, "$20", "Opus 5.5", s.word("Opus") + 0.1);
+  const pile = s.pile(16 + 2 / 3, s.word("Opus") + 0.25, { x: 500, y: 1048 }); s.dance([pile[16], one], { nod: 9 });
+  s.ghosty({ x: 240, y: 992, size: 1.15, at: s.beat(1.6) }).look(s.beat(3), "down").blink(s.beat(4)).look(s.beat(6), "right").look(s.beat(7.2), "upRight").surprise(pile.done - 0.5, { hold: 0.8 }).hop(pile.done + 1, { h: 50 });
+});
+
+// 6 · cierre con botón
+scene("v5", { enter: "burst", colors: ["coin", "#f7d460"], captions: false, label: "El cierre" }, (s) => {
+  const jobs = [[210, 520], [540, 330], [870, 520]].map(([x, y], i) => s.fly(s.icon(JOBS[i][0], { x, y, r: 82, color: JOBS[i][1], check: true }), s.beat(1.4), { from: [540, 900], sound: i ? false : "zip" }));
+  jobs.forEach((j, i) => s.check(j, s.beat(2.9) + i * 0.1));
+  TEXT.close.forEach((l, i) => s.rise(s.text(l, { y: 950 + i * 96, size: 84, align: "center" }), s.beat(1.3 + i * 0.4)));
+  const url = s.pop(s.button(TEXT.button, { y: 1180 }), s.word("ghosty.studio"), { sound: "slam" });
+  const key = s.html(`<div style="position:absolute;left:54px;top:110px;width:28px;height:156px;border-radius:14px;background:${COLORS.warm}"></div><div style="position:absolute;left:70px;top:186px;width:48px;height:24px;border-radius:8px;background:${COLORS.warm}"></div><div style="position:absolute;left:70px;top:228px;width:36px;height:24px;border-radius:8px;background:${COLORS.warm}"></div><div style="position:absolute;left:0;top:0;width:136px;height:136px;border-radius:50%;border:12px solid ${COLORS.warm};background:#fff;display:flex;align-items:center;justify-content:center"><img src="assets/deepseek.svg" style="width:64%"></div>`, { x: 830, y: 761, w: 136, h: 270, name: "llave" });
+  s.fall(key, s.word("conéctale"), { turn: -50, sound: "coin" });
+  s.dance(jobs); s.dance(key, { nod: 12 }); [10, 14].forEach((n) => s.pulse(url, s.beat(n)));
+  s.ghosty({ x: 540, y: 880, size: 2, at: s.beat(0.3) }).happy(s.beat(2.6), { hold: 0.7 }).wink(s.beat(5)).hop(s.beat(6), { h: 60 }).look(s.word("conéctale") + 0.1, "right").happy(s.beat(9.6), { hold: 0.5 }).celebrate(s.beat(11)).blink(s.beat(14.5));
+});
+</script>

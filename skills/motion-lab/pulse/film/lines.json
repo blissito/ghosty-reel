@@ -1,0 +1,7 @@
+[
+  { "id": "pregunta", "text": "¿Ya tienes el pastel para tu cena de Navidad?", "say": "¿Ya tienes el pastel para tu cena de Navidad?" },
+  { "id": "oferta", "text": "Este diciembre horneamos pasteles navideños en Puebla, sobre pedido.", "say": "Este diciembre horneamos pasteles navideños en Puebla, sobre pedido." },
+  { "id": "cambio", "text": "Puedes buscarlo a última hora, de tienda en tienda. O puedes apartarlo hoy con un solo mensaje.", "say": "Puedes buscarlo a última hora, de tienda en tienda. O puedes apartarlo hoy con un solo mensaje." },
+  { "id": "agenda", "text": "Conforme se acerca la Nochebuena, los pedidos llenan nuestra agenda.", "say": "Conforme se acerca la Nochebuena, los pedidos llenan nuestra agenda." },
+  { "id": "cierre", "text": "Escríbenos hoy y aparta tu pastel de Navidad.", "say": "Escríbenos hoy y aparta tu pastel de Navidad." }
+]

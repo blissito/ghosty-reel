@@ -1,0 +1,87 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: una pastelería de Puebla que quiere pedidos para Navidad. -->
+<style>
+/* CSS propio, si hace falta. Sin !important. */
+</style>
+<script>
+// ---------- TODO LO QUE CAMBIA DE UN NEGOCIO A OTRO ----------
+const COLORS = colors({
+  paper: "#fdf6f0", // fondo claro
+  mist: "#f3e3dc",  // fondo claro 2
+  main: "#b3263a",  // color del negocio
+  soft: "#a9d3b4",  // tres colores de apoyo
+  warm: "#f0c15a",
+  peach: "#eeb3a2",
+  deep: "#17402f",  // fondo oscuro
+  light: "#ffe08a", // texto destacado sobre fondo de color
+});
+icons({ // iconos propios: lienzo 100×100, trazo redondo de 9; fill="warm" usa tus colores
+  candle: '<path d="M38 40H62V88H38Z" fill="warm"/><path d="M50 40V30"/><path d="M50 30Q38 20 50 8Q62 20 50 30Z"/><path d="M26 88H74"/>',
+});
+// dibujo grande del producto, en lienzo 200×200
+const CAKE = `<ellipse cx="100" cy="182" rx="92" ry="10" fill="mist"/>
+  <rect x="26" y="104" width="148" height="74" rx="14" fill="main"/><path d="M26 118a14 14 0 0 1 14-14H160a14 14 0 0 1 14 14V126Q162 146 149 126Q137 152 124 126Q112 146 100 126Q88 152 76 126Q63 146 51 126Q38 150 26 126Z" fill="white"/>
+  <rect x="52" y="54" width="96" height="54" rx="12" fill="peach"/><path d="M52 66a12 12 0 0 1 12-12H136a12 12 0 0 1 12 12V72Q136 88 124 72Q112 92 100 72Q88 88 76 72Q64 92 52 72Z" fill="white"/>
+  <path d="M100 10L112 34H106L120 54H80L94 34H88Z" fill="soft"/><circle cx="100" cy="11" r="6" fill="warm"/>
+  <circle cx="52" cy="156" r="6" fill="warm"/><circle cx="84" cy="162" r="6" fill="soft"/><circle cx="116" cy="162" r="6" fill="warm"/><circle cx="148" cy="156" r="6" fill="soft"/>`;
+const TEXT = {
+  question: "¿Ya tienes el pastel para tu cena de Navidad?", accent: "cena de Navidad?",
+  band: "NAVIDAD", offer: "Pasteles navideños", offerBig: "sobre pedido", offerNote: "Horneados este diciembre en Puebla",
+  before: "Última hora", beforeNote: "De tienda en tienda", now: "Apartado", nowNote: "Con un solo mensaje",
+  pile: "La agenda se llena", pileNote: "Un pastel por cada pedido",
+  close: ["Aparta tu pastel", "de Navidad"], button: "Escríbenos hoy",
+};
+
+// ---------- ESCENAS: quita, mueve, duplica o agrega bloques completos ----------
+
+// Pregunta con objeto. La portada es sólo texto; lo demás entra después del golpe 2.
+scene("pregunta", { captions: false, label: "Pregunta" }, (s) => {
+  s.cover(TEXT.question, { accent: TEXT.accent });
+  s.stretch(s.floor(1160, { x: 540, w: 1080 }), s.beat(2));
+  const cake = s.pop(s.svg(CAKE, { x: 300, y: 958, w: 400, view: "0 0 200 200" }), s.beat(2.2));
+  const row = [["clock", "soft"], ["store", "warm"], ["gift", "peach"]].map(([name, color], i) => s.drop(s.icon(name, { x: 600 + i * 165, y: 1084, color }), s.beat(2.4) + i * 0.1));
+  s.scatter(row); s.leave((t) => s.kick(cake, t, { y: -60, rotation: -10 }));
+  s.dance([cake, ...row]);
+});
+
+// Oferta sobre puntos en onda
+scene("oferta", { bg: "main", enter: "ball", label: "Oferta" }, (s) => {
+  s.waves(); s.marquee(TEXT.band);
+  const badge = s.fall(s.icon("cake", { x: 540, y: 510, r: 200, color: "white" }), s.beat(0), { turn: -24 });
+  s.rise(s.text(TEXT.offer, { y: 770, size: 92, align: "center" }), s.beat(0.5));
+  s.rise(s.text(TEXT.offerBig, { y: 886, size: 140, align: "center", color: "light" }), s.beat(1), { sound: "ding" });
+  s.rise(s.text(TEXT.offerNote, { y: 1086, size: 46, align: "center", bold: false }), s.beat(1.6));
+  s.dance(badge, { nod: 7 });
+});
+
+// Antes y ahora: arriba tres vueltas, abajo un solo mensaje
+scene("cambio", { bg: ["mist", "soft"], split: 760, enter: "halves", label: "Antes y ahora" }, (s) => {
+  s.pop(s.text(TEXT.before, { y: 262, size: 84 }), s.beat(0.2)); s.pop(s.text(TEXT.now, { y: 806, size: 84 }), s.beat(0.6));
+  const you = s.pop(s.icon("people", { x: 170, y: 492, r: 78, color: "white" }), s.beat(0.5), { sound: false });
+  const shops = [344, 494, 644].map((y, i) => s.pop(s.icon("store", { x: 800, y, r: 60, color: "white" }), s.beat(0.6) + i * 0.08, { sound: false }));
+  const phone = s.pop(s.icon("phone", { x: 170, y: 1036, r: 78, color: "white" }), s.beat(1), { sound: false });
+  const cake = s.pop(s.icon("cake", { x: 780, y: 1036, r: 100, color: "white", check: true }), s.beat(1.1), { sound: false });
+  shops.forEach((shop, i) => s.send(you, shop, s.beat(2 + i * 2)));
+  s.pop(s.text(TEXT.beforeNote, { y: 640, size: 46, bold: false }), s.word("tienda"), { sound: "bloop" });
+  const done = s.send(phone, cake, s.word("apartarlo"));
+  s.pop(s.text(TEXT.nowNote, { y: 1176, size: 46, bold: false }), done, { sound: false });
+  s.dance([...shops, cake]);
+});
+
+// Pila que se acumula
+scene("agenda", { bg: "deep", enter: "disc", colors: ["warm", "peach"], soft: true, label: "Pedidos" }, (s) => {
+  s.rise(s.text(TEXT.pile, { y: 262, size: 84 }), s.beat(0.9)); s.rise(s.text(TEXT.pileNote, { x: 86, y: 366, size: 42, bold: false, color: "#cfe3d6" }), s.beat(1.3)); s.floor(1160);
+  const calendar = s.pop(s.icon("calendar", { x: 240, y: 1010, r: 140, color: "white" }), s.beat(1.6));
+  const tones = ["soft", "warm", "peach"];
+  const cakes = s.pile(12, s.word("pedidos"), { x: 540, y: 1094, cols: 3, dx: 138, dy: 138, gap: 0.11, sound: "thud", make: (x, y, i) => s.icon("cake", { x, y, r: 64, color: tones[(i + Math.floor(i / 3)) % 3] }) });
+  s.dance([calendar, cakes[9], cakes[10], cakes[11]], { nod: 8 });
+});
+
+// Cierre con botón
+scene("cierre", { enter: "burst", colors: ["main", "#c9485a"], captions: false, label: "Cierre" }, (s) => {
+  const cake = s.fall(s.svg(CAKE, { x: 540, y: 640, w: 560, view: "0 0 200 200" }), s.beat(0.6), { turn: 14 });
+  const extras = [["candle", 190, 420, "peach"], ["tree", 890, 420, "soft"]].map(([k, x, y, color]) => s.fly(s.icon(k, { x, y, r: 82, color }), s.beat(1.6), { from: [540, 640] }));
+  TEXT.close.forEach((line, i) => s.rise(s.text(line, { y: 950 + i * 98, size: 88, align: "center" }), s.beat(1.2 + i * 0.4)));
+  const button = s.pop(s.button(TEXT.button, { y: 1180, color: "main" }), s.beat(3), { sound: "slam" });
+  s.dance([...extras, cake]); s.pulse(button, s.beat(8));
+});
+</script>

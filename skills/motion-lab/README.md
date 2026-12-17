@@ -1,6 +1,6 @@
 # motion-lab — mecánicas de motion graphics medidas cuadro a cuadro
 
-37 recetas HyperFrames. Las primeras quince salieron de replicar, el 17 sep 2026, las escenas de
+38 recetas HyperFrames. Las primeras quince salieron de replicar, el 17 sep 2026, las escenas de
 motion graphics de un video corporativo de TypeSafe AI (laboratorio en `videos/replica-typesafe/`). No son
 copias de esas escenas: se midieron posiciones, tamaños, eases y tiempos sobre los cuadros y se
 reescribió **la mecánica**, parametrizada, determinista y en las paletas de la casa. Galería con
@@ -21,6 +21,7 @@ El contrato de una receta está en `MOLDE.md`. Hoja de contactos: `GALERIA.png`.
 
 | receta | qué hace | de dónde salió |
 |---|---|---|
+| `pulse` | video vertical con voz, karaoke y música a 120: escenas como bloques que se acomodan solos; un modelo chico lo edita | DeepSeek V4.1 Flash (16 dic) |
 | `window-lower-third` | ventana retro con typewriter, tracking que se cierra, cuerpo que crece, leader line | lower-third de presentación |
 | `tilt-list` | lista donde el activo queda horizontal y los demás se inclinan por distancia | lista "disco" de tres puntos |
 | `pixel-wipe-sampled` | cortinilla de celdas que muestrean la escena que se va, persisten y se disuelven | transición a diagrama |
