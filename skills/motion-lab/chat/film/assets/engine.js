@@ -6,9 +6,10 @@
   const fail = (s, m) => problems.push(`escena "${s.id}": ${m}`), warn = (s, m) => warnings.push(`escena "${s.id}": ${m}`);
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const out = (x) => 1 - Math.pow(1 - cl(x), 3), io = (x) => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }, inq = (x) => cl(x) * cl(x);
-  // resorte amortiguado: pasa de largo y se acomoda (f = vueltas por segundo, z = freno)
-  const sp = (t, f = 2.2, z = .5) => { if (t <= 0) return 0; const w = 6.2832 * f, d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
-  const wob = (u, a = 1, f = 12, z = 5) => (u > 0 ? a * Math.exp(-u * z) * Math.sin(u * f) : 0);
+  // curvas de la casa (motion-lab/spring-curves, assets/spring-curves.js): u = segundos desde que arranca
+  //   DS caer a su lugar (dropSettle; amount .25 = aterrizar, .45 = letras) · POP aparecer (popRing) · HIT reacción a un golpe (hitRecoil) · NOD cabeceo (turnNod)
+  const SC = () => G.SpringCurves;
+  const DS = (u, a = 1) => SC().dropSettle(u, { amount: a }), POP = (u, a = 1) => SC().popRing(u, { amount: a }), HIT = (u, a = 1) => SC().hitRecoil(u, { amount: a }), NOD = (u, a = 1) => SC().turnNod(u, { amount: a });
   const $ = (s, r) => r.querySelector(s), $$ = (s, r) => [...r.querySelectorAll(s)], esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"), list = (x) => (x == null ? [] : [].concat(x));
 
   // ── Colores: fondo claro, tinta oscura, el color del negocio y un acento ──
@@ -58,7 +59,7 @@
     return `<div class="hd ${cls}">${L.map((l) => { const h = `<div class="hl" style="top:${Math.round(y)}px;font-size:${z}px">${words(l).map((x) => `<span class="m"><span class="wd k${x.k}">${esc(x.w)}</span></span>`).join(" ")}</div>`; y += z * lh; return h; }).join("")}</div>`;
   }
   // las palabras caen dentro de su renglón, una tras otra
-  const drop = (el, t, gap = .08) => $$(".wd", el).forEach((w, i) => { const k = sp(t - i * gap, 1.7, .52); w.style.transform = `translateY(${(1 - k) * 118}%)`; });
+  const drop = (el, t, gap = .08) => $$(".wd", el).forEach((w, i) => { const k = DS(t - i * gap, .45); w.style.transform = `translateY(${(1 - k) * 118}%)`; });
   const headOk = (s, v, name, max, chars, min = 1) => { const a = list(v); if (a.length < min) fail(s, `falta ${name}`); if (a.length > max) fail(s, `${name}: máximo ${max} renglones`); a.forEach((x) => { if (typeof x !== "string" || !x.trim()) fail(s, `${name}: cada renglón es un texto`); else if (plain(x).length > chars) fail(s, `${name}: «${plain(x).slice(0, 40)}» es muy largo (máximo ${chars} letras por renglón); acórtalo o pártelo`); }); return a; };
   const textOk = (s, v, name, chars) => { if (typeof v !== "string" || !v.trim()) return fail(s, `falta ${name}`); if (v.length > chars) fail(s, `${name}: «${v.slice(0, 40)}» es muy largo (máximo ${chars} letras)`); };
 
@@ -137,14 +138,14 @@
     // «Te presentamos a / Nombre / el asistente de …»
     presenta: { bg: "bg", mood: "full", hit: true, check(s, o) { textOk(s, o.top, "top", 28); textOk(s, o.name, "name", 14); if (o.sub) textOk(s, o.sub, "sub", 32); return 1.4; },
       html(s, o) { const z = headSize([o.name], 290, 900), y = L.cy - 120; return `${head([o.top], { cy: y - z / 2 - 70, max: 76 })}<div class="big" style="top:${y - z / 2}px;font-size:${z}px;color:var(--main)">${esc(o.name)}</div>${o.sub ? head([o.sub], { cy: y + z / 2 + 80, max: 72, cls: "sub" }) : ""}`; },
-      draw(t, e) { drop($(".hd", e), t); const b = $(".big", e), k = sp(t - .35, 1.6, .45); b.style.opacity = cl((t - .35) / .06); b.style.transform = `translateY(${(1 - k) * 160}px) scale(${lerp(.6, 1, k)}) rotate(${wob(t - .9, 3, 9, 2.2)}deg)`; const u = $(".sub", e); if (u) drop(u, t - .85, .06); },
+      draw(t, e) { drop($(".hd", e), t); const b = $(".big", e), k = DS(t - .35, .45); b.style.opacity = cl((t - .35) / .06); b.style.transform = `translateY(${(1 - k) * 160}px) scale(${lerp(.6, 1, POP(t - .35, .6))}) rotate(${3 * NOD(t - .95)}deg)`; const u = $(".sub", e); if (u) drop(u, t - .85, .06); },
       hits: () => [[.05, "pop"], [.4, "slam"], [.9, "pop"]],
-      act: (g, a) => { g.hop(a + .3, { h: 90 }); g.wave(a + 1.4); g.proud(a + 2.5, { hold: .8 }); } },
+      act: (g, a) => { g.hopAnticipated(a + .15, { h: 90 }); g.wave(a + 1.45); g.proud(a + 2.3, { hold: .8 }); } },
 
     // las preguntas le caen al negocio
     mensajes: { bg: "soft", mood: "full", check(s, o) { headOk(s, o.lines, "lines", 2, 20); const b = list(o.bubbles); if (b.length < 2 || b.length > 4) fail(s, "bubbles: de 2 a 4 preguntas"); b.forEach((x) => (typeof x !== "string" || !x.trim() || x.length > 26) && fail(s, `bubbles: «${String(x).slice(0, 30)}» debe ser un texto de máximo 26 letras`)); return .3 + b.length * .4 + .7; },
       html(s, o) { const y0 = L.cy - 120; return head(o.lines, { cy: L.cy - 380, max: 140 }) + list(o.bubbles).map((x, i) => { const w = Math.round(tw(x) + 2 * BPX); return `<div class="bub in q" style="left:${i % 2 ? 930 - w : 90 + (i % 3) * 30}px;top:${y0 + i * 140}px;width:${w}px;height:${BLH + 2 * BPY}px">${esc(x)}</div>`; }).join(""); },
-      draw(t, e) { drop($(".hd", e), t); $$(".q", e).forEach((q, i) => { const u = t - .3 - i * .4, k = sp(u, 1.5, .55), d = i % 2 ? 1 : -1; q.style.opacity = cl(u / .05); q.style.transform = `translate(${(1 - k) * 900 * d}px,${Math.sin(Math.max(0, u - .5) * 2.4) * 12 * d}px) rotate(${lerp(9 * d, 2 * d, k)}deg)`; }); },
+      draw(t, e) { drop($(".hd", e), t); $$(".q", e).forEach((q, i) => { const u = t - .3 - i * .4, k = DS(u, .25), d = i % 2 ? 1 : -1; q.style.opacity = cl(u / .05); q.style.transform = `translate(${(1 - k) * 900 * d}px,${Math.sin(Math.max(0, u - .5) * 2.4) * 12 * d}px) rotate(${lerp(9 * d, 2 * d, k)}deg)`; }); },
       hits: (o) => [[.05, "pop"], ...list(o.bubbles).map((_, i) => [.42 + i * .4, i % 2 ? "bloop" : "pop"])],
       act: (g, a, s, o) => { g.surprise(a + .35, { hold: .5 }); list(o.bubbles).forEach((_, i) => g.look(a + .6 + i * .4, i % 2 ? "right" : "left")); g.look(a + 1.2 + list(o.bubbles).length * .4, "center"); g.nod(a + 1.6 + list(o.bubbles).length * .4); } },
 
@@ -152,43 +153,48 @@
     chat: { bg: "bg", mood: "full", check: chatPlan,
       html(s) { const ct = s.contact, H = L.bottom - PY; return `<div class="panel" style="left:${PX}px;top:${PY}px;width:${PW}px;height:${H}px"><div class="bar"><div class="av">${ct.photo ? `<img src="assets/${esc(ct.photo)}" alt="">` : esc([...ct.name][0])}</div><div class="nm">${esc(ct.name)}</div>${ct.note ? `<div class="nt">${esc(ct.note)}</div>` : ""}</div><div class="area" style="height:${H - HEAD}px"><div class="list">${s.items.map((it) => bubble(it, s.n)).join("")}</div></div></div>`; },
       draw(t, e, s) {
-        const p = $(".panel", e), k = sp(t - .02, 1.25, .62); let r = 0; for (const a of s.nods) r += wob(t - a - .25, .8, 12, 5);
+        const p = $(".panel", e), k = DS(t - .02, .25); let r = 0; for (const a of s.nods) r += .9 * HIT(t - a - .22);
         p.style.transform = `translateY(${(1 - k) * (s.firstChat ? 560 : 150)}px) rotate(${r}deg)`;
-        let v = s.scrollFrom, prev = s.scrollFrom; for (const st of s.steps) { v += (st.target - prev) * sp(t - st.at + .05, 1.9, .7); prev = st.target; } $(".list", e).style.transform = `translateY(${-v}px)`;
+        let v = s.scrollFrom, prev = s.scrollFrom; for (const st of s.steps) { v += (st.target - prev) * DS(t - st.at + .05, .3); prev = st.target; } $(".list", e).style.transform = `translateY(${-v}px)`;
         const B = $$(".list > *", e); let n = 0;
         s.items.forEach((it) => {
           const el = B[n++], rc = it.react ? B[n++] : null;
-          if (it.kind === "dots" || it.kind === "status") { const u = t - it.at, on = u >= 0 && t < it.until + .12; el.style.visibility = on ? "inherit" : "hidden"; const kk = sp(u, 2.4, .5) * (1 - ss(it.until, it.until + .12, t)); el.style.transform = `scale(${kk})`;
+          if (it.kind === "dots" || it.kind === "status") { const u = t - it.at, on = u >= 0 && t < it.until + .12; el.style.visibility = on ? "inherit" : "hidden"; const kk = POP(u) * (1 - ss(it.until, it.until + .12, t)); el.style.transform = `scale(${kk})`;
             if (it.kind === "dots") $$("i", el).forEach((d, j) => { d.style.transform = `translateY(${-Math.abs(Math.sin((u - j * .09) * 9)) * 12}px)`; }); else $(".spin", el).style.transform = `rotate(${u * 540}deg)`; return; }
           if (it.sn === s.n) { const u = t - it.at; el.style.opacity = cl(u / .05);
-            if (it.kind === "in") { const q = sp(u, 2.3, .45); el.style.transform = `scale(${q})`; }
-            else { const q = out(u / .5), z = sp(u, 1.5, .62), dx = 450 - (it.x + it.w / 2); el.style.transform = `translate(${dx * (1 - q)}px,${(1 - z) * 520}px) scale(${lerp(.14, 1, ss(0, .5, u))})`; }
-            $$(".chip", el).forEach((c, j) => { const q = sp(u - .3 - j * .1, 2.4, .45); c.style.transform = `scale(${it.kind === "out" ? q : 1})`; }); }
-          if (it.pick) { const j = it.pickJ, c = $$(".chip", el)[j], on = it.pick.sn < s.n || (it.pick.sn === s.n && t >= it.pick.at); if (c) { c.classList.toggle("on", on); if (it.pick.sn === s.n) c.style.transform = `scale(${on ? 1 + wob(t - it.pick.at, .12, 14, 5) + .04 : 1})`; } }
-          if (rc) { const u = t - it.react.at, q = it.sn === s.n ? sp(u, 2.2, .4) : 1; rc.style.transform = `scale(${q * (1 + wob(u - .6, .16, 16, 6))})`; }
+            if (it.kind === "in") { const q = POP(u, .7); el.style.transform = `scale(${q})`; }
+            else { const q = out(u / .5), z = DS(u, .25), dx = 450 - (it.x + it.w / 2); el.style.transform = `translate(${dx * (1 - q)}px,${(1 - z) * 520}px) scale(${lerp(.14, 1, ss(0, .5, u))})`; }
+            $$(".chip", el).forEach((c, j) => { const q = POP(u - .3 - j * .1); c.style.transform = `scale(${it.kind === "out" ? q : 1})`; }); }
+          if (it.pick) { const j = it.pickJ, c = $$(".chip", el)[j], on = it.pick.sn < s.n || (it.pick.sn === s.n && t >= it.pick.at); if (c) { c.classList.toggle("on", on); if (it.pick.sn === s.n) c.style.transform = `scale(${on ? lerp(1, 1.06, POP(t - it.pick.at)) : 1})`; } }
+          if (rc) { const u = t - it.react.at, q = it.sn === s.n ? POP(u) : 1; rc.style.transform = `scale(${q * (1 + .16 * Math.sin(cl((u - .6) / .28) * Math.PI))})`; }
         });
       },
       hits(o, s) { const h = []; (s.own || []).forEach((it) => { if (it.kind === "dots") h.push([it.at, "tick"]); else if (it.kind === "status") h.push([it.at, "tick"], [it.at + .4, "tick"]); else if (it.kind === "in") h.push([it.at, "pop"]); else { h.push([it.at, "swish"], [it.at + .3, "bloop"]); it.opts.forEach((_, j) => h.push([it.at + .32 + j * .1, "tick"])); if (it.react) h.push([it.react.at, "pop"]); } }); (s.picks || []).forEach((p) => h.push([p.at, "ding"])); return h; },
-      act(g, a, s) { g.look(a + .15, "up"); (s.own || []).forEach((it) => { if (it.kind === "out") g.nod(a + it.at + .2, { times: 1, dur: .45 }); else if (it.kind === "in") g.look(a + it.at, "upLeft").look(a + it.at + .6, "center"); else if (it.kind === "status") g.think(a + it.at, { hold: .9 }); if (it.react) g.happy(a + it.react.at, { hold: .5 }); }); g.blink(a + s.d - 1.4); } },
+      act(g, a, s) { let first = true; (s.own || []).forEach((it) => { const t = a + it.at;
+          if (it.kind === "dots") g.look(t, "upLeft");
+          else if (it.kind === "in") { if (first) g.surprise(t + .05, { hold: .45 }); else g.lean(t, "left", { hold: .5, deg: 6, dx: 12 }); first = false; }
+          else if (it.kind === "status") g.work(t, { lines: 2, lineDur: .5 });
+          else { g.nod(t + .15, { times: 2, dur: .6 }); if (it.react) g.happy(a + it.react.at, { hold: .6 }); } });
+        (s.picks || []).forEach((p) => g.happy(a + p.at, { hold: .5 })); } },
 
     // los horarios: unos ocupados, otros libres
     horarios: { bg: "accent", mood: "calm", check(s, o) { headOk(s, o.lines, "lines", 2, 20); const a = list(o.slots), b = list(o.busy); if (a.length < 2 || a.length > 6) fail(s, "slots: de 2 a 6 horarios"); a.forEach((x) => (typeof x !== "string" || !x.trim() || x.length > 6) && fail(s, `slots: «${x}» debe ser corto (máximo 6 letras), «11:30»`)); b.forEach((x) => !a.includes(x) && fail(s, `busy: «${x}» no está en slots`)); if (b.length >= a.length) fail(s, "deja al menos un horario libre (fuera de busy)"); return 1.1 + a.length * .09 + b.length * .12 + .5; },
       html(s, o) { const a = list(o.slots), n = a.length, per = n > 4 ? 3 : n, w = n > 4 ? 270 : Math.min(230, Math.floor((920 - (n - 1) * 20) / n)), y0 = L.cy + 120, z = Math.min(56, Math.floor((w - 36) / Math.max(...a.map((x) => em(x, true, -.02))))); s.busyAt = [];
         return head(o.lines, { cy: L.cy - 190, max: 140 }) + a.map((x, i) => { const r = Math.floor(i / per), inRow = Math.min(per, n - r * per), c = i % per; return `<div class="hr${list(o.busy).includes(x) ? " busy" : ""}" style="left:${540 - (inRow * w + (inRow - 1) * 20) / 2 + c * (w + 20)}px;top:${y0 + r * 136}px;width:${w}px;font-size:${z}px">${esc(x)}<u></u></div>`; }).join(""); },
       draw(t, e, s, o) { drop($(".hd", e), t); const H = $$(".hr", e), busy = list(o.busy); let bi = 0, fi = 0; const B = 1.0 + H.length * .09;
-        H.forEach((h, i) => { const k = sp(t - .2 - i * .09, 1.4, .6), d = i < H.length / 2 ? -1 : 1, isB = h.classList.contains("busy"); let sc = 1, op = 1;
+        H.forEach((h, i) => { const k = DS(t - .2 - i * .09, .25), d = i < H.length / 2 ? -1 : 1, isB = h.classList.contains("busy"); let sc = 1, op = 1;
           if (isB) { const u = t - B - bi++ * .12; $("u", h).style.transform = `scaleX(${out(u / .2)})`; op = lerp(1, .45, ss(0, .25, u)); sc = lerp(1, .9, ss(0, .25, u)); }
-          else { const u = t - B - busy.length * .12 - .2 - fi++ * .1; h.classList.toggle("free", u >= 0); sc = u >= 0 ? 1.04 + wob(u, .1, 14, 5) : 1; }
+          else { const u = t - B - busy.length * .12 - .2 - fi++ * .1; h.classList.toggle("free", u >= 0); sc = lerp(1, 1.04, POP(u)); }
           h.style.opacity = op; h.style.transform = `translateX(${(1 - k) * 900 * d}px) rotate(${(1 - k) * 10 * d}deg) scale(${sc})`; }); },
       hits(o) { const a = list(o.slots), b = list(o.busy), B = 1.0 + a.length * .09; return [[.2, "whoosh"], ...b.map((_, i) => [B + i * .12, "tick"]), ...a.filter((x) => !b.includes(x)).map((_, i) => [B + b.length * .12 + .2 + i * .1, "ding"])]; },
-      act: (g, a, s, o) => { g.think(a + .3, { hold: 1.1 }); g.happy(a + 1.6 + list(o.slots).length * .09, { hold: .6 }); g.blink(a + 3); } },
+      act: (g, a, s, o) => { const B = 1.0 + list(o.slots).length * .09; g.think(a + .1, { hold: B - .6 }); g.shake(a + B, { times: 2, dur: .6 }); g.happy(a + B + list(o.busy).length * .12 + .25, { hold: .7 }); } },
 
     // la cita cae: el lugar ya es suyo
     aparta: { bg: "soft", mood: "calm", check(s, o) { headOk(s, o.lines, "lines", 2, 20); cardOk(s, o.card, "card"); return 1.4; },
       html: (s, o) => head(o.lines, { cy: CAST.ghosty ? L.cy - 120 : L.cy - 200, max: 138 }) + card(o.card, `left:${CARD_X}px;top:${L.cardY}px;width:${CARD_W}px;height:${CARD_H}px`),
-      draw(t, e) { drop($(".hd", e), t); const c = $(".ev", e), u = t - .2, f = u < .42 ? -1400 * (1 - inq(u / .42)) : u < .76 ? -70 * Math.sin((u - .42) / .34 * Math.PI) : 0; c.style.transform = `translateY(${f}px) rotate(${u < .42 ? lerp(-8, 0, u / .42) : wob(u - .8, 1.4, 7, 1.6)}deg)`; },
+      draw(t, e) { drop($(".hd", e), t); const c = $(".ev", e), u = t - .2, f = u < .42 ? -1400 * (1 - inq(u / .42)) : u < .76 ? -70 * Math.sin((u - .42) / .34 * Math.PI) : 0; c.style.transform = `translateY(${f}px) rotate(${u < .42 ? lerp(-8, 0, u / .42) : 1.6 * HIT(u - .42)}deg)`; },
       hits: () => [[.2, "whoosh"], [.62, "thud"], [.96, "thud"]],
-      act: (g, a) => { g.look(a + .1, "up"); g.land(a + .62, { k: .13 }); g.happy(a + 1.3, { hold: .6 }); g.blink(a + 2.6); } },
+      act: (g, a) => { g.look(a + .1, "up"); g.land(a + .62, { k: .14 }); g.surprise(a + .7, { hold: .3 }); g.proud(a + 1.6, { hold: .8 }); } },
 
     // la agenda del día y la cita nueva entra en su hueco
     agenda: { bg: "bg", mood: "big", hit: true, check(s, o) { textOk(s, o.day, "day", 16); if (o.count) { const c = list(o.count); if (c.length !== 2) fail(s, 'count: dos textos, antes y después: ["2 citas", "3 citas"]'); c.forEach((x) => textOk(s, x, "count", 12)); } const ev = list(o.events); if (ev.length < 2 || ev.length > 4) fail(s, "events: de 2 a 4 citas"); ev.forEach((x, i) => cardOk(s, x, `events ${i + 1}`)); if (ev.filter((x) => x && x.added).length !== 1) fail(s, "events: marca con added: true la cita nueva (sólo una)"); return 1.42 + .95; },
@@ -197,36 +203,36 @@
           + `<div class="conf">${Array.from({ length: 34 }, (_, i) => `<i style="background:${[C.main, C.accent, mix(C.main, C.bg, .5), mix(C.accent, C.main, .4), C.ink][i % 5]};border-radius:${i % 2 ? "50%" : "6px"}"></i>`).join("")}</div>`
           + card(ev[ai], `left:${CARD_X}px;top:${L.cardY}px;width:${CARD_W}px;height:${CARD_H}px`).replace('class="ev mine"', 'class="ev mine thrown"').replace("</div>", `<div class="ok">${CHECK(C.ink)}</div></div>`); },
       draw(t, e, s) {
-        const HIT = 1.42, p = $(".panel", e), k = sp(t, 1.3, .62); p.style.transform = `translateY(${(1 - k) * -140}px) scale(${1 + wob(t - HIT, .018, 10, 4.5)})`; p.style.opacity = cl(t / .1);
-        const sl = $(".slot", e); sl.style.opacity = t < HIT ? .55 + .45 * Math.abs(Math.sin(t * 5)) : 0;
-        $$(".other", e).forEach((x) => { const below = parseFloat(x.style.top) > s.slot.y - PY; x.style.transform = `translateY(${wob(t - HIT, below ? 16 : -16, 9, 4)}px)`; });
+        const T0 = 1.42, p = $(".panel", e), k = DS(t, .25); p.style.transform = `translateY(${(1 - k) * -140}px) scale(${1 + .018 * HIT(t - T0)})`; p.style.opacity = cl(t / .1);
+        const sl = $(".slot", e); sl.style.opacity = t < T0 ? .55 + .45 * Math.abs(Math.sin(t * 5)) : 0;
+        $$(".other", e).forEach((x) => { const below = parseFloat(x.style.top) > s.slot.y - PY; x.style.transform = `translateY(${(below ? 16 : -16) * HIT(t - T0)}px)`; });
         const c = $(".thrown", e), S = s.slot, sx = S.x - CARD_X, sy = S.y - L.cardY, peak = Math.min(0, sy) - 280, c1 = .86, c2 = 1.14; let x = 0, y = 0, sc = 1, r = 0;
-        if (t < c1) y = 26 * ss(.7, c1, t); else if (t < c2) { y = lerp(26, peak, out((t - c1) / (c2 - c1))); } else if (t < HIT) y = lerp(peak, sy, inq((t - c2) / (HIT - c2))); else y = sy + wob(t - HIT, -8, 8, 3);
-        const q = ss(c1, HIT, t); x = sx * q; r = t > c1 && t < HIT ? -7 * Math.sin((t - c1) / (HIT - c1) * Math.PI * 2) : 0; sc = lerp(1, S.h / CARD_H, q);
+        if (t < c1) y = 26 * ss(.7, c1, t); else if (t < c2) { y = lerp(26, peak, out((t - c1) / (c2 - c1))); } else if (t < T0) y = lerp(peak, sy, inq((t - c2) / (T0 - c2))); else y = sy - 8 * HIT(t - T0);
+        const q = ss(c1, T0, t); x = sx * q; r = t > c1 && t < T0 ? -7 * Math.sin((t - c1) / (T0 - c1) * Math.PI * 2) : 0; sc = lerp(1, S.h / CARD_H, q);
         c.style.width = lerp(CARD_W, S.w, q) + "px"; c.style.height = lerp(CARD_H, S.h, q) + "px"; c.style.fontSize = lerp(44, 44 * S.z, q) + "px"; c.style.transform = `translate(${x}px,${y}px) rotate(${r}deg)`; void sc;
-        $(".ok", c).style.transform = `scale(${sp(t - HIT - .2, 2.3, .42)})`;
-        const c0 = $(".c0", e), c1e = $(".c1", e); if (c0) { const u = t - HIT - .1; c0.style.opacity = u < 0 ? 1 : 0; c1e.style.opacity = u < 0 ? 0 : 1; c1e.style.transform = `scale(${u < 0 ? .4 : sp(u, 2.2, .42)})`; }
-        const cx = S.x + S.w / 2, cy = S.y + S.h / 2; $$(".conf i", e).forEach((d, i) => { const a = (i / 34) * 6.283 + (i % 5) * .11, rr = 420 + ((i * 97) % 260), u = t - HIT - (i % 3) * .02; if (u < 0) { d.style.opacity = 0; return; } const m = out(u / .6), g = u > .6 ? (300 + (i % 4) * 60) * inq((u - .6) / .7) : 0; d.style.opacity = 1 - ss(.6, 1.3, u); d.style.transform = `translate(${cx - 13 + Math.cos(a) * rr * 1.1 * m}px,${cy - 13 + Math.sin(a) * rr * m + g}px) rotate(${(200 + i * 20) * m}deg)`; });
+        $(".ok", c).style.transform = `scale(${POP(t - T0 - .2)})`;
+        const c0 = $(".c0", e), c1e = $(".c1", e); if (c0) { const u = t - T0 - .1; c0.style.opacity = u < 0 ? 1 : 0; c1e.style.opacity = u < 0 ? 0 : 1; c1e.style.transform = `scale(${u < 0 ? .4 : lerp(.4, 1, POP(u))})`; }
+        const cx = S.x + S.w / 2, cy = S.y + S.h / 2; $$(".conf i", e).forEach((d, i) => { const a = (i / 34) * 6.283 + (i % 5) * .11, rr = 420 + ((i * 97) % 260), u = t - T0 - (i % 3) * .02; if (u < 0) { d.style.opacity = 0; return; } const m = out(u / .6), g = u > .6 ? (300 + (i % 4) * 60) * inq((u - .6) / .7) : 0; d.style.opacity = 1 - ss(.6, 1.3, u); d.style.transform = `translate(${cx - 13 + Math.cos(a) * rr * 1.1 * m}px,${cy - 13 + Math.sin(a) * rr * m + g}px) rotate(${(200 + i * 20) * m}deg)`; });
       },
       hits: () => [[.55, "swish"], [.86, "whoosh"], [1.42, "slam"], [1.58, "ding"], [1.65, "ding"], [1.72, "ding"], [1.79, "ding"], [1.62, "coin"]],
-      act: (g, a) => { g.look(a + .2, "up"); g.hopAnticipated(a + .55, { h: 70 }); g.celebrate(a + 1.5); g.sparkles(a + 1.5); } },
+      act: (g, a) => { g.look(a + .15, "up"); g.hopAnticipated(a + .5, { h: 70 }); g.celebrate(a + 1.47); g.sparkles(a + 1.45); g.nod(a + 2.7, { times: 2, dur: .6 }); } },
 
     // un título a pantalla completa, entre escena y escena
     titulo: { bg: "", mood: "full", check(s, o) { headOk(s, o.lines, "lines", 3, 20); if (o.bg && !bgOf[o.bg]) fail(s, 'bg: "soft", "accent", "bg" o "paper"'); return 1.1; },
       html: (s, o) => head(o.lines, { cy: L.cy - 40, max: 150 }),
       draw(t, e) { drop($(".hd", e), t); $(".hd", e).style.transform = `scale(${1 + .012 * Math.max(0, t - .3)})`; },
       hits: () => [[.05, "swish"], [.4, "pop"]],
-      act: (g, a) => { g.hop(a + .25, { h: 70 }); g.proud(a + 1.3, { hold: .7 }); g.blink(a + 2.7); } },
+      act: (g, a) => { g.hop(a + .25, { h: 70 }); g.nod(a + 1.2, { times: 2, dur: .6 }); g.wink(a + 2.2, { hold: .5 }); } },
 
     // la frase final sube y cae la marca
     cierre: { bg: "bg", mood: "big", hit: true, check(s, o) { headOk(s, o.lines, "lines", 2, 18); textOk(s, o.url, "url", 30); if (o.note) textOk(s, o.note, "note", 44); if (!o.logo && !CAST.ghosty) fail(s, 'falta logo: un icono o el archivo del logo ("ref-1.png")'); if (o.logo) known(s, o.logo); return 3.9; },
       html(s, o) { const top = L.cy - 400, uy = o.logo ? L.cy + 170 : L.cy + 320, z = Math.min(64, Math.round(860 / Math.max(.3, em(o.url, true, -.02)))); return `<div class="g9">${head(o.lines, { cy: L.cy - 40, max: 160 })}</div>${o.logo ? (isFile(o.logo) ? `<div class="logo f" style="top:${top}px"><img src="assets/${esc(o.logo)}" alt=""></div>` : `<div class="logo i" style="top:${top + 20}px">${svg(o.logo, C.main, 7)}</div>`) : ""}<div class="url" style="top:${uy}px;font-size:${z}px">${esc(o.url)}</div>${o.note ? `<div class="note" style="top:${uy + 150}px">${esc(o.note)}</div>` : ""}`; },
       draw(t, e) { const F = 3.0; drop($(".hd", e), t - .15, .16); $(".g9", e).style.transform = `translateY(${-1100 * inq((t - F) / .3)}px)`;
-        const lg = $(".logo", e); if (lg) { const q = sp(t - F - .2, 1.9, .42); lg.style.opacity = cl((t - F - .2) / .05); lg.style.transform = `translateY(${-10 * Math.sin(Math.max(0, t - F - .9) * 2.4)}px) scale(${q})`; }
-        const u = $(".url", e), q = sp(t - F - .45, 2, .42); u.style.opacity = cl((t - F - .45) / .05); u.style.transform = `translateX(-50%) scale(${q * (1 + .03 * Math.sin(Math.max(0, t - F - 1.2) * 3))})`;
-        const n = $(".note", e); if (n) { const k = sp(t - F - .65, 1.8, .55); n.style.opacity = cl((t - F - .65) / .1) * .85; n.style.transform = `translateY(${(1 - k) * 90}px)`; } },
+        const lg = $(".logo", e); if (lg) { const q = POP(t - F - .2); lg.style.opacity = cl((t - F - .2) / .05); lg.style.transform = `translateY(${-10 * Math.sin(Math.max(0, t - F - .9) * 2.4)}px) scale(${q})`; }
+        const u = $(".url", e), q = POP(t - F - .45); u.style.opacity = cl((t - F - .45) / .05); u.style.transform = `translateX(-50%) scale(${q * (1 + .03 * Math.sin(Math.max(0, t - F - 1.2) * 3))})`;
+        const n = $(".note", e); if (n) { const k = DS(t - F - .65, .4); n.style.opacity = cl((t - F - .65) / .1) * .85; n.style.transform = `translateY(${(1 - k) * 90}px)`; } },
       hits: (o) => [...words(list(o.lines).join(" ")).map((_, i) => [.15 + i * .16, i % 2 ? "bloop" : "pop"]).slice(0, 5), [3.0, "whoosh"], [3.2, "slam"], [3.45, "pop"], [3.5, "ding"]],
-      act: (g, a, s, o) => { g.happy(a + .5, { hold: .6 }); if (!o.logo) { g.moveTo(a + 3.0, 540, 930, { dur: .6, s: 2.3 }); g.hop(a + 3.9, { h: 90 }); g.wink(a + 4.9, { hold: .5 }); } else { g.hop(a + 3.2, { h: 110 }); g.wink(a + 4.7, { hold: .5 }); } g.blink(a + 5.6); } },
+      act: (g, a, s, o) => { g.happy(a + .4, { hold: .6 }); g.proud(a + 1.6, { hold: .8 }); if (!o.logo) { g.moveTo(a + 3.0, 540, 930, { dur: .6, s: 2.3 }); g.celebrate(a + 3.7); } else { g.look(a + 3.05, "up"); g.hopAnticipated(a + 3.3, { h: 110 }); } g.wink(a + 5.2, { hold: .5 }); } },
 
     libre: { bg: "bg", mood: "full", check(s, o) { if (typeof o.html !== "string" || !o.html.trim()) fail(s, "falta html"); if (o.draw && typeof o.draw !== "function") fail(s, "draw es una función (t, el, h)"); return o.build ?? 1; },
       html: (s, o) => o.html, draw(t, e, s, o) { if (o.draw) o.draw(t, e, G.Film.h); }, hits: () => [], act: (g, a) => { g.blink(a + .6); g.look(a + 1, "up"); g.look(a + 2, "center"); } },
@@ -277,9 +283,15 @@
     if (CAST.ghosty && D.ghosty) {
       root.insertAdjacentHTML("beforeend", `<svg id="ghosty" viewBox="0 0 1080 1920" width="1080" height="1920" style="position:absolute;left:0;top:0;z-index:200;overflow:visible">${D.ghosty}</svg>`); GH = document.getElementById("ghosty");
       const g = GhostyRig.create(tl, { root: "#ghosty" }); g.place(540, L.foot, L.gs); GH_AT = TYPES[scenes[0].o.type] === TYPES.portada ? .9 : 0; g.idle(GH_AT + .5, total, { amp: 7, period: 1.7 });
-      scenes.forEach((s) => { const T = TYPES[s.o.type]; if (T.act) T.act(g, s.start, s, s.o); }); g.finalize(total);
+      // cada gesto se anota con lo que dura; donde quede un hueco de más de 1.2 s entra un parpadeo o una mirada
+      const LONG = { surprise: 1.1, think: 1.95, celebrate: 1.9, hop: .65, hopAnticipated: 1.2, happy: 1.1, proud: 1.4, nod: .8, shake: .9, wave: .7, land: .7, wink: .6, moveTo: .6, enter: .5, lean: 1.3, work: 1.1, look: .25, blink: .15 };
+      const log = [], R = new Proxy(g, { get: (o, k) => (typeof o[k] === "function" && LONG[k] ? (t, ...x) => { log.push([t, t + (k === "think" ? (x[0]?.hold ?? 1.5) + .45 : k === "work" ? (x[0]?.lines ?? 3) * (x[0]?.lineDur ?? .55) : LONG[k])]); o[k](t, ...x); return R; } : o[k]) });
+      scenes.forEach((s) => { const T = TYPES[s.o.type]; if (T.act) T.act(R, s.start, s, s.o); });
+      log.sort((a, b) => a[0] - b[0]); let busy = GH_AT + .5, f = 0; const FILL = ["blink", "left", "right", "center", "blink", "up", "center"];
+      for (const [t0, t1] of [...log, [total - .2, total]]) { while (t0 - busy > 1.2) { busy += .9; const k = FILL[f++ % FILL.length]; if (k === "blink") g.blink(busy); else g.look(busy, k); busy += .25; } busy = Math.max(busy, t1); }
+      g.finalize(total);
     }
     draw(0); G.__timelines = G.__timelines || {}; G.__timelines.main = tl;
   }
-  G.Film = { plan, finish, h: { cl, lerp, ss, out, io, spring: sp, wob, $, $$, colors: C, BEAT, drop } };
+  G.Film = { plan, finish, h: { cl, lerp, ss, out, io, spring: (u) => DS(u, .45), pop: POP, hit: HIT, curves: G.SpringCurves, $, $$, colors: C, BEAT, drop } };
 })(window);

@@ -29,7 +29,7 @@ const voice = JSON.parse(only ? py("analyze", "--guess") : py("analyze"));
 const ghosty = /\bghosty:\s*true/.test(bare), gsvg = ghosty && files.includes("ghosty.svg") ? readFileSync("assets/ghosty.svg", "utf8") : "";
 const data = { voice, files, ghosty: gsvg && gsvg.slice(gsvg.indexOf('<g id="gHop">'), gsvg.lastIndexOf("</svg>")) };
 const box = { FILM_DATA: JSON.parse(JSON.stringify(data)), console }; box.window = box; vm.createContext(box); let f;
-try { new vm.Script(read("assets/engine.js"), { filename: "engine.js" }).runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); f = box.Film.plan(); } catch (e) { die(`${where(e)}: ${e.message}${/is not (a function|defined)/.test(e.message) ? " (mira los nombres en GUIDE.md)" : ""}`); }
+try { new vm.Script(read("assets/spring-curves.js"), { filename: "spring-curves.js" }).runInContext(box); new vm.Script(read("assets/engine.js"), { filename: "engine.js" }).runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); f = box.Film.plan(); } catch (e) { die(`${where(e)}: ${e.message}${/is not (a function|defined)/.test(e.message) ? " (mira los nombres en GUIDE.md)" : ""}`); }
 if (f.problems.length) die([...f.problems]);
 const notes = [...f.warnings], guessed = Object.keys(voice).filter((k) => voice[k].guess); if (guessed.length) notes.push(`todavía sin voz (duración estimada): ${guessed.join(", ")}`);
 for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`el renglón "${l.id}" no lo usa ninguna escena: ponle voice: "${l.id}" a la suya`); if (f.seconds > 55) notes.push(`dura ${f.seconds} s; este video va mejor en 30 a 50 s: quita una escena o acorta la plática`);
@@ -41,7 +41,7 @@ const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype htm
 <html lang="es" data-resolution="portrait">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
-<script src="assets/gsap.min.js"></script>${ghosty ? '<script src="assets/rig.js"></script>' : ""}
+<script src="assets/gsap.min.js"></script><script src="assets/spring-curves.js"></script>${ghosty ? '<script src="assets/rig.js"></script>' : ""}
 <style>${read("assets/base.css")}${css}</style>
 </head>
 <body>
