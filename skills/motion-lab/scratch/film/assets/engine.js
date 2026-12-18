@@ -273,7 +273,8 @@
   }
   function captions(s) {
     if (!s.words || s.o.captions === false) return; const L = captionLines(s.words), at = (t) => s.voiceAt + t;
-    L.forEach((ws, i) => { const wide = widthOf(ws.map((w) => w[0]).join(" "), 64), size = Math.min(64, Math.floor((64 * Math.min(W - 220, 1200)) / wide)), a = Math.max(s.start + 0.02, at(ws[0][1]) - 0.06), b = L[i + 1] ? at(L[i + 1][0][1]) - 0.06 : Math.min(at(ws[ws.length - 1][2]) + 0.35, s.next - 0.02);
+    L.forEach((ws, i) => { let wide = widthOf(ws.map((w) => w[0]).join(" "), 64), size = Math.min(64, Math.floor((64 * Math.min(W - 220, 1200)) / wide)), a = Math.max(s.start + 0.02, at(ws[0][1]) - 0.06), b = L[i + 1] ? at(L[i + 1][0][1]) - 0.06 : Math.min(at(ws[ws.length - 1][2]) + 0.35, s.next - 0.02);
+      if (!s.index && s.covered && (a = Math.max(a, s.start + 1.6)) >= b) return; // la portada es sólo el gancho: el subtítulo entra cuando la pregunta ya subió a su lugar
       const e = doc.createElement("div"); e.className = "k"; e.style.fontSize = size + "px"; e.style.left = CX + "px"; e.style.top = Z.cap + "px"; ws.forEach((w, j) => { if (j) e.appendChild(doc.createTextNode(" ")); const sp = doc.createElement("span"); sp.textContent = w[0]; e.appendChild(sp); tl.set(sp, { color: C.word }, at(w[1])); tl.set(sp, { color: "#ffffff" }, Math.max(at(w[2]), at(w[1]) + 0.06)); }); capLayer.appendChild(e);
       G.gsap.set(e, { xPercent: -50 }); tl.set(e, { opacity: 1 }, a); tl.set(e, { opacity: 0 }, b); tl.fromTo(e, { scale: 0.92 }, { scale: 1, duration: 0.3, ease: E.pop, immediateRender: false }, a); });
   }
@@ -289,6 +290,8 @@
       for (const c of B) { if (c === b || c.el === b.el || c.over || b.t0 >= c.t1 || c.t0 >= b.t1) continue; if (b.kind !== "text" || (c.kind === "text" && B.indexOf(c) < B.indexOf(b))) continue; const ox = Math.min(b.x + b.w, c.x + c.w) - Math.max(b.x, c.x), oy = Math.min(b.y + b.h, c.y + c.h) - Math.max(b.y, c.y); if (ox > 10 && oy > 10) fail(s, `${b.name} se encima con ${c.name}; sepáralos (o pon over: true si es a propósito)`); } }
     // un texto sobre la línea de s.send no se lee
     for (const b of B) if (b.kind === "text" && !b.over && (s.lines || []).some((l) => l.some(([x, y]) => x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 4 && y < b.y + b.h + 4))) fail(s, `${b.name} queda encima de la línea de s.send; ponlo abajo o arriba de las líneas`);
+    // el objeto de cada escena se ve grande: al menos 45 % del lado corto del cuadro
+    const big = Math.round(0.45 * Math.min(W, H)); if (s.index && !B.some((b) => (b.kind === "svg" || b.kind === "photo") && b.w >= big)) fail(s, `su objeto se ve chico; dibújalo de al menos ${big} de ancho (s.svg con w: ${big} o más)`);
     if (!s.index && !s.covered) return fail(s, "es la primera y no trae portada; empieza con s.cover(\"¿pregunta?\") y lo demás desde s.beat(2)");
     if (!s.index) for (const e of s.els) if (!e.isCover && (!e.armed || e.box.t0 < 0.8)) fail(s, `${e.name} saldría en la portada, que es sólo texto; dale entrada desde s.beat(2)`);
   }

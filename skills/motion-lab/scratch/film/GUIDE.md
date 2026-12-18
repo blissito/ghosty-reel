@@ -16,11 +16,15 @@ Antes de escribir una sola escena, escribe esto como comentario arriba de las es
 - **Nunca inventes** precios, cifras, fechas, direcciones, teléfonos, páginas ni promesas. Si no te lo dijeron, no va. Sin cifras reales no hay gráfica.
 
 ## 2. Cada escena: un objeto concreto que se mueve
-- **Ninguna escena de puro texto.** Cada una tiene un objeto que se reconoce (una taza, una llave, una bicicleta, un frasco, una caja), dibujado grande en SVG y **animado**: cae, rebota, gira una parte, se llena, se abre. Nada de diagramas ni flechas sueltas.
+- **Ninguna escena de puro texto.** Cada una tiene un objeto que se reconoce (una taza, una llave, una bicicleta, un frasco, una caja), dibujado en SVG. Nada de diagramas ni flechas sueltas.
+- **Grande y llenando el cuadro:** el objeto principal mide al menos 45 % del lado corto (`w: 500` o más en 1080; el motor lo exige). En vertical usa el alto: título arriba, objeto al centro bien grande (y 700–1000) y lo secundario abajo, sin franjas vacías. Nunca un ícono chico perdido en el fondo.
+- **Con vida, no quieto:** cada objeto hace **2 o 3 acciones** que siguen la frase (entra con peso, luego una parte se mueve —la rueda gira, la tapa se abre, el líquido sube, la cola se mueve— y al final un remate: brillo, rebote o sello). Dale `id` a sus partes y muévelas (ver «Mover partes de un dibujo»). Un ícono que sólo aparece no cuenta.
+- **El cierre:** el objeto de la portada regresa transformado y grande, y la acción va en un `s.button` grande (deja su tamaño por defecto o más) justo debajo, con el verbo al frente.
 - El objeto cuenta lo que dice la frase en ese momento: entra o cambia con `s.word("palabra")`.
 - **Quieta y completa al menos 2.5 s** ya armada antes de la cortinilla (el motor lo exige; no le pongas `hold` menor). Si no cabe, recorta texto, nunca el tiempo de lectura.
 - Cortinillas: cada escena con su `enter`, sin repetir dos seguidas. Duran lo que trae el motor (0.6 a 0.9 s).
-- La portada (`s.cover`) es sólo la pregunta, completa desde el primer cuadro: es la miniatura. El objeto entra después del golpe 2.
+- La portada (`s.cover`) es sólo la pregunta, completa desde el primer cuadro: es la miniatura. Ahí no sale subtítulo (el motor lo deja entrar cuando la pregunta sube a su lugar). El objeto entra después del golpe 2.
+- El subtítulo vive en su franja de abajo (y ≈ 1284 en vertical, 930 en cuadrado y horizontal): ningún texto ni objeto se mete ahí.
 - Movimiento con peso y sin bucles infinitos (`repeat` siempre con número). `dance` deja vivas las piezas al ritmo.
 - Estilo plano: rellenos sólidos, formas redondeadas. Sin degradados, grano, contorno negro grueso ni sombra dura.
 
