@@ -5,3 +5,4 @@ assets/outfit.woff2
 assets/serif.woff2
 assets/mono.woff2
 tools
+changes.json
