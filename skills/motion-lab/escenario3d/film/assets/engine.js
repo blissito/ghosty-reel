@@ -10,7 +10,8 @@
   const SHAPES = {
     vertical: { w: 1080, h: 1920, cap: 262, bar: 404, board: [540, 500, 1], stage: [540, 392, 1], steps: 1236, horizon: 1110, hook: [540, 520, 920], close: [540, 290, 1.2] },
     square: { w: 1080, h: 1080, cap: 50, bar: 152, board: [540, 236, 0.96], stage: [540, 146, 0.98], steps: 986, horizon: 800, hook: [540, 250, 920], close: [540, 80, 1] },
-    wide: { w: 1920, h: 1080, cap: 50, bar: 152, board: [960, 236, 1.08], stage: [960, 146, 1.06], steps: 990, horizon: 800, hook: [960, 250, 1500], close: [960, 80, 1.04] },
+    wide: { w: 1920, h: 1080, cap: 50, bar: 152, board: [960, 236, 1.08], stage: [960, 146, 1.06], steps: 990, horizon: 800, hook: [960, 250, 1500], close: [960, 80, 1.04],
+      side: { x: 120, w: 640, cx: 1310, bar: 106, board: 170, bk: 1.2, stage: 110, sk: 1.08, num: 236, cap: 650, free: 470, top: 236, fs: 56 } }, // side: columna de texto (x, w) y dónde va la demostración (cx)
   };
   let shape = SHAPES[D.shape] ? D.shape : "vertical", Z = SHAPES[shape], W = Z.w, H = Z.h, CX = W / 2;
   const doc = G.document, root = doc.getElementById("root"), tl = G.gsap.timeline({ paused: true });
@@ -81,7 +82,7 @@
     streak: { pre: 0.42, rest: 0.5, hit: 0.2, run(s, S) { const sw = W + H * 0.4 + 160, e = add(wipe, "", `left:${r2((W - sw) / 2)}px;top:-60px;width:${r2(sw)}px;height:${H + 120}px;background:${C.low};border-left:14px solid ${C.main};border-right:14px solid ${C.main};display:flex;align-items:center;justify-content:center`, `<div class="num" style="font-size:${Math.round(H * 0.3)}px;transform:skewX(14deg)">${esc(s.glyph)}</div>`);
       G.gsap.set(e, { skewX: -14 }); e.style.opacity = "0"; tl.set(e, { opacity: 1 }, S - 0.42); tl.set(e, { opacity: 0 }, S + 0.43); tl.fromTo(e, { x: -(sw + W) / 2 - 80 }, { x: (sw + W) / 2 + 80, duration: 0.84, ease: "power1.inOut", immediateRender: true }, S - 0.42); cue(S - 0.4, "whoosh", 0.3); cue(S, "slam"); } },
     // disco que crece del centro hasta taparlo todo y se abre como halo
-    iris: { pre: 0.46, rest: 0.5, hit: 0.3, run(s, S) { const cy = Z.stage[1] + 370 * Z.stage[2], far = Math.hypot(W / 2, Math.max(cy, H - cy)) + 60, e = add(wipe, "dot", `left:${CX - 100}px;top:${cy - 100}px;width:200px;height:200px;background:${C.main}`), ring = add(wipe, "dot", `left:${CX - 100}px;top:${cy - 100}px;width:200px;height:200px;border:10px solid ${C.main}`);
+    iris: { pre: 0.46, rest: 0.5, hit: 0.3, run(s, S) { const [zx, zy, zk] = s.zone("stage"), cy = zy + 370 * zk, far = Math.hypot(Math.max(zx, W - zx), Math.max(cy, H - cy)) + 60, e = add(wipe, "dot", `left:${zx - 100}px;top:${cy - 100}px;width:200px;height:200px;background:${C.main}`), ring = add(wipe, "dot", `left:${zx - 100}px;top:${cy - 100}px;width:200px;height:200px;border:10px solid ${C.main}`);
       tl.fromTo(e, { scale: 0 }, { scale: far / 100, duration: 0.46, ease: "power3.in", immediateRender: true }, S - 0.46); tl.to(e, { opacity: 0, duration: 0.3, ease: "power2.out" }, S + 0.02); ring.style.opacity = "0"; tl.fromTo(ring, { scale: far / 150, opacity: 0.9 }, { scale: far / 80, opacity: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, S + 0.02); cue(S - 0.44, "rise"); cue(S, "slam"); } },
     // hoja clara que sube y se queda: es el fondo del cierre
     paper: { pre: 0.5, rest: 0.5, hit: 0.3, run(s, S) { const e = add(wipe, "", `left:0;top:0;width:${W}px;height:${H + 40}px;background:${C.paper};border-top:14px solid ${C.main}`); tl.fromTo(e, { y: H + 40 }, { y: -14, duration: 0.5, ease: "power3.in", immediateRender: true }, S - 0.5); tl.set(e, { opacity: 0 }, S + 0.04); cue(S - 0.48, "whoosh"); cue(S, "thud"); } },
@@ -97,12 +98,15 @@
     word(text, nth = 1) { const ws = this.words; if (!ws) return null; const want = norm(text).split(/\s+/), all = ws.map((w) => norm(w[0])); let seen = 0; for (let i = 0; i + want.length <= all.length; i++) if (want.every((w, j) => all[i + j] === w) && ++seen === nth) return this.voiceAt + ws[i][1]; return null; }
     arm(t, d = 0.5) { this.settled = Math.max(this.settled, t + d); return t; }
     box(zone, w, h) { const [x, y, k] = zone; return add(this.node, "", `left:${r2(x - w / 2)}px;top:${y}px;width:${w}px;height:${h}px;transform:scale(${k});transform-origin:50% 0`); }
-    board() { return this.box(Z.board, 920, 640); }
-    stage() { return this.box(Z.stage, 1000, 760); }
+    // en horizontal las escenas van en dos columnas (menos la tarjeta del número, que es un golpe al centro)
+    get split() { return !!Z.side && this.o.type !== "number"; }
+    zone(kind) { const d = Z.side; return this.split ? (kind === "board" ? [d.cx, d.board, d.bk] : [d.cx, d.stage, d.sk]) : Z[kind]; }
+    board() { return this.box(this.zone("board"), 920, 640); }
+    stage() { return this.box(this.zone("stage"), 1000, 760); }
     need(...keys) { for (const k of keys) if (this.o[k] == null || this.o[k] === "") fail(this, `falta ${k}`); }
     list(k, min, max) { const v = this.o[k]; if (!Array.isArray(v) || v.length < min || v.length > max) { fail(this, `${k} lleva de ${min} a ${max} renglones`); return Array.from({ length: min }, () => " "); } return v; }
     // barra de la tarea: número, clase y nombre corto
-    bar() { const [x, , k] = Z.board, w = 920 * k, it = this.item, e = add(this.node, "bar mono", `left:${r2(x - w / 2)}px;top:${Z.bar}px;width:${r2(w)}px`, `<span class="no">${two(it ? it.o.n : this.index)}</span><span>${esc(stageOpts.kind)}</span><span>/</span><span class="nm">${esc(this.o.bar || slug(it ? it.o.name : this.id))}</span><span class="st">★</span>`);
+    bar() { const [x, , k] = this.zone("board"), w = 920 * k, it = this.item, e = add(this.node, "bar mono", `left:${r2(x - w / 2)}px;top:${this.split ? Z.side.bar : Z.bar}px;width:${r2(w)}px`, `<span class="no">${two(it ? it.o.n : this.index)}</span><span>${esc(stageOpts.kind)}</span><span>/</span><span class="nm">${esc(this.o.bar || slug(it ? it.o.name : this.id))}</span><span class="st">★</span>`);
       enter(e, this.start + 0.12, { scaleX: 0.3 }, { d: 0.5, ease: "power3.out" }); return e; }
     note(b, str, y = 588) { if (!str) return null; const size = fit(str, 24, 820, "mono"), w = widthOf(str, size, "mono") + 78, e = add(b, "pill mono", `left:${r2(460 - w / 2)}px;top:${y}px;font-size:${size}px`, `<span style="color:${C.main}">●</span> ${esc(str)}`); return e; }
     pop(e, t, o = {}) { enter(e, t, { scale: 0 }, { d: DD.popRing, ease: E.pop }); if (o.sound !== false) cue(t, o.sound || "pop", o.pan ?? 0.5); this.arm(t, 0.5); return e; }
@@ -117,7 +121,7 @@
     stack(s) {
       const items = numbers(), n = items.length, o = s.o; s.need("hook");
       // franja de cuadritos detrás de la pila
-      const [, sy, sk] = Z.stage, rnd = seeded(7), by = sy + 250 * sk; let cells = "";
+      const [, sy, sk] = s.zone("stage"), rnd = seeded(7), by = sy + 250 * sk; let cells = "";
       for (let i = 0; i < Math.round(W / 9); i++) { const x = Math.floor(rnd() * (W / 22)) * 22, y = Math.floor(rnd() * 7) * 22; cells += `<rect x="${x}" y="${y}" width="16" height="16" fill="${rnd() > 0.7 ? C.main : C.low}" opacity="${r2(0.25 + rnd() * 0.6)}"/>`; }
       const band = add(s.node, "band none", `top:${r2(by)}px;height:160px`, `<svg width="${W + 120}" height="160" style="display:block">${cells}</svg>`); const st = s.stage(); enter(band, s.beat(3), {}, { d: 0.6 }); go(band, s.beat(3), { x: -90 }, Math.max(2, s.length - 1), "none");
       // la pila
@@ -139,7 +143,7 @@
       if (o.sticker) { const e = add(st, "stamp", `left:${cx + 40}px;top:${top - 62}px;font-size:34px;padding:10px 18px;border-width:4px`, esc(o.sticker)); G.gsap.set(e, { rotation: -8 }); const t = open + 0.5 + span * 0.45; enter(e, t, { scale: 2.4 }, { d: 0.3, ease: "power3.in" }); hop(e, t + 0.3, { scale: 1.12 }); cue(t + 0.28, "slam", 0.7); s.arm(t, 0.7); }
       if (o.tag) { const size = fit(o.tag, 52, 760), wide = widthOf(o.tag, size) + 70, e = add(st, "name", `left:${r2(500 - wide / 2)}px;top:${top + n * pitch + 110}px;font-size:${size}px;display:flex;align-items:center;gap:16px`, `<span style="display:block;width:54px;height:54px">${iconSvg(s, stageOpts.icon, "ink")}</span><span>${esc(o.tag)}</span>`); s.rise(e, open + 0.6 + span, { sound: "ding" }); }
       tl.fromTo(steps.el, { opacity: 0 }, { opacity: 1, duration: 0.5, immediateRender: true }, open + 0.4);
-      s.leaveAt = (t) => { go(st, t, { scale: Z.stage[2] * 0.9, opacity: 0 }, 0.3, "power2.in"); go(band, t, { opacity: 0 }, 0.3); };
+      s.leaveAt = (t) => { go(st, t, { scale: s.zone("stage")[2] * 0.9, opacity: 0 }, 0.3, "power2.in"); go(band, t, { opacity: 0 }, 0.3); };
     },
 
     // Tarjeta de número: círculo con icono, «#3» con volumen y rayos, y el nombre de la tarea
@@ -306,18 +310,18 @@
 
     // Cierre claro: pregunta, tarjeta del negocio y un cursor que aprieta el botón
     cta(s) {
-      const [x, y, k] = Z.close, o = s.o, S = s.start, b = add(s.node, "", `left:${x - 450}px;top:${y}px;width:900px;height:880px;transform:scale(${k});transform-origin:50% 0`); s.need("question", "button");
-      const ql = wrap2(o.question, 54, 860), qs = Math.min(54, ...ql.map((l) => fit(l, 54, 880))), acc = norm(o.accent || ""), q = add(b, "q", `left:0;top:0;width:900px;font-size:${qs}px`, ql.map((l) => (acc && norm(l).includes(acc) ? `<em>${esc(l)}</em>` : esc(l))).join("<br>"));
-      const qh = ql.length * qs * 1.14, sub = add(b, "q", `left:0;top:${r2(qh + 14)}px;width:900px;font-size:${fit(o.sub || "", 42, 880)}px`, esc(o.sub || ""));
+      const sp = s.split, [x, y, k] = sp ? [CX, 100, 1] : Z.close, bw = sp ? 1560 : 900, qw = sp ? 900 : 900, Q = sp ? 72 : 54, o = s.o, S = s.start, b = add(s.node, "", `left:${x - bw / 2}px;top:${y}px;width:${bw}px;height:880px;transform:scale(${k});transform-origin:50% 0`); s.need("question", "button");
+      const ql = wrap2(o.question, Q, qw - 40), qs = Math.min(Q, ...ql.map((l) => fit(l, Q, qw - 20))), acc = norm(o.accent || ""), side = sp ? ";text-align:left" : "", qt = sp ? r2(400 - (ql.length * qs * 1.14 + 80) / 2) : 0, q = add(b, "q", `left:0;top:${qt}px;width:${qw}px;font-size:${qs}px${side}`, ql.map((l) => (acc && norm(l).includes(acc) ? `<em>${esc(l)}</em>` : esc(l))).join("<br>"));
+      const qh = ql.length * qs * 1.14, sub = add(b, "q", `left:0;top:${r2(qt + qh + 18)}px;width:${qw}px;font-size:${fit(o.sub || "", sp ? 50 : 42, qw - 20)}px${side}`, esc(o.sub || ""));
       enter(q, S + 0.3, { y: 30 }, { d: 0.5, ease: "power3.out" }); enter(sub, S + 0.7, { y: 30 }, { d: 0.5, ease: "power3.out" }); cue(S + 0.3, "swish"); s.arm(S + 0.7, 0.5);
-      const top = qh + 84, card = add(b, "shop", `left:200px;top:${r2(top)}px;width:500px;height:${r2(870 - top)}px`), ch = 870 - top, tile = Math.min(190, ch - 440);
+      const top = sp ? 110 : qh + 84, low = sp ? 770 : 870, cl = sp ? 1010 : 200, card = add(b, "shop", `left:${cl}px;top:${r2(top)}px;width:500px;height:${r2(low - top)}px`), ch = low - top, tile = Math.min(190, ch - 440);
       add(card, "", `left:0;top:0;width:500px;height:${tile}px;background:${C.night}`, [["spark", 80], ["chat", 210], ["bolt", 340]].map(([ic, ix], i) => `<div class="a" style="left:${ix}px;top:${r2(tile / 2 - 42)}px;width:84px;height:84px;border-radius:20px;background:${i === 1 ? C.main : "#0d2a1c"};padding:18px">${iconSvg(s, ic, i === 1 ? "night" : "main")}</div>`).join(""));
       add(card, "", `left:28px;top:${tile + 20}px;font-weight:800;font-size:${fit(o.name || "", 32, 440)}px;white-space:nowrap`, esc(o.name || "")); add(card, "", `left:28px;top:${tile + 66}px;font-size:${fit(o.url || "", 22, 440, 600)}px;color:#6c766f;white-space:nowrap`, esc(o.url || ""));
       add(card, "", `left:28px;top:${tile + 108}px;width:444px;font-size:23px;line-height:1.4;color:#2a342e;overflow:hidden;height:${r2(ch - tile - 108 - 218)}px`, esc(o.about || ""));
       (o.stats || []).slice(0, 3).forEach(([v, l], i) => add(card, "", `left:${28 + i * 148}px;top:${r2(ch - 204)}px;width:148px;text-align:center;border-top:2px solid #e9e7df;padding-top:14px`, `<div style="font-weight:800;font-size:30px;white-space:nowrap">${esc(v)}</div><div style="font-size:18px;color:#7b857d;white-space:nowrap">${esc(l)}</div>`));
       const btn = add(card, "btn", `left:28px;top:${r2(ch - 100)}px;width:444px;height:72px;line-height:72px;text-align:center;background:${C.warm};color:${C.dark};font-size:${fit(o.button, 28, 400)}px;padding:0`, esc(o.button));
       tl.fromTo(card, { opacity: 0, y: 160, rotationX: 24, transformPerspective: 1400 }, { opacity: 1, y: 0, rotationX: 0, duration: 0.8, ease: E.drop, immediateRender: true }, S + 1); cue(S + 1.2, "thud"); s.arm(S + 1, 0.8);
-      const cur = add(b, "none", "left:0;top:0", CURSOR), click = Math.max(S + 2.4, s.at(0.8)); tl.fromTo(cur, { opacity: 0, x: 820, y: 860 }, { opacity: 1, x: 560, y: top + ch - 70, duration: 0.7, ease: "power2.inOut", immediateRender: true }, click - 0.8); hop(btn, click, { scale: 1.06 }); hop(cur, click, { scale: 0.8 }); cue(click, "ding"); s.arm(click, 0.5);
+      const cur = add(b, "none", "left:0;top:0", CURSOR), click = Math.max(S + 2.4, s.at(0.8)); tl.fromTo(cur, { opacity: 0, x: cl + 620, y: 860 }, { opacity: 1, x: cl + 360, y: top + ch - 70, duration: 0.7, ease: "power2.inOut", immediateRender: true }, click - 0.8); hop(btn, click, { scale: 1.06 }); hop(cur, click, { scale: 0.8 }); cue(click, "ding"); s.arm(click, 0.5);
       tl.set(steps.el, { opacity: 0 }, S - 0.02);
     },
   };
@@ -338,11 +342,17 @@
     }
     let i = 0; return best[0].cuts.map((j) => { const r = words.slice(i, j); i = j; return r; });
   }
+  // horizontal: el número y el nombre de la tarea se quedan a la izquierda mientras corre su demostración
+  function sideTitle(s) {
+    const d = Z.side, it = s.item.o, S = s.start, num = add(s.node, "num", `left:${d.x}px;top:${d.num}px;font-size:170px`, esc("#" + it.n));
+    const lines = wrap2(it.name, 60, d.w), fs = Math.min(60, ...lines.map((l) => fit(l, 60, d.w))), name = add(s.node, "name", `left:${d.x}px;top:${d.num + 198}px;text-align:left;font-size:${fs}px`, lines.map(esc).join("<br>"));
+    enter(num, S + 0.1, { x: -50 }, { d: 0.45, ease: "power3.out" }); enter(name, S + 0.22, { x: -50 }, { d: 0.45, ease: "power3.out" });
+  }
   function captions(s) {
-    if (!s.words || s.o.captions === false) return; const size = 62, max = Math.min(W - 180, 1250), words = s.words;
+    if (!s.words || s.o.captions === false) return; const d = s.split ? Z.side : null, size = d ? (s.item ? d.fs : 66) : 62, max = d ? d.w : Math.min(W - 180, 1250), words = s.words;
     const L = captionLines(words, size, max), at = (t) => s.voiceAt + t, hot = new Set([].concat(s.o.accent || []).flatMap((a) => norm(a).split(/\s+/)));
     L.forEach((ws, i) => { const wide = widthOf(ws.map((w) => w[0]).join(" "), size, 600), fs = Math.min(size, Math.floor((size * max) / wide)), a = Math.max(s.start + (s.capFrom || 0.02), at(ws[0][1]) - 0.08), b = Math.max(a + 0.1, L[i + 1] ? at(L[i + 1][0][1]) - 0.08 : Math.min(at(ws[ws.length - 1][2]) + 0.5, s.next - TR[s.nextEnter || "none"].pre));
-      const e = doc.createElement("div"); e.className = "k"; e.style.fontSize = fs + "px"; e.style.left = "0"; e.style.width = W + "px"; e.style.top = Z.cap + "px";
+      const e = doc.createElement("div"); e.className = "k"; e.style.fontSize = fs + "px"; if (d) { e.style.left = d.x + "px"; e.style.width = d.w + "px"; e.style.textAlign = "left"; e.style.top = (s.item ? d.cap : s.o.type === "stack" ? d.top : d.free) + "px"; } else { e.style.left = "0"; e.style.width = W + "px"; e.style.top = Z.cap + "px"; }
       ws.forEach((w, j) => { if (j) e.appendChild(doc.createTextNode(" ")); const key = hot.has(norm(w[0])), sp = doc.createElement(key ? "b" : "span"); sp.textContent = w[0]; e.appendChild(sp); tl.set(sp, { color: C.main }, at(w[1])); if (!key) tl.set(sp, { color: C.ink }, Math.max(at(w[2]), at(w[1]) + 0.08)); });
       capLayer.appendChild(e); tl.set(e, { opacity: 1 }, a); tl.set(e, { opacity: 0 }, b); tl.fromTo(e, { y: 14 }, { y: 0, duration: 0.25, ease: "power2.out", immediateRender: false }, a); });
   }
@@ -356,7 +366,7 @@
     const acc = norm(o.accent || "").split(" ").filter(Boolean), all = ws.map(norm); let a0 = -1; for (let i = 0; i + acc.length <= all.length && acc.length; i++) if (acc.every((w, j) => all[i + j] === w)) a0 = i; if (acc.length && a0 < 0) fail(s, `accent "${o.accent}" no está en la pregunta`);
     let k = 0; const html = lines.map((l) => l.split(" ").map((w) => { const on = a0 >= 0 && k >= a0 && k < a0 + acc.length; k++; return on ? `<em>${esc(w)}</em>` : esc(w); }).join(" ")).join("<br>"), h = size * 1.1 * lines.length, top = shape === "vertical" ? hy : Math.max(110, (H - h) / 2 - 30);
     const e = add(capLayer, "hook", `left:0;top:${r2(top)}px;width:${W}px;font-size:${size}px`, html);
-    tl.fromTo(e, { scale: 1, y: 0, opacity: 1 }, { scale: 62 / size, y: Z.cap - top, opacity: 0, duration: 0.55, ease: "power3.inOut", immediateRender: true }, 0.9); cue(0.9, "whoosh"); s.arm(0.9, 0.6); s.capFrom = 1.3;
+    tl.fromTo(e, { scale: 1, y: 0, opacity: 1 }, { scale: 62 / size, x: s.split ? Z.side.x + Z.side.w / 2 - CX : 0, y: (s.split ? Z.side.top : Z.cap) - top, opacity: 0, duration: 0.55, ease: "power3.inOut", immediateRender: true }, 0.9); cue(0.9, "whoosh"); s.arm(0.9, 0.6); s.capFrom = 1.3;
   }
 
   // ---------- armado
@@ -384,7 +394,7 @@
         s.node = add(play, i ? "s" : "s on", `left:0;top:0;width:${W}px;height:${H}px;z-index:${i + 1}${s.o.type === "cta" ? "" : ""}`); if (s.o.type === "cta") s.node.className += " cta";
         if (i) { tl.set(s.node, { opacity: 1 }, s.start); cutOf = `cut--${s.id}--${s.enter}`; TR[s.enter].run(s, s.start); cutOf = ""; } if (scenes[i + 1]) tl.set(s.node, { opacity: 0 }, s.next);
         if (!i) hook(s);
-        TYPES[s.o.type](s); captions(s);
+        TYPES[s.o.type](s); if (s.split && s.item) sideTitle(s); captions(s);
         const n = scenes[i + 1]; if (n && s.leaveAt) s.leaveAt(n.start - TR[n.enter].pre + 0.1);
       });
       const clock = { t: 0 }; tl.fromTo(clock, { t: 0 }, { t: total, duration: total, ease: "none", onUpdate() { for (const f of frames) if (!f.s || (clock.t >= f.s.start - 0.1 && clock.t <= f.s.next + 0.1)) f.fn(clock.t); } }, 0); for (const f of frames) f.fn(f.s ? f.s.start : 0);

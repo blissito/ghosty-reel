@@ -51,6 +51,8 @@ No se escriben segundos. Cada escena dura lo que su voz y se queda **quieta y co
 
 ## Formato
 Arriba de `film.html` va `format("vertical")`, `"square"` o `"wide"`. Las escenas son datos, así que **sólo cambia esa línea**: el motor acomoda título, tarjetas, avance y subtítulos en cada lienzo. Nada más se toca.
+- `wide` va en dos columnas: a la izquierda el «#N», el nombre del punto y el subtítulo; a la derecha la demostración, más grande. La tarjeta del número va sola al centro y el cierre pone la pregunta a la izquierda y la tarjeta a la derecha.
+- En `wide` el nombre de cada punto (`name`) se lee mejor en 3 palabras o menos.
 
 ## Colores
 `COLORS` trae los 12 del video. Para otra marca cambia `main` (el que brilla), `mid` y `low` (dos tonos más oscuros del mismo color), y `night`, `deep`, `line` (fondos casi negros con un poco de ese color). `paper`, `dark`, `link` y `warm` son del cierre claro.
