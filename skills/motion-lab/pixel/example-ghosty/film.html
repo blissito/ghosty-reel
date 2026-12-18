@@ -1,0 +1,21 @@
+<!-- La muestra de la galería: «Ghosty caza bugs» hecho con esta plantilla. -->
+<script>
+const COLORS = colors({ night: "#1c2138", day: "#f4dfbb", main: "#9a99ea", desk: "#c98849", ink: "#2b2540", link: "#4b47b8" });
+cast({ ghosty: true, tool: "wrench" });
+
+place({ title: "MI NEGOCIO", left: "mug", right: "plant" });
+
+cards([
+  { label: "PEDIDO 12", good: "$350", bad: "-$350" },
+  { label: "CITA ANA", good: "10:30", bad: "25:99" },
+  { label: "VENTA HOY", good: "$4,820", bad: "ERROR" },
+]);
+
+scene("portada", { type: "portada", label: "Portada", lines: ["¿Tu aplicación", "tiene bugs?"] });
+
+scene("arregla", { type: "arregla", label: "Ghosty repara", lines: ["Ghosty los repara", "en la nube."] });
+
+scene("dia", { type: "dia", label: "Vuelve a funcionar", lines: ["Tú das el merge y tu", "app vuelve a funcionar."] });
+
+scene("cierre", { type: "cierre", label: "Cierre", lines: ["Conecta tu GitHub gratis en"], url: "ghosty.studio/factory" });
+</script>

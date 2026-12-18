@@ -1,0 +1,9 @@
+@font-face { font-family: "Pixelify Sans"; src: url("assets/PixelifySans.ttf") format("truetype"); font-weight: 400 700; font-display: block; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--night); }
+#root, #scene { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+/* Lienzo lógico 216×384 escalado ×5 exacto */
+#px { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; image-rendering: pixelated; }
+.head { position: absolute; left: 60px; width: 960px; top: 176px; height: 256px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-family: "Pixelify Sans", monospace; font-weight: 700; line-height: 1.04; color: #fff; opacity: 0; white-space: nowrap; }
+.head.day { color: var(--ink); }
+.head b { display: block; line-height: 1.3; color: var(--link); }
