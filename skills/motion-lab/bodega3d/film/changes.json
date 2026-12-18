@@ -1,0 +1,10 @@
+{
+  "calls": {
+    "scene": { "settings": ["show"], "fields": {
+      "shot": { "say": "Moví la cámara en {label}" },
+      "light": { "say": "Cambié la luz de {label}" }
+    } },
+    "video": { "fields": { "url": { "say": "Cambié la dirección a «{value}»" }, "mood": { "say": "Cambié la música" } } },
+    "prop": { "say": "Cambié el objeto de la escena" }
+  }
+}

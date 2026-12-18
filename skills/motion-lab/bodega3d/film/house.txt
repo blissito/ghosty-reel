@@ -8,3 +8,4 @@ assets/noche.jpg
 assets/dia.jpg
 assets/Outfit.woff2
 tools
+changes.json
