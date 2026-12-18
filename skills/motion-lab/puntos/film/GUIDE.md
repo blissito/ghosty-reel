@@ -65,3 +65,6 @@ Lo importante entre y 240 y 1400. Si algo no cabe, acorta el texto; no lo hagas 
 
 ## Ejemplo: de la cafetería a una veterinaria en Querétaro
 main `#1f6f78`, soft `#a8dde2`, `brand("Patitas")`, la foto del perro en `ref-1.jpg` · `portada` «¿Tu perro / *ya tiene* / sus vacunas?» · `tarjetas` consulta, vacunas, baño (con `icon`) · `chat` «Agenda en / *una sola frase.*» · `taller` con la cita y el sello · `remate` · `cierre` «Agenda por WhatsApp».
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.

@@ -12,6 +12,19 @@ def decode(path):
     if r.returncode or not r.stdout: sys.exit(f"no pude leer {path}: {r.stderr.decode()[:160]}")
     return np.frombuffer(r.stdout, "<f4").astype(float)
 
+def song(n):
+    # Canción elegida por la persona: si hay assets/musica.(mp3|m4a|wav|ogg), suena ésa en lugar de la música
+    # de la plantilla (en bucle si es corta, con entrada y salida suaves). Los efectos y la voz siguen igual.
+    p = next((f"assets/musica.{e}" for e in ("mp3", "m4a", "wav", "ogg") if os.path.exists(f"assets/musica.{e}")), None)
+    if not p: return None
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
+    if r.returncode or not r.stdout: sys.exit(f"no pude leer {p}: {r.stderr.decode()[:160]}")
+    x = np.frombuffer(r.stdout, "<f4").astype(float).reshape(-1, 2)
+    if len(x) < n: x = np.tile(x, (-(-n // len(x)), 1))
+    x = x[:n].copy(); a, b = min(n, int(.4 * SR)), min(n, int(1.5 * SR))
+    x[:a] *= np.linspace(0, 1, a)[:, None]; x[n - b:] *= np.linspace(1, 0, b)[:, None]
+    return x
+
 def envelope(x, ms=.03): n = int(SR * ms); return np.convolve(np.abs(x), np.ones(n) / n, "same")
 
 # ---------- palabras
@@ -155,6 +168,7 @@ def mix():
         x, g = {"pop": lambda: (pop(330 + 60 * k), .32), "whoosh": lambda: (whoosh(.45 + .04 * k), .34), "swish": lambda: (whoosh(.26 + .02 * k), .16), "ding": lambda: (ding(SCALE[k]), .14), "thud": lambda: (thud(62 + 7 * k), .5), "coin": lambda: (coin(SCALE[k] + 5), .15),
                 "zip": lambda: (zip_(), .13), "bloop": lambda: (pop(250 + 45 * k), .24), "tick": lambda: (tick(i), .3), "rise": lambda: (rise(), .16)}[s](); add(X, t, x, g, p)
     a, b = (int(v * SR) for v in (Sn[1]["start"], Sn[-1]["next"] - 1.5)) if len(Sn) > 1 else (0, N)
+    S = song(N); M = S if S is not None else M
     rms = lambda x: np.sqrt((x ** 2).mean() + 1e-12); M *= .16 / rms(M[a:b]); Y = np.tanh((M + X * .55) * 1.2); Y *= np.minimum(1, (N - np.arange(N)) / (SR * .3))[:, None]; Y *= .84 / np.abs(Y).max()
     for s in Sn:                                                                              # cada frase entra al mismo volumen
         if not s["voice"]: continue
