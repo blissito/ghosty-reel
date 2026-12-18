@@ -58,3 +58,6 @@ Son `assets/ref-1.jpg`, `ref-2.png`… Si mandó fotos de sus productos, van en 
 ## Ejemplo: de la tienda de tenis a una florería en Mérida
 - `COLORS` de su logo; `SHOP` «Flor de Mayo», `flordemayo.mx`; `PRODUCTS` con las fotos que mandó (ramo, caja, arreglo) y sus precios.
 - `pregunta` «¿Ya tienes las flores para el 14?» con `product` del ramo · `tienda` · `whatsapp` («¿Entregan hoy en Altabrisa?» → foto del ramo y precio) · `pago` · `envio` con `steps: ["Pagado", "Armado", "En camino", "Entregado"]` · `cierre` «Pide tu ramo hoy».
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
