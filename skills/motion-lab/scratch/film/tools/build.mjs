@@ -34,7 +34,10 @@ const ghosty = /\.ghosty\s*\(/.test(bare), gsvg = ghosty && files.includes("ghos
 // Look del video: letras y subtítulo que elige film.html con look("…") (assets/looks.json). Sin look, el de siempre
 const LOOKS = existsSync("assets/looks.json") ? JSON.parse(read("assets/looks.json")) : {}, lookName = (bare.match(/\blook\(\s*["']([a-z]+)["']/) || [])[1];
 const look = LOOKS[lookName] && files.includes(LOOKS[lookName].title) && files.includes(LOOKS[lookName].body) ? { name: lookName, ...LOOKS[lookName] } : { name: "clasica", title: "Poppins-ExtraBold.ttf", body: "Poppins-SemiBold.ttf", caption: "pill" };
-const data = { voice, files, beats: {}, look: look.name, looks: Object.keys(LOOKS), advance: { 600: advance(look.body), 800: advance(look.title) }, ghosty: gsvg && gsvg.slice(gsvg.indexOf('<g id="gHop">'), gsvg.lastIndexOf("</svg>")) };
+// Cuánto dura cada clip de assets/ (s.clip): el motor no deja pedirle más video del que trae
+const probe = (f) => Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `assets/${f}`], { encoding: "utf8" }).stdout) || 0;
+const clipLong = Object.fromEntries(files.filter((f) => /\.mp4$/i.test(f) && new RegExp(`["']${f.replace(/[.]/g, "\\.")}["']`).test(bare)).map((f) => [f, Math.round(probe(f) * 100) / 100]));
+const data = { voice, files, beats: {}, clips: clipLong, look: look.name, looks: Object.keys(LOOKS), advance: { 600: advance(look.body), 800: advance(look.title) }, ghosty: gsvg && gsvg.slice(gsvg.indexOf('<g id="gHop">'), gsvg.lastIndexOf("</svg>")) };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
 const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" }), curves = new vm.Script(read("assets/spring-curves.js")), RIG = existsSync("assets/rig.js") ? new Set([...read("assets/rig.js").matchAll(/^ {6}([a-zA-Z]+)\(.*\{/gm)].map((m) => m[1])) : new Set();
@@ -63,6 +66,9 @@ for (const s of f.scenes) if (!s.voice && s.next - s.start < 3) notes.push(`esce
 
 // Las letras del look: mismo nombre de familia con dos pesos (600 = texto, 800 = títulos), sin negritas falsas
 const lookCss = (l) => `\n@font-face { font-family: "Look"; font-weight: 600; font-display: block; src: url("assets/${l.body}") format("truetype"); }\n@font-face { font-family: "Look"; font-weight: 800; font-display: block; src: url("assets/${l.title}") format("truetype"); }\nhtml, body { font-family: "Look", sans-serif; font-synthesis: none; }\n`;
+// Los clips (s.clip) van como <video> fijo ANTES de #root: debajo de la escena (que se vuelve transparente) y sin un padre con
+// data-start, como pide HyperFrames. El motor los prende y apaga con su escena; la nube los pinta cuadro por cuadro.
+const clipTags = (cs) => cs.map((c) => `<div id="gvclip-${c.k}" style="position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;overflow:hidden;opacity:0;background:${c.bg}"><video id="gvclip-${c.k}-v" class="clip" src="assets/${c.file}" data-start="${c.start}" data-duration="${Math.round((c.end - c.start) * 1000) / 1000}" data-media-start="${c.from}" data-track-index="${20 + c.k}" muted playsinline preload="auto" style="position:absolute;left:${c.box.x}px;top:${c.box.y}px;width:${c.box.w}px;height:${c.box.h}px;object-fit:cover;border-radius:${c.round}px"></video></div>\n`).join("");
 // ---------- 6 · index.html. Un solo <script> en el cuerpo: el HyperFrames de la nube (0.7.x) junta los scripts en línea al final
 // y, si el motor fuera un archivo aparte, correría antes que sus datos y el video saldría vacío
 const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype html>
@@ -73,7 +79,7 @@ const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype htm
 <style>${read("assets/base.css")}${look.name === "clasica" ? "" : lookCss(look)}${SW === 1080 && SH === 1920 ? "" : `\nhtml, body, #root, .s { width: ${SW}px; height: ${SH}px; }\n`}${css}</style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>
+${clipTags(f.clips || [])}<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>
 <script>
 window.FILM_DATA = ${tag(JSON.stringify(data))};
 ${tag(read("assets/engine.js"))}

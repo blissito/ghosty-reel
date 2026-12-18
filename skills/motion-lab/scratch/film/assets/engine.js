@@ -14,7 +14,7 @@
   let shape = SHAPES[D.shape] ? D.shape : "vertical", Z = SHAPES[shape], W = Z.w, H = Z.h, CX = W / 2;
   const doc = G.document, root = doc.getElementById("root"), tl = G.gsap.timeline({ paused: true });
   const E = { drop: SC.ease("dropSettle", { amount: 0.4 }), grow: SC.ease("dropSettle", { amount: 0.25 }), pop: SC.ease("popRing", { amount: 0.8 }), hit: SC.ease("hitRecoil"), nod: SC.ease("turnNod") };
-  const problems = [], warnings = [], cues = [], scenes = [], frames = [];
+  const problems = [], warnings = [], cues = [], scenes = [], frames = [], clips = [];
   const fail = (s, m) => problems.push(s ? `escena "${s.id}": ${m}` : m), warn = (s, m) => warnings.push(s ? `escena "${s.id}": ${m}` : m);
   const r2 = (v) => +(+v).toFixed(3), cut = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
@@ -168,6 +168,20 @@
     person(o = {}) { const who = ((Math.round(o.who ?? 0) % 6) + 6) % 6, r = o.r || 110; return this._disc("person", `<div style="position:absolute;inset:0;border-radius:50%;overflow:hidden">${personSvg(who, o)}</div>`, { name: `persona ${who}`, ...o, r }, `background:${col(o.color || "mist")};box-shadow:0 0 0 ${r2(Math.max(3, r * 0.04))}px #fff,0 14px 30px rgba(25,26,32,.16)`); }
     logo(file, o = {}) { this._file(file); return this._disc("logo", `<img src="assets/${file}" style="width:64%;height:64%;object-fit:contain">`, { name: file, ...o }, `background:${col(o.color || "white")}`); }
     coin(o = {}) { const r = o.r || 56; return this._disc("coin", `<span style="font-size:${r * 1.04}px;line-height:1">${esc(o.text ?? "$")}</span>`, { r, ...o }, `background:${col("coin")};border:${r2(r * 0.16)}px solid ${col("coinEdge")};color:${col("coinInk")}`); }
+    // El video del cliente, en movimiento: va DEBAJO de la escena (su fondo se vuelve transparente) y build.mjs lo escribe
+    // como <video> fijo para que la nube lo pinte cuadro por cuadro. full (default): llena la escena; con w/h: una ventana.
+    clip(file, o = {}) {
+      this._file(file); if (!/\.mp4$/i.test(file)) { fail(this, `s.clip("${file}"): sólo videos .mp4 de assets/`); return null; }
+      if (this._clip) { fail(this, "una escena lleva un solo clip; pon el otro en su propia escena"); return null; }
+      const full = !(o.w || o.h), w = full ? W : o.w || Math.round(W * 0.78), h = full ? H : o.h || Math.round(w * 1.25), from = Math.max(0, Number(o.from) || 0);
+      const box = full ? { x: 0, y: 0, w, h } : { x: Math.round((o.x ?? CX) - w / 2), y: Math.round((o.y ?? Z.mid) - h / 2), w, h };
+      const start = r2(Math.max(0, this.start - (this.index ? TR[this.enter].pre : 0))), end = r2(this.next + 0.04), long = (D.clips || {})[file];
+      if (long && from >= long - 0.5) fail(this, `s.clip("${file}", { from: ${from} }): el clip sólo dura ${long} s`);
+      else if (long && from + (end - start) > long + 0.05) fail(this, `el clip "${file}" dura ${long} s y esta escena pide ${r2(end - start)} s desde el segundo ${from}: usa un from más chico o una escena más corta (escribe menos voz en ella)`);
+      this.node.style.background = "transparent";
+      const c = { k: clips.length, file, start, end, from, box, round: full ? 0 : o.round ?? 40, bg: this.bg[0], scene: this.id };
+      clips.push(c); this._clip = c; return c;
+    }
     photo(file, o = {}) { this._file(file); const w = o.w || 640, h = o.h || 640; return this._put("photo", { x: (o.x ?? CX) - w / 2, y: (o.y ?? Z.mid) - h / 2, w, h }, `border-radius:${o.round ?? 48}px;overflow:hidden;background:#fff;border:14px solid #fff;box-shadow:0 18px 40px rgba(25,26,32,.14)`, `<img src="assets/${file}" style="width:100%;height:100%;object-fit:cover;border-radius:${(o.round ?? 48) - 12}px;display:block">`, { name: file, ...o }); }
     svg(markup, o = {}) { const w = o.w || 400, h = o.h || w; return this._put("svg", { x: (o.x ?? CX) - w / 2, y: (o.y ?? Z.mid) - h / 2, w, h }, "", `<svg viewBox="${o.view || "0 0 100 100"}" width="${w}" height="${h}" style="display:block;overflow:visible" fill="none" stroke-linecap="round" stroke-linejoin="round">${tint(markup)}</svg>`, { name: "dibujo", ...o }); }
     html(markup, o = {}) { const w = o.w || 400, h = o.h || 400; return this._put("html", { x: (o.x ?? CX) - w / 2, y: (o.y ?? Z.mid) - h / 2, w, h }, "", markup, { name: "html", ...o }); }
@@ -333,9 +347,15 @@
         s.dances.forEach(([els, v]) => { let j = 0; for (let t = Math.ceil((v.from ?? s.settled) / BEAT - 0.02) * BEAT; t < s.end - 0.6; t += (v.every || 2) * BEAT, j++) { els.forEach((e, k) => s.kick(e, t + k * 0.07, v.by || (v.nod ? { rotation: j % 2 ? -v.nod : v.nod } : { y: -14, rotation: k % 2 ? -4 : 4 }))); cue(t, "bloop", 0.5); } });
         captions(s); review(s);
       });
-      if (rig) rig.finalize(total); const clock = { t: 0 }; tl.fromTo(clock, { t: 0 }, { t: total, duration: total, ease: "none", onUpdate() { for (const f of frames) if (clock.t >= f.s.start - 0.1 && clock.t <= f.s.next + 0.1) f.fn(clock.t); } }, 0); for (const f of frames) f.fn(f.s.start);
+      if (rig) rig.finalize(total);
+      // Cada clip se ve sólo en su escena. En la nube el video lo pinta HyperFrames; en la vista previa lo mueve este reloj
+      const live = clips.map((c) => { const wrap = doc.getElementById(`gvclip-${c.k}`); tl.set(wrap, { opacity: 1 }, c.start); tl.set(wrap, { opacity: 0 }, c.end); return { c, v: doc.getElementById(`gvclip-${c.k}-v`) }; });
+      const robot = !!(G.navigator && G.navigator.webdriver); let lastT = -1;
+      const roll = (t) => { const step = t - lastT; lastT = t; if (robot) return; for (const { c, v } of live) { if (!v || typeof v.pause !== "function") continue; const inside = t >= c.start && t < c.end, want = c.from + t - c.start;
+        if (!inside) { if (!v.paused) v.pause(); continue; } if (Math.abs((v.currentTime || 0) - want) > 0.3) v.currentTime = want; if (step > 0 && step < 0.25) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } };
+      const clock = { t: 0 }; tl.fromTo(clock, { t: 0 }, { t: total, duration: total, ease: "none", onUpdate() { for (const f of frames) if (clock.t >= f.s.start - 0.1 && clock.t <= f.s.next + 0.1) f.fn(clock.t); if (live.length) roll(clock.t); } }, 0); for (const f of frames) f.fn(f.s.start);
       G.__cues = cues; G.__timelines = G.__timelines || {}; G.__timelines.main = tl;
-      G.__film = { shape, width: W, height: H, seconds: total, problems, warnings, cues, frames, scenes: scenes.map((s) => ({ id: s.id, label: s.o.label || s.id, start: s.start, end: s.end, next: s.next, rest: TR[s.enter].rest, pre: TR[s.enter].pre, soft: !!s.o.soft, voice: s.voice ? s.o.voice || s.id : null, voiceAt: r2(s.voiceAt), voiceEnd: r2(s.voiceEnd), settled: r2(s.settled - s.start), hold: s.o.hold ?? 2.5 })) };
+      G.__film = { shape, width: W, height: H, seconds: total, problems, warnings, cues, frames, clips, scenes: scenes.map((s) => ({ id: s.id, label: s.o.label || s.id, start: s.start, end: s.end, next: s.next, rest: TR[s.enter].rest, pre: TR[s.enter].pre, soft: !!s.o.soft, voice: s.voice ? s.o.voice || s.id : null, voiceAt: r2(s.voiceAt), voiceEnd: r2(s.voiceEnd), settled: r2(s.settled - s.start), hold: s.o.hold ?? 2.5 })) };
     },
   };
   G.Film = Film; G.colors = Film.colors; G.icons = Film.icons; G.scene = Film.scene; G.format = Film.format; G.look = Film.look;
