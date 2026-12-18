@@ -37,7 +37,7 @@ scene("servicios", { bg: "mist", enter: "ball", label: "Servicios" }, (s) => {
 |---|---|---|
 | `s.menu({...})` | los servicios con su nota y precio | `title`, `items`: 2 a 4 `{ name, note, price, icon, color, photo, on }` |
 | `s.steps({...})` | cómo se empieza, pasos numerados | `items`: 2 a 4 `{ title, note, icon, on }` |
-| `s.booking({...})` | la semana, el día y la hora que se eligen y «confirmada» | `title`, `month`, `days` (3 a 7), `pick` (índice del día), `times` (2 a 4), `time` (índice), `done`, `note`, `pickOn`, `timeOn`, `doneOn` |
+| `s.booking({...})` | la semana, el día y la hora que se eligen y «confirmada» | `title`, `month`, `days` (3 a 7), `pick` (índice del día), `times` (2 a 4, o `[]` si no dio horas), `time` (índice), `done`, `note`, `pickOn`, `timeOn`, `doneOn` |
 | `s.reviews({...})` | calificación que cuenta, estrellas y 1 o 2 reseñas | `score` («4.9»), `count` («212 opiniones en Google»), `items`: `{ name, text }` (máx. 90 letras) |
 | `s.whatsapp({...})` | el cliente pregunta y el negocio contesta | `name`, `status`, `messages`: 2 a 6 `{ text, me, time, on }` |
 | `s.checkout({...})` | el pago de un anticipo o servicio | `shop`, `method`, `items` 1 a 3 `["concepto", "$precio"]`, `total`, `payOn`, `done` |

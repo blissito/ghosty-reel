@@ -538,23 +538,23 @@
     }
     // La cita: la semana, el día que se elige, la hora y el aviso de confirmado
     booking(o = {}) {
-      const days = o.days || ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], times = o.times || ["10:00", "12:00", "17:00"], pick = Math.min(days.length - 1, o.pick ?? days.length - 1), tp = Math.min(times.length - 1, o.time ?? 0);
-      if (days.length < 3 || days.length > 7) fail(this, "booking() lleva de 3 a 7 days"); if (times.length < 2 || times.length > 4) fail(this, "booking() lleva de 2 a 4 times");
-      const wide = shape === "wide", W0 = wide ? 1100 : 860, H0 = 560;
+      const days = o.days || ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], times = o.times || ["10:00", "12:00", "17:00"], noTime = !times.length, pick = Math.min(days.length - 1, o.pick ?? days.length - 1), tp = Math.min(times.length - 1, o.time ?? 0);
+      if (days.length < 3 || days.length > 7) fail(this, "booking() lleva de 3 a 7 days"); if (times.length === 1 || times.length > 4) fail(this, "booking() lleva de 2 a 4 times, o times: [] si no hay horario que mostrar");
+      const wide = shape === "wide", W0 = wide ? 1100 : 860, CH = noTime ? 260 : 350, H0 = CH + 210;
       const g = this._group("booking()", W0, H0, this._when(o.at, this.beat(1), "booking")), t0 = g.t;
       const dw = (W0 - 60 - (days.length - 1) * 12) / days.length, tw = (W0 - 60 - (times.length - 1) * 16) / times.length;
       let h = txt(o.title || "Agenda tu cita", 30, 26, this._fit(o.title || "Agenda tu cita", 34, W0 - 60, "title", 800), 800) + txt(o.month || "", 30, 76, this._fit(o.month || "", 24, W0 - 60, "month"), 600, "grey");
       days.forEach((d, i) => { h += `<div class="dy${i}" style="position:absolute;left:${r2(30 + i * (dw + 12))}px;top:124px;width:${r2(dw)}px;height:92px;border-radius:18px;background:${mix("paper", "white", 0.5)};border:3px solid ${line()};display:flex;align-items:center;justify-content:center;font-size:${this._fit(d, 28, dw - 12, `days[${i}]`, 800, 16)}px;font-weight:800;color:${col("ink")}">${esc(d)}</div>`; });
       h += `<div class="pk" style="position:absolute;left:${r2(30 + pick * (dw + 12))}px;top:124px;width:${r2(dw)}px;height:92px;border-radius:18px;background:${col("main")};display:flex;align-items:center;justify-content:center;font-size:${this._fit(days[pick], 28, dw - 12, "days", 800, 16)}px;font-weight:800;color:${col(inkOn(col("main")))};opacity:0">${esc(days[pick])}</div>`;
       times.forEach((x, i) => { h += `<div class="tm${i}" style="position:absolute;left:${r2(30 + i * (tw + 16))}px;top:246px;width:${r2(tw)}px;height:76px;border-radius:38px;border:3px solid ${line()};background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:${col("ink")};opacity:0">${esc(x)}</div>`; });
-      h += `<div class="tq" style="position:absolute;left:${r2(30 + tp * (tw + 16))}px;top:246px;width:${r2(tw)}px;height:76px;border-radius:38px;background:${col("main")};display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:${col(inkOn(col("main")))};opacity:0">${esc(times[tp])}</div>`;
-      const cal = this._card(g, 0, 0, W0, 350, h); this._tilt(cal, t0);
+      if (!noTime) h += `<div class="tq" style="position:absolute;left:${r2(30 + tp * (tw + 16))}px;top:246px;width:${r2(tw)}px;height:76px;border-radius:38px;background:${col("main")};display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:${col(inkOn(col("main")))};opacity:0">${esc(times[tp])}</div>`;
+      const cal = this._card(g, 0, 0, W0, CH, h); this._tilt(cal, t0);
       days.forEach((d, i) => from(cal.querySelector(`.dy${i}`), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: E.drop }, t0 + 0.3 + i * 0.06));
       const tPick = this._when(o.pickOn, t0 + 1.1, "pickOn"); later(cal.querySelector(".pk"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: DD.popRing, ease: E.pop }, tPick); cue(tPick, "pop");
-      times.forEach((x, i) => later(cal.querySelector(`.tm${i}`), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: E.drop }, tPick + 0.25 + i * 0.08)); cue(tPick + 0.25, "tick");
-      const tTime = this._when(o.timeOn, tPick + 0.9, "timeOn"); later(cal.querySelector(".tq"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: DD.popRing, ease: E.pop }, tTime); cue(tTime, "pop");
-      const ok = this._card(g, 0, 380, W0, 180, `<div style="position:absolute;left:30px;top:36px;width:108px;height:108px;border-radius:50%;background:${col("main")}"><svg viewBox="0 0 100 100" width="108" height="108"><path d="M30 52 L45 66 L72 38" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` +
-        txt(o.done || "Cita confirmada", 166, 40, this._fit(o.done || "Cita confirmada", 40, W0 - 200, "done", 800), 800) + txt(o.note || `${days[pick]} · ${times[tp]}`, 166, 100, this._fit(o.note || `${days[pick]} · ${times[tp]}`, 28, W0 - 200, "note"), 600, "grey"));
+      times.forEach((x, i) => later(cal.querySelector(`.tm${i}`), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: E.drop }, tPick + 0.25 + i * 0.08)); if (!noTime) cue(tPick + 0.25, "tick");
+      const tTime = noTime ? tPick : this._when(o.timeOn, tPick + 0.9, "timeOn"); if (!noTime) later(cal.querySelector(".tq"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: DD.popRing, ease: E.pop }, tTime); if (!noTime) cue(tTime, "pop");
+      const ok = this._card(g, 0, CH + 30, W0, 180, `<div style="position:absolute;left:30px;top:36px;width:108px;height:108px;border-radius:50%;background:${col("main")}"><svg viewBox="0 0 100 100" width="108" height="108"><path d="M30 52 L45 66 L72 38" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` +
+        txt(o.done || "Cita confirmada", 166, 40, this._fit(o.done || "Cita confirmada", 40, W0 - 200, "done", 800), 800) + txt(o.note || (noTime ? days[pick] : `${days[pick]} · ${times[tp]}`), 166, 100, this._fit(o.note || (noTime ? days[pick] : `${days[pick]} · ${times[tp]}`), 28, W0 - 200, "note"), 600, "grey"));
       const tOk = this._when(o.doneOn, tTime + 0.7, "doneOn"); this._drop(ok, tOk, "ding"); this.kick(ok, tOk + 0.6, { y: -10 });
       return g;
     }
