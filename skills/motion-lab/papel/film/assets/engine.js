@@ -462,7 +462,7 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
     wrap("rect", (x, y, w, h) => { track(x, y); track(x + w, y + h); });
     const pathBox = (q) => { if (q && q._b && q._b[2] >= q._b[0]) { track(q._b[0], q._b[1]); track(q._b[2], q._b[1]); track(q._b[0], q._b[3]); track(q._b[2], q._b[3]); } }; wrap("fill", pathBox); wrap("stroke", pathBox); wrap("fillRect", (x, y, w, h) => { if (w < W * 0.9) { track(x, y); track(x + w, y + h); } });
     wrap("drawImage", (m, ...a) => { const [x, y, w, h] = a.length >= 8 ? a.slice(4) : a.length >= 4 ? a : [a[0], a[1], m.width, m.height]; track(x, y); track(x + w, y + h); });
-    wrap("fillText", (t, x, y) => { const w = g.measureText(t).width, px = parseFloat(g.font) || 40, al = g.textAlign, x0 = al === "center" ? x - w / 2 : al === "right" || al === "end" ? x - w : x; track(x0, y - px * 0.8); track(x0 + w, y + px * 0.2); }); }
+    wrap("fillText", (t, x, y) => { const w = g.measureText(t).width, px = +(/([\d.]+)px/.exec(g.font) || [0, 40])[1], al = g.textAlign, x0 = al === "center" ? x - w / 2 : al === "right" || al === "end" ? x - w : x; track(x0, y - px * 0.8); track(x0 + w, y + px * 0.2); }); }
   const mark = (kind, what, text, fn) => { if (!rec) return fn(); const b = [Infinity, Infinity, -Infinity, -Infinity]; rec.push(b); try { fn(); } finally { rec.splice(rec.indexOf(b), 1); } if (b[2] > b[0] && b[3] > b[1]) HITS.push({ kind, what, text: String(text || "").replace(/\s*\/\s*/g, " ").trim(), box: b, scene: SC }); };
   globalThis.__paperMark = mark;
   const darkBg = (c) => S.contrast(C[c] || C.cream, "#FFFFFF") > 3.2, inkOn = (c) => (darkBg(c) ? "cream" : "ink");
