@@ -73,3 +73,6 @@ Casi todo se logra: un objeto, un malo o un icono que falte se dibuja en `sprite
 - `COLORS` main `#2f7d6d`, day `#e6f4ee`; `cast({ ghosty: false, hero: "broom" })`; `place({ title: "VETERINARIA ROCKY", left: "bowl", right: "plant" })`.
 - tarjetas: `paw` «CITA LUNA» 11:00/99:99 · `money` «COBRO» $450/-$450 · `calendar` «CITAS HOY» 9/ERROR.
 - portada «¿Tus citas / se enredan?» · arregla «Rocky las ordena / una por una.» · dia «Cada mascota llega / a su hora.» · cierre «Agenda tu cita» + «Escríbenos por WhatsApp».
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
