@@ -65,3 +65,6 @@ Lo importante entre y 240 y 1400. Si algo no cabe, acorta el texto; no lo hagas 
 ## Ejemplo: de la cafetería a un gimnasio en León
 - `COLORS`: night `#04070d`, main `#1f7a5c`, soft `#8fd9bd`, spark `#e8f06a`. `icons`: una pesa.
 - portada «Entrena / a tu hora» · `palabra` con el nombre · `tambor` «Ven a tu» + pesas, spinning, yoga, box · `hojas` con el horario de tres clases reales · `pedido` «Quiero apartar spinning el jueves» con los pasos · `lista` con tres razones ciertas · `boton` «Escríbenos» · `cierre` con su logo y dirección. Se quitaron los teléfonos: no tiene app.
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
