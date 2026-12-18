@@ -1,5 +1,7 @@
 <!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: una pastelería de Puebla que aparta pasteles por mensaje. -->
 <script>
+format("vertical"); // el lienzo: "vertical" (1080×1920), "square" (1080×1080) o "wide" (1920×1080). Todo se acomoda solo
+
 video({
   url: "pastelerialupita.mx", // la dirección del cierre
   mood: "playful",            // la música: "playful", "warm" o "urgent"
@@ -14,7 +16,7 @@ scene("horno", { type: "stage", bg: "accent", lines: ["RECIÉN", "HORNEADO"], it
   { what: "cake", x: 540, y: 1250, size: 560, in: "drop", at: 0.3, do: "still" },
   { what: "clock", x: 200, y: 820, size: 260, color: "teal", in: "pop", at: 0.9, do: "shake" },
   { what: "bread", x: 880, y: 830, size: 250, color: "orange", in: "pop", at: 1.3, do: "sway" },
-  { what: "bag", x: 860, y: 1640, size: 280, color: "pink", in: "right", at: 1.8, moves: [{ at: 2.6, x: 820, y: 1600, rot: -0.1, how: "spring" }] },
+  { what: "bag", x: 860, y: 1640, size: 280, color: "pink", in: "right", at: 1.8, moves: [{ at: 2.6, x: 820, y: 1540, rot: -0.1, how: "spring" }] },
 ] });
 
 scene("pide", { type: "chat", bg: "soft", lines: ["PREGUNTA", "LO QUE SEA"], messages: [

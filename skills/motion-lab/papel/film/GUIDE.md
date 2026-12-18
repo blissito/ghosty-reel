@@ -1,10 +1,10 @@
 # papel: cómo hacer el video
 
-Video vertical de 15 a 35 s en papel recortado, **con voz**: el problema de una persona, el negocio que lo resuelve y el cierre. Cada escena muestra lo que dice su frase; los tiempos, la música y los efectos se acomodan solos.
+Video de 15 a 35 s en papel recortado (vertical, cuadrado u horizontal), **con voz**: el problema de una persona, el negocio que lo resuelve y el cierre. Cada escena muestra lo que dice su frase; los tiempos, la música y los efectos se acomodan solos.
 
 Editas **dos archivos**:
 - `lines.json`: lo que dice la voz, una frase por escena: `{"id", "text", "say"}`. `text` es como se escribe («$650», «vetsanroque.mx») y `say` como se pronuncia («seiscientos cincuenta pesos», «vet san roque punto eme equis»).
-- `film.html`: arriba `video({...})` con la marca y abajo una `scene("id", {...})` por escena. La escena usa la frase de `lines.json` con su mismo `id` (o la que digas con `voice: "otro-id"`).
+- `film.html`: arriba `format("vertical")` y `video({...})` con la marca y abajo una `scene("id", {...})` por escena. La escena usa la frase de `lines.json` con su mismo `id` (o la que digas con `voice: "otro-id"`).
 
 ## Pasos
 1. Cambia `video({...})` y **todas** las escenas y frases. No dejes nada del ejemplo (la pastelería, el pastel, Lupita).
@@ -18,6 +18,13 @@ Editas **dos archivos**:
 - Los renglones grandes (`lines`) no repiten la voz: dicen lo esencial, de 1 a 3 palabras cada uno, máx. 15 letras, en mayúsculas.
 - **Nunca inventes** precios, horarios, cifras, clientes ni promesas: sólo los datos que te dio la persona.
 - La última escena es `cta` y su frase dice la acción con la dirección: «Agenda su cita en vetsanroque.mx».
+
+## Formato
+`format("vertical")` va en la primera línea del `<script>`, una sola vez, con comillas dobles. Hay tres lienzos:
+- `"vertical"` 1080×1920: renglones arriba, la escena abajo.
+- `"square"` 1080×1080: la misma columna, más compacta: renglones arriba y la escena abajo.
+- `"wide"` 1920×1080: la escena a la izquierda y los renglones a la derecha; la portada (`title` sin `prop`) y el cierre van centrados.
+Para cambiarlo, cambia sólo esa palabra: el motor vuelve a acomodar cada escena en su lienzo (nunca franjas ni el vertical encogido). Las `x`/`y` de `stage` y `prop` **no se cambian**: van en el espacio de la escena (abajo) y valen igual en los tres. Luego `--check` y míralo.
 
 ## video({...})
 `url` (la dirección del cierre, máx. 26 letras) · `colors: { main, accent, soft, dark }` (los del negocio, `#rrggbb`; `soft` muy claro y `dark` muy oscuro) · `logo: "logo.png"` (su logo en `assets/`; sale arriba todo el video y crece en el cierre) · `mood`: `"playful"`, `"warm"` o `"urgent"` (la música).
@@ -51,7 +58,7 @@ Cada item: `{ what, x: 0–1080, y: 700–1650, size, color, in: "drop|pop|left|
 Colores: `brand accent soft dark` y `indigo yellow lime teal pink orange lila cream ink white green red brown`.
 
 ## Espacio
-Los renglones van arriba (hasta y≈600): no los tapes. Nada importante en la esquina de abajo a la derecha (x > 820, y > 1680): ahí va la marca de agua. Si algo no cabe, acorta el texto.
+Las `x`/`y` de los objetos son del **espacio de la escena**: x 0–1080, y 700–1650, en los tres formatos (el motor lo lleva a su lugar en cada lienzo). Ahí los renglones quedan arriba (hasta y≈600): no subas objetos hasta ellos. Nada importante abajo a la derecha (x > 820, y > 1680): en cada lienzo esa esquina es de la marca de agua; si un objeto cae ahí, `--check` lo avisa con el formato. Si algo no cabe, acorta el texto.
 
 ## No toques
 `assets/engine.js`, `assets/letters.js`, `base.css`, `tools/`. Sin personaje: la historia la cuentan los objetos y las personas. Logos de otras marcas sólo si te los mandan.

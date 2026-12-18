@@ -1,4 +1,5 @@
 // papel · construye el video. No se edita. Uso: node tools/build.mjs [--check] (--check: sólo revisa, sin audio)
+// El formato lo dice format("…") en film.html; el lienzo, el viewport y film.json salen de ahí.
 // Entra: film.html, lines.json, assets/, voice/<id>.wav [voice/words.json]. Sale: index.html, audio.m4a, film.json.
 import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from "node:fs"; import { spawnSync } from "node:child_process"; import { dirname, join } from "node:path"; import { fileURLToPath } from "node:url"; import vm from "node:vm";
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
@@ -14,6 +15,11 @@ lines.forEach((l, i) => { if (!l || !/^[a-z0-9_-]+$/i.test(l.id || "")) return b
 // ---------- 2 · film.html
 const film = read("film.html"), bare = film.replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(^|\s)\/\/ [^\n]*/g, (m) => m.replace(/[^\n]/g, " ")), files = readdirSync("assets"), lineAt = (i) => film.slice(0, i).split("\n").length;
 for (const [re, why] of [[/https?:\/\/(?!www\.w3\.org)[^\s"'`)]+/g, "liga remota; pon el archivo en assets/"], [/(?:src|href)\s*=\s*["']\/\//g, "liga remota; pon el archivo en assets/"], [/@import/g, "@import no se permite"], [/<(audio|video|iframe|link|script\s+src)\b/gi, "etiqueta no permitida; sólo <script>"], [/Math\.random|Date\.now|new Date|performance\.now/g, "el video debe salir igual siempre: nada de azar ni reloj"], [/\b(setTimeout|setInterval|requestAnimationFrame|fetch)\s*\(/g, "nada de temporizadores ni red"], [/!important/g, "!important frena las animaciones; quítalo"]]) for (const m of bare.matchAll(re)) bad.push(`film.html:${lineAt(m.index)} «${m[0].slice(0, 60)}»: ${why}`);
+// el formato va literal una vez: Studio lo cambia buscando justo esto
+const shapes = [...bare.matchAll(/\bformat\(\s*"(?:vertical|square|wide)"\s*\)/g)], anyShape = [...bare.matchAll(/\bformat\s*\(/g)];
+if (anyShape.length > shapes.length) bad.push(`film.html:${lineAt(anyShape.find((m) => !shapes.some((q) => q.index === m.index)).index)}: el formato va así, con comillas dobles: format("vertical"), format("square") o format("wide")`);
+else if (shapes.length > 1) bad.push(`film.html:${lineAt(shapes[1].index)}: format(...) va una sola vez`);
+else if (!shapes.length) bad.push('film.html: falta format("vertical") arriba de las escenas (o "square" o "wide")');
 for (const m of bare.matchAll(/assets\/([\w.\-\/ ]+\.\w+)/g)) if (!files.includes(m[1])) bad.push(`film.html:${lineAt(m.index)}: falta assets/${m[1]}`);
 const css = [...film.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join("\n"), scripts = [...film.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => ({ code: m[1], line: lineAt(m.index + 8) }));
 if (!scripts.length) bad.push("film.html no trae <script>…</script>"); const where = (e) => { const m = String(e.stack || "").match(/film\.html:(\d+)/); return m ? `film.html:${m[1]}` : "film.html"; };
@@ -33,21 +39,21 @@ try { new vm.Script(read("assets/letters.js"), { filename: "letters.js" }).runIn
 if (f.problems.length) die([...f.problems]); f = JSON.parse(JSON.stringify(f));
 const notes = [...f.warnings], guessed = Object.keys(voice).filter((k) => voice[k].guess); if (guessed.length) notes.push(`todavía sin voz (duración estimada): ${guessed.join(", ")}`);
 for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`el renglón "${l.id}" no lo usa ninguna escena: llama igual a su escena o ponle voice: "${l.id}"`); if (f.seconds > 45) notes.push(`dura ${f.seconds} s; un reel de papel va mejor en 15 a 35 s`);
-const r1 = (n) => Math.round(n * 10) / 10;
+const r1 = (n) => Math.round(n * 10) / 10, SW = f.width, SH = f.height, RES = { vertical: "portrait", square: "square", wide: "landscape" }[f.shape];
 
 // ---------- 5 · index.html. Un solo <script> en el cuerpo: el HyperFrames de la nube junta los scripts en línea al final
 // y, si el motor fuera aparte, correría antes que sus datos y el video saldría vacío
 const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype html>
-<html lang="es" data-resolution="portrait">
+<html lang="es" data-resolution="${RES}">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<meta charset="UTF-8" /><meta name="viewport" content="width=${SW}, height=${SH}" />
 <script src="assets/gsap.min.js"></script><script src="assets/letters.js"></script>
-<style>${read("assets/base.css")}${css}</style>
+<style>${read("assets/base.css")}${SW === 1080 && SH === 1920 ? "" : `\nhtml, body, #root, #c { width: ${SW}px; height: ${SH}px; }\n`}${css}</style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="1080" data-height="1920" data-fps="30"><canvas id="c" width="1080" height="1920"></canvas></div>
+<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}" data-fps="30"><canvas id="c" width="${SW}" height="${SH}"></canvas></div>
 <script>
-window.FILM_DATA = ${tag(JSON.stringify(data))};
+window.FILM_DATA = ${tag(JSON.stringify({ ...data, shape: f.shape }))};
 ${tag(read("assets/engine.js"))}
 ${scripts.map((s) => s.code).join("\n;\n")}
 Film.finish();
@@ -55,7 +61,7 @@ Film.finish();
 </body>
 </html>
 `;
-const resume = f.scenes.map((s) => `  ${String(r1(s.start)).padStart(5)} s  ${s.id} (${r1(s.next - s.start)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
+const resume = `  formato ${f.shape} (${SW}×${SH})\n` + f.scenes.map((s) => `  ${String(r1(s.start)).padStart(5)} s  ${s.id} (${r1(s.next - s.start)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
 if (only) { console.log("Todo en orden. " + tail); process.exit(0); }
 
 // ---------- 6 · audio y ficha: música y efectos salen de la misma línea de tiempo; luego se mezcla la voz
@@ -64,5 +70,5 @@ writeFileSync(".bed.wav", wav(synthBed(f.resolved, { mood: f.mood })));
 writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, bed: ".bed.wav", scenes: f.scenes.map((s) => ({ ...s, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
 try { py("mix", ".mix.json"); } finally { rmSync(".mix.json", { force: true }); rmSync(".bed.wav", { force: true }); }
 writeFileSync("index.html", html);
-writeFileSync("film.json", JSON.stringify({ seconds: f.seconds, width: 1080, height: 1920, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
+writeFileSync("film.json", JSON.stringify({ shape: f.shape, shapes: f.shapes, seconds: f.seconds, width: SW, height: SH, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
 console.log("Listo. " + tail);

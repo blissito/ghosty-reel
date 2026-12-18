@@ -12,7 +12,50 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
 // Necesita assets/letters.js cargado antes (anchos de letra).
 (function (G) {
   "use strict";
-  const W = 1080, H = 1920, FPS = 30, DRAW = 15, COVER = 0.6; // COVER = lo que tarda una cortina en tapar
+  const FPS = 30, DRAW = 15, COVER = 0.6; // COVER = lo que tarda una cortina en tapar
+  // ---- formatos: format("vertical" | "square" | "wide") en film.html elige el lienzo. Toda la geometría sale de aquí.
+  // Las piezas de cada tipo se diseñan en el «espacio de la escena» del vertical (x 0–1080, y de su cuadro BOX) y cada
+  // formato dice en qué zona de su lienzo va ese cuadro: se escala parejo, sin estirar ni recortar. El vertical es el
+  // espacio mismo (zone: null), así que sale igual que siempre. Las x/y de stage y prop valen igual en los tres.
+  // text: área de los renglones por clase de escena (logo = y0 cuando hay logo arriba) · safe: orillas del texto ·
+  // mark: esquina de la marca de agua (x, y en adelante; la misma proporción del lienzo que en el vertical: 24 % del ancho × 12.5 % del alto) · zoom/rays: centro del acercamiento y de los rayos ·
+  // split: renglones a un lado y escena al otro (los renglones se pintan encima: lo que entra pasa por debajo)
+  const SHAPES = {
+    vertical: { w: 1080, h: 1920, safe: [60, 1020], mark: [820, 1680], zoom: 900, rays: [540, 1000], split: false,
+      logo: { y: 178, cta: 238, w: 330, h: 92, grow: 0.75 },
+      text: { title: { y0: 420, logo: 420, y1: 1400, w: 880, kmax: 270 }, prop: { y0: 240, logo: 290, y1: 960, w: 880 }, cta: { y0: 220, logo: 370, y1: 830, w: 880 },
+        stage: { y0: 180, logo: 290, y1: 600, w: 880, v: 0.35 }, side: { y0: 180, logo: 290, y1: 600, w: 880 } },
+      zone: null },
+    // la misma columna con las alturas comprimidas: renglones arriba, la escena abajo
+    square: { w: 1080, h: 1080, safe: [80, 1000], mark: [820, 945], zoom: 540, rays: [540, 560], split: false,
+      logo: { y: 56, cta: 84, w: 250, h: 64, grow: 0.5 },
+      text: { title: { y0: 110, logo: 160, y1: 920, w: 900, kmax: 240 }, prop: { y0: 60, logo: 140, y1: 500, w: 900 }, cta: { y0: 50, logo: 175, y1: 420, w: 900 },
+        stage: { y0: 40, logo: 128, y1: 290, w: 900 }, side: { y0: 40, logo: 128, y1: 290, w: 900 } },
+      zone: { scene: [60, 315, 1020, 1000], prop: [240, 520, 840, 1040], cta: [40, 440, 1040, 940], pile: [100, 100, 980, 980] } },
+    // dos columnas: la escena a la izquierda y los renglones a la derecha (la esquina de la marca queda libre); portada y cierre centrados
+    // (la portada con objeto: renglones arriba y el objeto abajo, como en el vertical)
+    wide: { w: 1920, h: 1080, safe: [80, 1840], mark: [1460, 945], zoom: 540, rays: [960, 540], split: true,
+      logo: { y: 66, cta: 96, w: 300, h: 72, grow: 0.6 },
+      text: { title: { y0: 130, logo: 170, y1: 960, w: 1500, kmax: 280 }, prop: { y0: 110, logo: 180, y1: 540, w: 1500 }, cta: { y0: 60, logo: 205, y1: 500, w: 1400 },
+        stage: { cx: 1420, y0: 150, logo: 170, y1: 820, w: 720 }, side: { cx: 1420, y0: 150, logo: 170, y1: 820, w: 720 } },
+      zone: { scene: [80, 130, 960, 1050], prop: [560, 570, 1360, 1050], cta: [160, 520, 1760, 1050], pile: [520, 100, 1400, 980] } },
+  };
+  // lo que ocupa cada tipo en el espacio de la escena (x0, y0, x1, y1), contando lo que se mueve al llegar
+  const BOX = { pile: [100, 460, 980, 1340], grid: [40, 690, 1040, 1570], phone: [40, 700, 1040, 1600], sheet: [80, 640, 1000, 1600], chat: [60, 600, 1020, 1600],
+    checklist: [100, 690, 980, 1570], counter: [100, 680, 980, 1620], compare: [100, 700, 1000, 1560], mark: [60, 800, 1020, 1440], crew: [60, 610, 1020, 1670],
+    inbox: [180, 690, 880, 1710], stage: [0, 620, 1080, 1840], title: [220, 980, 860, 1600], cta: [0, 860, 1080, 1540] }; // title = su prop
+  const DW = 1080; // ancho del espacio de la escena
+  let shape = "vertical", L = SHAPES.vertical, W = L.w, H = L.h;
+  const setShape = (name) => { if (!SHAPES[name]) return false; shape = name; L = SHAPES[name]; W = L.w; H = L.h; return true; };
+  setShape((G.FILM_DATA && G.FILM_DATA.shape) || "vertical");
+  /** Dónde va el cuadro de un tipo en el lienzo: lienzo = o + k · escena. E = las orillas del lienzo en el espacio de la escena (para entrar de fuera). */
+  function place(type) {
+    const b = BOX[type] || BOX.stage, z = L.zone && L.zone[type === "cta" || type === "pile" ? type : type === "title" ? "prop" : "scene"];
+    if (!z) return { k: 1, ox: 0, oy: 0, b, E: { l: 0, r: W, t: 0, b: H } };
+    const k = Math.min((z[2] - z[0]) / (b[2] - b[0]), (z[3] - z[1]) / (b[3] - b[1]), 1), ox = (z[0] + z[2]) / 2 - (k * (b[0] + b[2])) / 2, oy = (z[1] + z[3]) / 2 - (k * (b[1] + b[3])) / 2;
+    return { k, ox, oy, b, E: { l: -ox / k, r: (W - ox) / k, t: -oy / k, b: (H - oy) / k } };
+  }
+  const EDGE0 = { l: 0, r: 1080, t: 0, b: 1920 };
   const COLORS = { indigo: "#5158F6", yellow: "#FFD75E", lime: "#BFDD78", teal: "#64D0C5", pink: "#E85D9A", orange: "#FFAB61", lila: "#B4B3E4", cream: "#F6F1E6", ink: "#1E1D1C", white: "#FFFFFF", green: "#3FA66B", red: "#D9483B", brown: "#A9713F", tan: "#A9713F", peach: "#FFAB61", fair: "#F6F1E6", ginger: "#D9483B", blond: "#FFD75E", black: "#1E1D1C" };
   // con marca, los nombres de siempre toman SUS colores (piel y pelo no cambian)
   const BRAND = { brand: "main", indigo: "main", pink: "main", dark: "dark", ink: "dark", teal: "dark", accent: "accent", yellow: "accent", orange: "accent", soft: "soft", cream: "soft", lime: "soft", lila: "soft" }, HEX = /^#[0-9a-f]{6}$/i;
@@ -66,18 +109,20 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
     let y = a.y0 + (room - sum()) * (a.v ?? 0.5);
     return rows.map((r, i) => { const h = r.k * LV[r.lv]; y += (i ? gap(r) : 0) + r.tall * r.k + h; return { ...lines[i], k: r.k, lv: LV[r.lv], x: a.cx ?? W / 2, y, w: r.u * r.k, h }; }).filter((r) => r.w > 0 && n);
   }
-  const AREA = (type, hasGhosty, logo) => { const a = AREA0(type, hasGhosty); return logo ? { ...a, y0: type === "cta" ? 370 : Math.max(a.y0, 290) } : a; };
-  const AREA0 = (type, hasGhosty) => type === "title" ? (hasGhosty ? { y0: 240, y1: 960, w: 880 } : { y0: 420, y1: 1400, w: 880, kmax: 270 }) : type === "cta" ? { y0: 220, y1: 830, w: 880 } : type === "stage" ? { y0: 180, y1: 600, w: 880, v: 0.35 } : { y0: 180, y1: 600, w: 880 };
+  // clase de área de renglones: portada sola, portada con objeto, cierre, escena libre o el resto
+  const kindOf = (type, prop) => (type === "title" ? (prop ? "prop" : "title") : type === "cta" ? "cta" : type === "stage" ? "stage" : "side");
+  const AREA = (type, hasGhosty, logo) => { const { logo: ly, ...a } = L.text[kindOf(type, hasGhosty)]; return logo ? { ...a, y0: ly } : a; };
 
   // ---- objetos de la escena libre: dónde está cada uno en t (misma cuenta para el dibujo y para el candado) ----
   function itemState(it, t) {
     const u = t - it.t; if (u < 0) return null;
+    const E = it.E || EDGE0;
     let x = it.x, y = it.y, r = (it.rot || 0) * Math.PI / 180, s = 1;
     const e = spring(u, 2.1, 0.5);
-    if (it.in === "drop") { const f = 0.3; y = u < f ? lerp(-200, it.y, (u / f) ** 2) : it.y - Math.abs(Math.sin((u - f) * 9)) * 70 * Math.exp(-(u - f) * 6); r += 0.16 * Math.exp(-u * 5) * Math.cos(u * 14); }
-    else if (it.in === "left") { x = lerp(-260, it.x, e); r += (1 - e) * -0.5; } else if (it.in === "right") { x = lerp(W + 260, it.x, e); r += (1 - e) * 0.5; }
-    else if (it.in === "up") { y = lerp(H + 260, it.y, e); r += (1 - e) * 0.25; }
-    else if (it.in === "toss") { const k = clamp(u / 0.6), sx = it.x < W / 2 ? -200 : W + 200; x = lerp(sx, it.x, ease(k)); y = lerp(1500, it.y, k) - Math.sin(k * Math.PI) * 520; if (it.ceil) y = Math.max(y, Math.min(it.y, it.ceil)); r += (1 - k) * 4 * Math.sign(it.x - sx); if (k >= 1) y -= Math.abs(Math.sin((u - 0.6) * 10)) * 30 * Math.exp(-(u - 0.6) * 6); }
+    if (it.in === "drop") { const f = 0.3; y = u < f ? lerp(E.t - 200, it.y, (u / f) ** 2) : it.y - Math.abs(Math.sin((u - f) * 9)) * 70 * Math.exp(-(u - f) * 6); r += 0.16 * Math.exp(-u * 5) * Math.cos(u * 14); }
+    else if (it.in === "left") { x = lerp(E.l - 260, it.x, e); r += (1 - e) * -0.5; } else if (it.in === "right") { x = lerp(E.r + 260, it.x, e); r += (1 - e) * 0.5; }
+    else if (it.in === "up") { y = lerp(E.b + 260, it.y, e); r += (1 - e) * 0.25; }
+    else if (it.in === "toss") { const k = clamp(u / 0.6), sx = it.x < DW / 2 ? E.l - 200 : E.r + 200; x = lerp(sx, it.x, ease(k)); y = lerp(1500, it.y, k) - Math.sin(k * Math.PI) * 520; if (it.ceil) y = Math.max(y, Math.min(it.y, it.ceil)); r += (1 - k) * 4 * Math.sign(it.x - sx); if (k >= 1) y -= Math.abs(Math.sin((u - 0.6) * 10)) * 30 * Math.exp(-(u - 0.6) * 6); }
     else s = u < 0.001 ? 0 : spring(u, 2.5, 0.4);
     for (const m of it.moves) { const d = t - m.t; if (d <= 0) break; const k = m.how === "arc" ? ease(d / 0.55) : m.how === "slide" ? out(d / 0.5) : spring(d, 1.9, 0.5);
       const nx = m.x ?? x, ny = m.y ?? y; const px = x, py = y; x = lerp(px, nx, k); y = lerp(py, ny, k) - (m.how === "arc" ? Math.sin(clamp(d / 0.55) * Math.PI) * 260 : 0); if (m.rot != null) r = lerp(r, (m.rot * Math.PI) / 180, k); if (m.size) s *= lerp(1, m.size / it.size, k); }
@@ -86,7 +131,8 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
     return { x, y, r, s };
   }
 
-  const floorOf = (L, size) => (L.length ? Math.max(...L.map((l) => l.y)) + size * 0.5 + 20 : 0); // lo que vuela pasa por debajo del texto
+  // lo que vuela pasa por debajo del texto: el techo (en el espacio de la escena) sale de los renglones que le quedan encima
+  const floorOf = (R, size, m) => { const x0 = m.ox + m.k * m.b[0], x1 = m.ox + m.k * m.b[2], over = R.filter((l) => l.x + l.w / 2 > x0 && l.x - l.w / 2 < x1); return over.length ? (Math.max(...over.map((l) => l.y)) - m.oy) / m.k + size * 0.5 + 20 : 0; };
   const asText = (v) => (typeof v === "string" ? v : v && typeof v.text === "string" ? v.text : "");
   const asLines = (sc) => (Array.isArray(sc.lines) ? sc.lines : sc.lines ? [sc.lines] : []).map((l) => (typeof l === "string" ? { text: l } : { ...l })).map((l) => ({ ...l, text: upper(asText(l)).trim() })).filter((l) => l.text);
 
@@ -111,6 +157,7 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
       const hold = (s) => Math.max(fast ? 1.15 : 1.5, s.replace(/ \/ /g, " ").split(/\s+/).length * (fast ? 0.38 : 0.45));
       lines.forEach((l) => { dur = Math.max(dur, l.t - t0 + 0.3 + hold(l.text) + tail); });
       const o = { ...sc, i, type: TYPES[sc.type] ? sc.type : "title", bg, t0, lead, v, lines, marks: {} }, M = o.marks;
+      o.map = place(o.type); o.split = SHAPES[shape].split && ["stage", "side"].includes(kindOf(o.type, hasG || Boolean(sc.prop))); const at = (x, y) => [o.map.ox + o.map.k * x, o.map.oy + o.map.k * y];
       const list = (a, max) => (Array.isArray(a) ? a : []).slice(0, max), span = () => dur - tail;
       if (o.type === "pile") { const N = list(sc.notes, 9).map((n) => (typeof n === "string" ? { text: n } : n)), wt = N.map((n) => (asText(n).length > 2 ? hold(asText(n)) + 0.14 : 0.2)), sum = wt.reduce((a, b) => a + b, 0) || 1; dur = Math.max(dur, sum + tail); let c = 0; o.notes = N.map((n, j) => { const t = when(n, j ? t0 + (span() * c) / sum : t0 - 1); c += wt[j]; return { ...n, text: upper(asText(n)), t, color: n.color || ["pink", "yellow", "lime", "orange", "teal", "indigo", "lila"][j % 7] }; }); }
       if (o.type === "grid") { o.cells = list(sc.cells, 12).map(String); o.busy = list(sc.busy, 12).map(Number); const n = o.cells.length; o.pick = clamp(Number.isInteger(sc.pick) ? sc.pick : Math.floor(n / 2), 0, Math.max(0, n - 1)); M.open = t0 + 0.12; M.pick = when(sc.pickAt ? { at: sc.pickAt } : sc.pickOn ? { on: sc.pickOn } : null, t0 + Math.max(1.1, span() * 0.55)); dur = Math.max(dur, M.pick - t0 + 0.9 + tail); }
@@ -124,9 +171,9 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
       if (o.type === "inbox") { o.rows = list(sc.rows, 3).map((x) => (typeof x === "string" ? { title: x } : x)); M.up = t0 + 0.05; M.land = when(sc.landOn ? { on: sc.landOn } : sc.landAt ? { at: sc.landAt } : null, t0 + Math.max(1.1, span() * 0.45)); M.land = Math.max(M.land, t0 + 0.95); dur = Math.max(dur, M.land - t0 + 1.2 + tail); }
       if (o.type === "crew") { const n = (o.n = Math.round(clamp(Number(sc.people) || 5, 2, 6))), seen = i > 0 && R[i - 1].type === "crew" && R[i - 1].n === n && !R[i - 1].seal, step = Math.min(0.42, Math.max(0.16, (span() * 0.6) / n)); o.seen = seen; o.in = Array.from({ length: n }, (_, j) => (seen ? t0 - 2 : t0 + 0.25 + j * step)); o.tag = asText(sc.tag); o.total = sc.total && typeof sc.total === "object" && !sc.seal ? { prefix: "", suffix: "", ...sc.total, to: Number(sc.total.to) } : null; o.seal = asText(sc.seal);
         M.seal = o.seal ? Math.max(when(sc.sealOn ? { on: sc.sealOn } : typeof sc.seal === "object" ? sc.seal : null, t0 + Math.max(1, span() * 0.45)), o.in[n - 1] + 0.5, t0 + 0.6) : null; dur = Math.max(dur, (o.seal ? M.seal : o.in[n - 1] + 0.3) - t0 + 1.4 + tail); }
-      if (o.type === "stage") o.items = list(sc.items, 14).map((x, j) => { const t = when(x, t0 + 0.25 + j * 0.28); return { ...x, x: Number(x.x ?? 540), y: Number(x.y ?? 1100), size: Number(x.size) || 260, in: ITEM_IN.includes(x.in) ? x.in : "pop", do: ITEM_DO.includes(x.do) ? x.do : "sway", color: vis(x.color || ["pink", "teal", "orange", "lime", "indigo"][j % 5], bg), t, moves: list(x.moves, 5).map((m) => ({ ...m, t: when(m, t + 0.8) })).sort((a, b) => a.t - b.t), leave: x.leave != null ? t0 + Number(x.leave) : x.leaveOn != null ? when({ on: x.leaveOn }, null) : null, tagOff: x.tagOffOn != null || x.tagOffAt != null ? when({ on: x.tagOffOn, at: x.tagOffAt }, t + 1) : null, cheer: x.cheerOn != null || x.cheerAt != null ? when({ on: x.cheerOn, at: x.cheerAt }, t + 1) : null, who: x.who ?? j, ceil: floorOf(lines, Number(x.size) || 260), seed: i * 20 + j }; });
+      if (o.type === "stage") o.items = list(sc.items, 14).map((x, j) => { const t = when(x, t0 + 0.25 + j * 0.28); return { ...x, x: Number(x.x ?? 540), y: Number(x.y ?? 1100), size: Number(x.size) || 260, in: ITEM_IN.includes(x.in) ? x.in : "pop", do: ITEM_DO.includes(x.do) ? x.do : "sway", color: vis(x.color || ["pink", "teal", "orange", "lime", "indigo"][j % 5], bg), t, moves: list(x.moves, 5).map((m) => ({ ...m, t: when(m, t + 0.8) })).sort((a, b) => a.t - b.t), leave: x.leave != null ? t0 + Number(x.leave) : x.leaveOn != null ? when({ on: x.leaveOn }, null) : null, tagOff: x.tagOffOn != null || x.tagOffAt != null ? when({ on: x.tagOffOn, at: x.tagOffAt }, t + 1) : null, cheer: x.cheerOn != null || x.cheerAt != null ? when({ on: x.cheerOn, at: x.cheerAt }, t + 1) : null, who: x.who ?? j, ceil: floorOf(lines, Number(x.size) || 260, o.map), E: o.map.E, seed: i * 20 + j }; });
       if (o.type === "stage") o.items.forEach((x) => (dur = Math.max(dur, x.t - t0 + 0.8 + tail, ...x.moves.map((m) => m.t - t0 + 0.7 + tail))));
-      if (sc.prop && o.type !== "stage") { const p = typeof sc.prop === "string" ? { what: sc.prop } : sc.prop; o.propItem = { ...p, x: p.x ?? (hasG ? 800 : 540), y: p.y ?? 1290, size: p.size || (hasG ? 300 : 520), in: ITEM_IN.includes(p.in) ? p.in : "toss", do: ITEM_DO.includes(p.do) ? p.do : "sway", color: vis(p.color || "pink", bg), moves: [], leave: null, ceil: floorOf(lines, p.size || 300), t: when(p, t0 + 0.45), seed: i * 20 + 19 }; }
+      if (sc.prop && o.type !== "stage") { const p = typeof sc.prop === "string" ? { what: sc.prop } : sc.prop; o.propItem = { ...p, x: p.x ?? (hasG ? 800 : 540), y: p.y ?? 1290, size: p.size || (hasG ? 300 : 520), in: ITEM_IN.includes(p.in) ? p.in : "toss", do: ITEM_DO.includes(p.do) ? p.do : "sway", color: vis(p.color || "pink", bg), moves: [], leave: null, ceil: floorOf(lines, p.size || 300, o.map), E: o.map.E, t: when(p, t0 + 0.45), seed: i * 20 + 19 }; }
       if (o.type === "cta") { const a = lines.length ? lines[lines.length - 1].t : t0; M.label = when(sc.urlOn ? { on: sc.urlOn } : null, Math.max(heard(sc.url || scene.url || "") ?? 0, a + 0.55)); dur = Math.max(dur, M.label - t0 + 2); o.n = hasG || !sc.people ? 0 : Math.round(clamp(Number(sc.people) || 5, 2, 6)); }
       if (hasG) { const base = o.type === "title" ? { x: sc.prop ? 340 : 540, y: 1600, size: 500 } : o.type === "cta" ? { x: 540, y: 1660, size: 470 } : { x: 190, y: 1600, size: 280 };
         const gt = when(g0, t0 + (o.type === "cta" ? 0.3 : o.type === "title" ? 0.2 : 0.5)), steps = [{ t: gt, do: o.type !== "cta" && POSES.includes(g0.do) ? g0.do : "float" }, ...(o.type === "cta" ? [{ t: M.label - 0.1, do: POSES.includes(g0.do) ? g0.do : "cheer" }] : []), ...list(g0.then, 4).map((s) => ({ t: when(s, gt + 1), do: POSES.includes(s.do) ? s.do : "float" }))].sort((a, b) => a.t - b.t);
@@ -136,13 +183,13 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
       // textos que se leen, con su caja y su rato en pantalla
       const end = last ? T : T - COVER + 0.06, tx = (text, x, y, w, h, t, color, on, gone = end) => texts.push({ scene: i, text, x: Math.round(x - w / 2), y: Math.round(y - h), w: Math.round(w), h: Math.round(h), t: +Math.max(t, t0).toFixed(2), end: +gone.toFixed(2), color, on, need: +hold(text).toFixed(2) });
       lines.forEach((l) => { tx(l.text, l.x, l.y, l.w, l.h, l.t + 0.25, l.color, bg); ev(l.t, "flick", { n: [...l.text].length }); });
-      if (o.notes) o.notes.forEach((n, j) => { if (n.text.length > 2) tx(n.text, 540, 1000, 800, 400, n.t + 0.12, n.ink || "", n.color, j < o.notes.length - 1 ? o.notes[j + 1].t + 0.05 : end); if (n.t >= t0) ev(n.t + 0.12, "slap"); });
+      if (o.notes) o.notes.forEach((n, j) => { if (n.text.length > 2) tx(n.text, ...at(540, 1000), 800 * o.map.k, 400 * o.map.k, n.t + 0.12, n.ink || "", n.color, j < o.notes.length - 1 ? o.notes[j + 1].t + 0.05 : end); if (n.t >= t0) ev(n.t + 0.12, "slap"); });
       if (o.cells) { ev(M.open, "fan", { n: o.cells.length }); ev(M.pick, "ding"); }
       if (o.type === "phone") { ev(M.up, "swish"); ev(M.press, "tap"); ev(M.press + 0.13, "win"); o.tags.forEach((x) => ev(x.t, "slap")); }
       if (o.type === "sheet") { ev(M.up, "swish"); ev(M.land - 0.95, "fly"); ev(M.land, "hit"); }
       if (o.type === "mark") { ev(M.up, "slap"); ev(M.mark, "swish"); }
       if (o.type === "inbox") { ev(M.up, "swish"); ev(M.land - 0.8, "fly"); ev(M.land, "win"); }
-      if (o.type === "crew") { if (!o.seen) o.in.forEach((q) => { ev(q, "pop"); if (o.tag) ev(q + 0.16, "tap"); }); if (o.seal) { ev(M.seal, "hit"); ev(M.seal + 0.04, "win"); tx(o.seal, 540, 1500, 400, 260, M.seal + 0.1, "white", "pink"); } }
+      if (o.type === "crew") { if (!o.seen) o.in.forEach((q) => { ev(q, "pop"); if (o.tag) ev(q + 0.16, "tap"); }); if (o.seal) { ev(M.seal, "hit"); ev(M.seal + 0.04, "win"); tx(o.seal, ...at(540, 1500), 400 * o.map.k, 260 * o.map.k, M.seal + 0.1, "white", "pink"); } }
       if (o.messages) o.messages.forEach((m) => ev(m.t, "pop"));
       if (o.type === "checklist") o.items.forEach((m, j) => { ev(m.t, "swish"); ev(m.stamp, "stamp", { n: j }); });
       if (o.type === "counter") { ev(M.from, "roll", { d: M.to - M.from }); ev(M.to, "win"); }
@@ -196,11 +243,12 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
     if (S.seconds > 60) add("duración", `sale de ${S.seconds} s y el tope son 60: quita escenas o recorta lo que se dice`);
     S.scenes.forEach((s, i) => { const w = `escena ${i + 1}`, bg = C[s.bg] || C.cream;
       if (i && (C[S.scenes[i - 1].bg] || "") === C[s.bg]) add(`${w}.bg`, `repite el fondo «${s.bg}» de la escena anterior: el corte no se siente`);
-      s.lines.forEach((l) => { if (contrast(C[l.color] || C.ink, bg) < 2.1) add(`${w}.lines`, `«${l.text}» en ${l.color} casi no se ve sobre ${s.bg}`); if (l.x - l.w / 2 < SAFE.left || l.x + l.w / 2 > SAFE.right) add(`${w}.lines`, `«${l.text}» se sale de la orilla segura`); });
+      s.lines.forEach((l) => { if (contrast(C[l.color] || C.ink, bg) < 2.1) add(`${w}.lines`, `«${l.text}» en ${l.color} casi no se ve sobre ${s.bg}`); if (l.x - l.w / 2 < SHAPES[shape].safe[0] || l.x + l.w / 2 > SHAPES[shape].safe[1]) add(`${w}.lines`, `«${l.text}» se sale de la orilla segura`); });
       if (s.g) { if (["lila", "indigo"].includes(s.bg)) add(`${w}.bg`, `Ghosty es lila y se pierde sobre ${s.bg}: cambia el fondo`); const q = s.g, hw = q.size * 0.43; if (q.x - hw < 20 || q.x + hw > 1060 || q.y > 1700 || q.y - q.size < 120) add(`${w}.ghosty`, "se sale de cuadro en reposo"); s.lines.forEach((l) => { if (q.y - q.size * 0.97 < l.y - 8 && q.y > l.y - l.h && q.x + hw > l.x - l.w / 2 && q.x - hw < l.x + l.w / 2) add(`${w}.ghosty`, `tapa «${l.text}»: bájalo o hazlo más chico`); }); }
       const obj = s.type === "stage" ? s.items : s.propItem ? [s.propItem] : [];
-      obj.forEach((x, j) => { const q = `${w}.${s.type === "stage" ? `items[${j}]` : "prop"}`, hit = new Set(); for (let t = x.t + 0.7; t < s.t1 - COVER; t += 0.1) { const p = itemState(x, t), r = x.size * 0.44 * p.s; if (x.leave != null && t > x.leave) break; s.lines.forEach((l) => { if (t > l.t && p.x + r > l.x - l.w / 2 && p.x - r < l.x + l.w / 2 && p.y + r > l.y - l.h && p.y - r < l.y) hit.add(l.text); }); } hit.forEach((tx) => add(q, `tapa «${tx}»: muévelo (los renglones acaban en y=${Math.round(Math.max(...s.lines.map((l) => l.y)))})`));
-        const e = itemState({ ...x, do: "still" }, s.t1 - COVER), r = x.size * 0.4; if (x.leave == null && (e.x - r < 0 || e.x + r > W || e.y + r > 1840)) add(q, `queda cortado por la orilla (x=${Math.round(e.x)}, y=${Math.round(e.y)}, size=${x.size})`); });
+      // el encimado se mide en el lienzo; la orilla, en el espacio de la escena (igual en los tres formatos)
+      const m = s.map; obj.forEach((x, j) => { const q = `${w}.${s.type === "stage" ? `items[${j}]` : "prop"}`, hit = new Set(); for (let t = x.t + 0.7; t < s.t1 - COVER; t += 0.1) { const p = itemState(x, t), r = x.size * 0.44 * p.s * m.k, px = m.ox + m.k * p.x, py = m.oy + m.k * p.y; if (x.leave != null && t > x.leave) break; s.lines.forEach((l) => { if (t > l.t && px + r > l.x - l.w / 2 && px - r < l.x + l.w / 2 && py + r > l.y - l.h && py - r < l.y) hit.add(l.text); }); } hit.forEach((tx) => add(q, `tapa «${tx}»: muévelo (los renglones acaban en y=${Math.round((Math.max(...s.lines.map((l) => l.y)) - m.oy) / m.k)})`));
+        const e = itemState({ ...x, do: "still" }, s.t1 - COVER), r = x.size * 0.4; if (x.leave == null && (e.x - r < 0 || e.x + r > DW || e.y + r > 1840)) add(q, `queda cortado por la orilla (x=${Math.round(e.x)}, y=${Math.round(e.y)}, size=${x.size})`); });
       if (s.g && obj.length) obj.forEach((x, j) => { const e = itemState({ ...x, do: "still" }, s.t1 - COVER); if (x.leave == null && Math.abs(e.x - s.g.x) < s.g.size * 0.36 + x.size * 0.36 && e.y + x.size * 0.36 > s.g.y - s.g.size && e.y - x.size * 0.36 < s.g.y) add(`${w}.${s.type === "stage" ? `items[${j}]` : "prop"}`, "queda encimado con Ghosty: sepáralos"); });
     });
     // escenas libres: con objetos grandes y siempre pasando algo
@@ -210,7 +258,7 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
     const types = S.scenes.map((s) => s.type); types.forEach((t, i) => { if (i > 1 && t === types[i - 1] && t === types[i - 2]) add(`escena ${i + 1}`, `tercera «${t}» seguida: cambia de recurso`); });
     return [...new Set(E)];
   }
-  G.PaperScore = { W, H, FPS, DRAW, COVER, COLORS, TYPES, PROPS, WORDED, MOODS, POSES, ENTERS, ITEM_IN, ITEM_DO, COVERS, SAFE, clamp, lerp, out, inn, ease, spring, hash, upper, asText, units, kern, printW, fitLines, itemState, resolve, problems, palette, contrast, visible };
+  G.PaperScore = { get W() { return W; }, get H() { return H; }, get shape() { return shape; }, SHAPES, BOX, DW, setShape, layout: () => L, place, FPS, DRAW, COVER, COLORS, TYPES, PROPS, WORDED, MOODS, POSES, ENTERS, ITEM_IN, ITEM_DO, COVERS, SAFE, clamp, lerp, out, inn, ease, spring, hash, upper, asText, units, kern, printW, fitLines, itemState, resolve, problems, palette, contrast, visible };
 })(globalThis);
 
 // ================= papel · lo que se llama desde film.html =================
@@ -225,6 +273,12 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
   window.video = (o) => {
     optsAt = where(); if (opts) bad.push(`${optsAt}: video({...}) va una sola vez`); if (!isObj(o)) return bad.push(`${optsAt}: video() recibe { url, colors, logo, mood }`);
     opts = o;
+  };
+  // el formato: format("vertical" | "square" | "wide"), una vez y arriba de las escenas. El motor re-acomoda todo solo
+  let shapeAt = null;
+  window.format = (name) => {
+    const at = where(); if (shapeAt) bad.push(`${at}: format(...) va una sola vez`); else if (list.length) bad.push(`${at}: format(...) va arriba, antes de las escenas`);
+    shapeAt = at; if (!S.setShape(name)) bad.push(`${at}: format("${name}") no existe; usa "vertical", "square" o "wide"`);
   };
   window.scene = (id, o) => {
     const at = where();
@@ -244,6 +298,7 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
     if (o.logo != null) { if (!out.brand) bad.push(`${optsAt}: con logo pon también colors (los de la marca)`); else if (!files.has(String(o.logo))) bad.push(`${optsAt}: falta assets/${o.logo}`); else out.brand.image = String(o.logo); }
     if (!opts) bad.push("film.html: falta video({ url, colors, logo, mood }) arriba de las escenas");
     if (!list.length) bad.push("film.html: no hay escenas; agrega scene(\"id\", { type, ... })");
+    if (!shapeAt) warn.push('film.html: falta format("vertical") arriba de las escenas (o "square" / "wide"); va vertical');
     list.forEach(({ id, at, o: s }, i) => {
       const lid = s.voice === false ? null : typeof s.voice === "string" ? s.voice : V[id] ? id : null;
       if (typeof s.voice === "string" && !V[s.voice]) bad.push(`${at}: voice "${s.voice}" no está en lines.json`);
@@ -267,8 +322,11 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
     plan() {
       const b = build(); if (bad.length) return { problems: [...new Set(bad)], warnings: warn };
       const P = S.problems(b.scene, b.timing).map(place(b.meta)); if (P.length) return { problems: P, warnings: warn };
-      const R = S.resolve(b.scene, b.timing);
-      return { problems: [], warnings: warn, seconds: R.seconds, mood: b.scene.mood, resolved: R,
+      const R = S.resolve(b.scene, b.timing), mk = S.layout().mark;
+      // objetos que se quedan en la esquina de la marca de agua de este formato (aviso; las x/y valen en los tres)
+      R.scenes.forEach((s, i) => (s.type === "stage" ? s.items : s.propItem ? [s.propItem] : []).forEach((x) => { if (x.leave != null) return; const e = S.itemState({ ...x, do: "still" }, s.t1 - S.COVER), m = s.map, r = x.size * 0.4 * m.k, px = m.ox + m.k * e.x, py = m.oy + m.k * e.y;
+        if (px + r > mk[0] && py + r > mk[1]) warn.push(`${b.meta[i].at} «${b.meta[i].id}»: ${x.what || x.image} queda en la esquina de la marca de agua (${S.shape}); súbelo o pásalo a la izquierda`); }));
+      return { problems: [], warnings: warn, seconds: R.seconds, mood: b.scene.mood, resolved: R, shape: S.shape, width: S.W, height: S.H, shapes: Object.keys(S.SHAPES),
         scenes: R.scenes.map((s, i) => ({ id: b.meta[i].id, label: b.meta[i].label, start: s.t0, next: s.t1, voice: b.meta[i].voice, voiceAt: s.t0 + s.lead, speech: s.v })) };
     },
     finish() { const b = build(); window.PAPER_SCENE = b.scene; window.PAPER_TIMING = b.timing; paint(); },
@@ -280,7 +338,7 @@ function paint() {
 // kit.js — papel recortado: texturas, orillas de tijera, sombra corta y letras cortadas. Todo determinista.
 (() => {
   const S = window.PaperScore, L = window.PAPER_LETTERS;
-const W = 1080, H = 1920;
+const W = S.W, H = S.H; // el lienzo del formato
 const C = S.palette(window.PAPER_SCENE || {});
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
@@ -470,13 +528,16 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
   const lines = (s, t) => s.lines.forEach((l) => mark("texto", "renglón", l.text, () => word(g, l.text, { x: l.x, y: l.y, size: l.k, lv: l.lv, color: l.color, seed: l.seed, show: pop(t, l.t, 0.028, 0.28) })));
   // renglones de papel dentro de una tarjeta: "UNO / DOS"
   function cardText(g, text, w, h, color, seed) { const p = text.split(" / "), a = S.fitLines(p.map((x) => ({ text: x })), { y0: -h / 2, y1: h / 2, w, cx: 0, kmax: 400 }); a.forEach((l, i) => word(g, l.text, { x: 0, y: l.y, size: l.k, lv: l.lv, color, seed: seed + i, gap: 0.105, sh: 0.5 })); }
-  function flecks(t, t0, x, y, n = 34, v = 1000) { const d = t - t0; if (d <= 0 || d > 2.4) return; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + jit(i + 1) * 1.5, s = v * (0.45 + 0.75 * hash(i + 40)), k = (1 - Math.exp(-2.6 * d)) / 2.6, px = x + Math.cos(a) * s * k * 1.5, py = y + Math.sin(a) * s * k * 1.5 + 560 * d * d; if (py > H + 40 || px < -40 || px > W + 40) continue; at(g, px, py, t * jit(i) * 6, 1, (g) => piece(g, i % 3 ? rect(30, 18, i % 5, 1) : disc(13, i % 5, 10), ["indigo", "yellow", "pink", "teal", "orange", "lime"][i % 6], { sh: 0.6, edge: 0.5 })); } }
-  const CX = 520;
+  function flecks(t, t0, x, y, n = 34, v = 1000) { const d = t - t0; if (d <= 0 || d > 2.4) return; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + jit(i + 1) * 1.5, s = v * (0.45 + 0.75 * hash(i + 40)), k = (1 - Math.exp(-2.6 * d)) / 2.6, px = x + Math.cos(a) * s * k * 1.5, py = y + Math.sin(a) * s * k * 1.5 + 560 * d * d; if (py > E.b + 40 || px < E.l - 40 || px > E.r + 40) continue; at(g, px, py, t * jit(i) * 6, 1, (g) => piece(g, i % 3 ? rect(30, 18, i % 5, 1) : disc(13, i % 5, 10), ["indigo", "yellow", "pink", "teal", "orange", "lime"][i % 6], { sh: 0.6, edge: 0.5 })); } }
+  // Cada tipo dibuja en el espacio de la escena (el del vertical); inBox lo lleva a su zona del formato.
+  // E = las orillas del lienzo en ese espacio: lo que entra «de fuera» sale de ahí, en cualquier formato.
+  const CX = 520, LY = S.layout(); let E = { l: 0, r: W, t: 0, b: H };
+  const inBox = (s, fn) => { const m = s.map, was = E; E = m.E; try { if (m.k === 1 && !m.ox && !m.oy) return fn(); g.save(); g.translate(m.ox, m.oy); g.scale(m.k, m.k); try { return fn(); } finally { g.restore(); } } finally { E = was; } };
 
   const DRAW = {
     pile(s, t) {
       const z = 1 + 0.06 * (t - s.t0);
-      g.save(); g.translate(W / 2, 900); g.scale(z, z);
+      g.save(); g.translate(540, 900); g.scale(z, z);
       s.notes.forEach((n, i) => { const u = clamp((t - n.t) / 0.2); if (u <= 0) return; const big = n.text.length > 2, sz = big ? 880 : 760, r = (big ? jit(i + 3) * 0.04 : ((i * 0.9) % 1) - 0.5) + (1 - out(u)) * 0.5, nx = s.notes[i + 1], covered = nx && t > nx.t + 0.2 && nx.text.length > 2;
         at(g, jit(i) * 14, (1 - out(u)) * -260 + jit(i + 9) * 14, r, 1 + 0.7 * (1 - out(u)), (g) => { piece(g, rect(sz, sz, i + 2, 3), n.color, { seed: i, sh: 1 + 2.5 * (1 - u) }); if (covered) return; const ic = n.ink || inkOn(n.color); if (S.PROPS.includes(n.text.toLowerCase())) return at(g, 0, 0, 0, 2.6, (g) => PR.O[n.text.toLowerCase()](g, ic)); cardText(g, n.text, sz * 0.86, big ? sz * 0.72 : sz * 0.62, ic, i * 3 + 1); }); });
       g.restore();
@@ -490,20 +551,20 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
       flecks(t, s.marks.pick, x, y, 18, 760); if (u > 0) at(g, x, y, -0.05 * k, 1 + 0.3 * k, (g) => { unfold(g, cw, ch, u, on ? (s.bg === "yellow" ? "lime" : "yellow") : "cream", 4); if (u > 0.7) print(g, s.cells[s.pick], 0, px * 0.34, px, {}); });
     },
     phone(s, t) {
-      const u = spring(t - s.marks.up, 1.9, 0.6), P = s.marks.press, paid = t >= P + 0.13, press = t > P - 0.02 && t < P + 0.13, x = CX + 20, y = lerp(2400, 1150, u); flecks(t, P + 0.13, x, 900, 34, 1300);
+      const u = spring(t - s.marks.up, 1.9, 0.6), P = s.marks.press, paid = t >= P + 0.13, press = t > P - 0.02 && t < P + 0.13, x = CX + 20, y = lerp(E.b + 480, 1150, u); flecks(t, P + 0.13, x, 900, 34, 1300);
       at(g, x, y, -0.03 + 0.01 * Math.sin(t * 3), 1, (g) => {
         piece(g, round(540, 880, 66, 5), "ink", { sh: 2.4 }); piece(g, round(486, 820, 42, 6), "cream", { sh: 0.2 });
         if (s.app) print(g, s.app, 0, -286, fitPrint(s.app, 420, 54)); if (s.detail) print(g, s.detail, 0, -226, fitPrint(s.detail, 420, 36), { w: 500, color: "#4B5563" });
         if (!paid) { if (s.amount) { const a = S.fitLines([{ text: upper(s.amount) }], { y0: -170, y1: 110, w: 400, cx: 0, kmax: 190 })[0]; word(g, a.text, { x: 0, y: a.y, size: a.k, lv: a.lv, color: "indigo", seed: 3, sh: 0.5 }); } at(g, 0, 240, 0, press ? 0.93 : 1, (g) => { piece(g, round(400, 130, 40, 8), "indigo", { sh: press ? 0.3 : 1 }); print(g, s.button, 0, 18, fitPrint(s.button, 330, 54), { color: "#fff", a: 1 }); }); }
         else { const k = spring(t - P - 0.13, 2.4, 0.38); at(g, 0, -50, (1 - k) * -0.6, k * 1.4, (g) => PR.O.check(g, "green")); const d = s.done || "¡Listo!"; print(g, d, 0, 170, fitPrint(d, 420, 64)); }
       });
-      if (t > P - 0.42 && t < P + 0.36) { const p = t < P ? out((t - P + 0.42) / 0.38) : 1 - inn((t - P - 0.13) / 0.23); at(g, lerp(1260, x + 70, p), lerp(1880, y + 420, p) + (press ? 12 : 0), -0.5, 1, (g) => piece(g, round(88, 340, 44, 9), "orange", { sh: 2 })); }
+      if (t > P - 0.42 && t < P + 0.36) { const p = t < P ? out((t - P + 0.42) / 0.38) : 1 - inn((t - P - 0.13) / 0.23); at(g, lerp(E.r + 180, x + 70, p), lerp(E.b - 40, y + 420, p) + (press ? 12 : 0), -0.5, 1, (g) => piece(g, round(88, 340, 44, 9), "orange", { sh: 2 })); }
       s.tags.forEach((q, i) => { const d = t - q.t; if (d <= 0) return; at(g, i ? 660 : 330, i ? 1510 : 1370, (i ? 0.05 : -0.07) + Math.exp(-5 * d) * Math.cos(d * 17) * 0.4, spring(d, 2.2, 0.45), (g) => { piece(g, cut([[-285, 0], [-225, -78], [285, -78], [285, 78], [-225, 78]], 21 + i, 2), q.color, { sh: 1.6, seed: i }); at(g, -218, 0, 0, 1, (g) => piece(g, disc(15, i + 2), "ink", { sh: 0, edge: 0 })); const a = S.fitLines([{ text: q.text }], { y0: -44, y1: 44, w: 430, cx: 34, kmax: 84 })[0]; word(g, a.text, { x: 34, y: a.y, size: a.k, lv: a.lv, color: inkOn(q.color), seed: i + 5, sh: 0.4, wob: 0.7 }); }); });
     },
     sheet(s, t) {
-      const n = s.rows.length, L = s.marks.land, u = spring(t - s.marks.up, 1.8, 0.62), hit = t > L ? Math.exp(-(t - L) * 9) * 14 : 0, rh = 640 / n, ry = (i) => -170 + rh * (i + 0.5), cy = lerp(2500, 1170, u) + hit; flecks(t, L, CX, 880, 34, 1300);
+      const n = s.rows.length, L = s.marks.land, u = spring(t - s.marks.up, 1.8, 0.62), hit = t > L ? Math.exp(-(t - L) * 9) * 14 : 0, rh = 640 / n, ry = (i) => -170 + rh * (i + 0.5), cy = lerp(E.b + 580, 1170, u) + hit; flecks(t, L, CX, 880, 34, 1300);
       at(g, CX + 20, cy, 0.01, 1, (g) => { piece(g, rect(880, 840, 7, 3), "white", { sh: 2.2 }); at(g, 0, -345, 0, 1, (g) => { const hc = s.bg === "indigo" ? "pink" : "indigo"; piece(g, rect(880, 150, 8, 2.5), hc, { sh: 0.6 }); const h = s.header || ""; print(g, h, 0, 24, fitPrint(h, 760, 70), { color: "#fff", a: 1 }); }); s.rows.forEach((r, i) => { print(g, r, -400, ry(i) + 16, fitPrint(r, 220, 46), { align: "left", w: 500, color: "#4B5563" }); if (i) at(g, 0, ry(i) - rh / 2, 0, 1, (g) => piece(g, rect(820, 4, i + 3, 0.6), "lila", { sh: 0, edge: 0 })); }); });
-      const a = clamp((t - L + 0.95) / 0.6), o = clamp((t - L + 0.36) / 0.26), f = inn((t - L + 0.16) / 0.16), tx = CX + 120, fy = 1170 + ry(s.row), x = a < 1 ? lerp(-220, tx, ease(a)) : tx, card = s.card || {}, cc = card.color || (s.bg === "pink" ? "indigo" : "pink");
+      const a = clamp((t - L + 0.95) / 0.6), o = clamp((t - L + 0.36) / 0.26), f = inn((t - L + 0.16) / 0.16), tx = CX + 120, fy = 1170 + ry(s.row), x = a < 1 ? lerp(E.l - 220, tx, ease(a)) : tx, card = s.card || {}, cc = card.color || (s.bg === "pink" ? "indigo" : "pink");
       if (a > 0 && o <= 0) at(g, x, 860 - Math.sin(a * Math.PI) * 200, lerp(-0.6, 0.7, a), 1.5, (g) => plane(g, cc));
       if (o > 0) at(g, tx, lerp(860, fy, f) + hit, lerp(0.3, -0.02, Math.max(f, o * 0.5)), 1 + 0.12 * (1 - f), (g) => { const ch = Math.min(176, rh - 18); unfold(g, 600, ch, o, cc, 12); if (o > 0.75) { const tc = inkOn(cc) === "cream" ? "#fff" : C.ink, nt = card.note || ""; print(g, card.title || "", -268, nt ? -6 : 18, fitPrint(card.title || "", 450, 52), { align: "left", color: tc, a: 1 }); if (nt) print(g, nt, -268, 50, fitPrint(nt, 450, 38), { align: "left", w: 500, color: tc, a: 1 }); at(g, 246, 0, 0, 0.34, (g) => PR.O.check(g, "green")); } });
     },
@@ -515,7 +576,7 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
     },
     checklist(s, t) {
       const n = s.items.length, gap = Math.min(235, 900 / n), y0 = 1130 - ((n - 1) * gap) / 2;
-      s.items.forEach((m, i) => { const d = t - m.t; if (d <= 0) return; const k = spring(d, 2, 0.58), side = i % 2 ? 1 : -1, j = t - m.stamp, sq = j > 0 ? Math.exp(-j * 9) * 8 : 0; at(g, lerp(side * 1300 + CX, CX, k), y0 + i * gap + sq, jit(i + 4) * 0.02 + (1 - k) * side * 0.2, 1, (g) => { piece(g, rect(840, Math.round(gap - 40), i + 5, 3), "cream", { sh: 1.5, seed: i }); piece(g, rect(1, 1, 1, 0), "cream", { sh: 0, edge: 0 }); at(g, -330, 0, 0, 1, (g) => piece(g, round(112, 112, 24, i + 3), "white", { sh: 0.4 })); if (j > 0) { const q = spring(j, 2.6, 0.38); at(g, -330, 0, (1 - q) * -0.8, q * 0.74, (g) => PR.O.check(g, "green")); } print(g, m.text, -235, 22, fitPrint(m.text, 610, 66), { align: "left" }); }); });
+      s.items.forEach((m, i) => { const d = t - m.t; if (d <= 0) return; const k = spring(d, 2, 0.58), side = i % 2 ? 1 : -1, j = t - m.stamp, sq = j > 0 ? Math.exp(-j * 9) * 8 : 0; at(g, lerp(side < 0 ? E.l - 780 : E.r + 740, CX, k), y0 + i * gap + sq, jit(i + 4) * 0.02 + (1 - k) * side * 0.2, 1, (g) => { piece(g, rect(840, Math.round(gap - 40), i + 5, 3), "cream", { sh: 1.5, seed: i }); piece(g, rect(1, 1, 1, 0), "cream", { sh: 0, edge: 0 }); at(g, -330, 0, 0, 1, (g) => piece(g, round(112, 112, 24, i + 3), "white", { sh: 0.4 })); if (j > 0) { const q = spring(j, 2.6, 0.38); at(g, -330, 0, (1 - q) * -0.8, q * 0.74, (g) => PR.O.check(g, "green")); } print(g, m.text, -235, 22, fitPrint(m.text, 610, 66), { align: "left" }); }); });
     },
     counter(s, t) {
       const u = clamp((t - s.marks.from) / (s.marks.to - s.marks.from)), e = 1 - Math.pow(1 - u, 2.4), v = lerp(Number(s.from) || 0, Number(s.to), e), dec = Number.isInteger(Number(s.to)) ? 0 : 1, txt = upper((s.prefix || "") + v.toLocaleString("en-US", { maximumFractionDigits: dec, minimumFractionDigits: dec }) + (s.suffix || "")), full = upper((s.prefix || "") + Number(s.to).toLocaleString("en-US", { maximumFractionDigits: dec, minimumFractionDigits: dec }) + (s.suffix || ""));
@@ -530,7 +591,7 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
       if (A > 0) { card(s.after, A, CX + 50, 1210, 0.035, s.after.bg || (s.bg === "lime" ? "yellow" : "lime"), 9, false); flecks(t, s.marks.after + 0.18, CX + 40, 1000, 34, 1000); }
     },
     mark(s, t) { // un papel del negocio y el dato que duele, encerrado en rojo
-      const m = t - s.marks.mark, k = spring(t - s.marks.up, 2, 0.5), sh = m > 0 ? Math.exp(-m * 9) * Math.cos(m * 46) * 16 : 0; at(g, CX + 20 + sh, lerp(2400, 1120, k), -0.045 + sh * 0.002, 1 + 0.16 * ease((t - s.marks.mark + 0.5) / 0.5), (g) => {
+      const m = t - s.marks.mark, k = spring(t - s.marks.up, 2, 0.5), sh = m > 0 ? Math.exp(-m * 9) * Math.cos(m * 46) * 16 : 0; at(g, CX + 20 + sh, lerp(E.b + 480, 1120, k), -0.045 + sh * 0.002, 1 + 0.16 * ease((t - s.marks.mark + 0.5) / 0.5), (g) => {
         const top = s.bg === "brown" ? "indigo" : "brown", px = fitPrint(s.title, 440, 92); piece(g, rect(800, 500, 11, 3), "white", { sh: 2.6 }); at(g, 0, -226, 0, 1, (g) => piece(g, rect(800, 50, 12, 2), top, { sh: 0.3 })); at(g, -270, -70, Math.sin(t * 2) * 0.04, 0.9, (g) => PR.O[s.icon || "shop"](g, s.iconColor || "orange")); print(g, s.title, -140, -62, px, { align: "left" }); if (s.detail) print(g, s.detail, -136, 2, fitPrint(s.detail, 500, 40), { align: "left", w: 500, color: "#6B7280" });
         print(g, s.text, 0, 146, fitPrint(s.text, 620, 64), { w: 600 }); const u = clamp(m / 0.3); if (u > 0) { g.strokeStyle = C.red; g.lineWidth = 13; g.lineCap = "round"; g.beginPath(); for (let i = 0; i <= Math.floor(64 * u); i++) { const a = -2.5 + (i / 64) * 7.6; g.lineTo(Math.cos(a) * (352 + i * 0.35), 126 + Math.sin(a) * (70 + i * 0.25)); } g.stroke(); } });
     },
@@ -544,23 +605,26 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
     },
     inbox(s, t) { // un sobre vuela y cae en el teléfono como aviso nuevo
       const L = s.marks.land, land = t - L, up = spring(t - s.marks.up, 2, 0.6), buzz = land > 0 && land < 0.5 ? Math.sin(land * 90) * 9 : 0, x = CX + 10; flecks(t, L, x, 960, 26, 1100);
-      at(g, x + buzz, lerp(2500, 1200, up), -0.03 + buzz * 0.001, 1, (g) => { piece(g, round(640, 1000, 78, 5), "ink", { sh: 2.6 }); piece(g, round(580, 936, 52, 6), "white", { sh: 0.2 }); const h = s.app || "Recibidos"; print(g, h, -240, -362, fitPrint(h, 460, 64), { align: "left" }); const push = out(land / 0.3) * 190;
+      at(g, x + buzz, lerp(E.b + 580, 1200, up), -0.03 + buzz * 0.001, 1, (g) => { piece(g, round(640, 1000, 78, 5), "ink", { sh: 2.6 }); piece(g, round(580, 936, 52, 6), "white", { sh: 0.2 }); const h = s.app || "Recibidos"; print(g, h, -240, -362, fitPrint(h, 460, 64), { align: "left" }); const push = out(land / 0.3) * 190;
         s.rows.forEach((r, i) => { const y = -232 + i * 190 + push; if (y > 380) return; at(g, -205, y, 0, 1, (g) => piece(g, disc(46, i + 3), ["orange", "lila", "lime"][i], { sh: 0.3 })); print(g, r.title || "", -135, y - 4, fitPrint(r.title || "", 360, 42), { align: "left" }); print(g, r.note || "", -135, y + 42, fitPrint(r.note || "", 370, 34), { align: "left", w: 500, color: "#6B7280" }); });
         if (land > 0) at(g, 0, -226, 0, spring(land, 2.4, 0.46), (g) => { const c = s.new.color || "yellow", q = darkBg(c) ? "#fff" : C.ink; piece(g, round(548, 172, 30, 8), c, { sh: 1.1 }); at(g, -205, 0, 0, 0.5, (g) => PR.O[S.PROPS.includes(s.new.icon) ? s.new.icon : "letter"](g, "pink")); print(g, s.new.title, -135, -8, fitPrint(s.new.title, 370, 44), { align: "left", color: q }); print(g, s.new.note || "", -135, 44, fitPrint(s.new.note || "", 370, 34), { align: "left", w: 500, color: q }); }); });
-      const u = clamp((t - L + 0.85) / 0.85); if (u < 1 && t > L - 0.85) at(g, lerp(-160, x, ease(u)), lerp(1500, 970, u) - Math.sin(u * Math.PI) * 300, lerp(-0.5, 0.05, u) + Math.sin(u * 9) * 0.15, lerp(2.6, 1, u), (g) => PR.O[S.PROPS.includes(s.new.icon) ? s.new.icon : "letter"](g, "pink"));
+      const u = clamp((t - L + 0.85) / 0.85); if (u < 1 && t > L - 0.85) at(g, lerp(E.l - 160, x, ease(u)), lerp(1500, 970, u) - Math.sin(u * Math.PI) * 300, lerp(-0.5, 0.05, u) + Math.sin(u * 9) * 0.15, lerp(2.6, 1, u), (g) => PR.O[S.PROPS.includes(s.new.icon) ? s.new.icon : "letter"](g, "pink"));
     },
-    stage(s, t) { const q = s.items.map((it) => [it, S.itemState(it, t)]); const far = ([it]) => it.back || (it.in === "drop" && t - it.t < 0.24); q.filter(far).forEach(([it, st]) => PR.draw(g, it, st)); lines(s, t); q.filter((x) => !far(x)).forEach(([it, st]) => PR.draw(g, it, st)); },
+    stage(s, t) { const q = s.items.map((it) => [it, S.itemState(it, t)]); const far = ([it]) => s.split || it.back || (it.in === "drop" && t - it.t < 0.24); inBox(s, () => q.filter(far).forEach(([it, st]) => PR.draw(g, it, st))); lines(s, t); inBox(s, () => q.filter((x) => !far(x)).forEach(([it, st]) => PR.draw(g, it, st))); },
     cta(s, t) {
-      flecks(t, s.marks.label, 540, 1020, 46, 1500); lines(s, t); for (let i = 0; i < (s.n || 0); i++) { const q = t - s.t0 - 0.3 - i * 0.07, hop = Math.abs(Math.sin(t * 6 + i * 0.8)) * 26; if (q > 0) PR.draw(g, { what: "person", who: i, mood: "happy", size: 200 }, { x: CX + 20 + (i - (s.n - 1) / 2) * (860 / s.n), y: lerp(2200, 1330, spring(q, 2, 0.55)) - hop, r: (i - (s.n - 1) / 2) * 0.03, s: Math.min(1.6, 6.4 / s.n) }); } const d = t - s.marks.label, url = s.url || scene.url || ""; 
-      if (d > 0) at(g, W / 2, 985, -0.022 + Math.exp(-4 * d) * Math.cos(d * 12) * 0.22 + Math.sin(t * 1.9) * 0.008, spring(d, 2.1, 0.45), (g) => { piece(g, rect(840, 200, 33, 3), "white", { sh: 2.2 }); const px = fitPrint(url, 740, 96); print(g, url, 0, px * 0.34, px, { color: S.contrast(C.indigo, "#FFFFFF") > 3 ? C.indigo : C.ink, a: 1 }); });
+      inBox(s, () => flecks(t, s.marks.label, 540, 1020, 46, 1500)); lines(s, t); inBox(s, () => { for (let i = 0; i < (s.n || 0); i++) { const q = t - s.t0 - 0.3 - i * 0.07, hop = Math.abs(Math.sin(t * 6 + i * 0.8)) * 26; if (q > 0) PR.draw(g, { what: "person", who: i, mood: "happy", size: 200 }, { x: CX + 20 + (i - (s.n - 1) / 2) * (860 / s.n), y: lerp(E.b + 280, 1330, spring(q, 2, 0.55)) - hop, r: (i - (s.n - 1) / 2) * 0.03, s: Math.min(1.6, 6.4 / s.n) }); } const d = t - s.marks.label, url = s.url || scene.url || ""; 
+      if (d > 0) at(g, 540, 985, -0.022 + Math.exp(-4 * d) * Math.cos(d * 12) * 0.22 + Math.sin(t * 1.9) * 0.008, spring(d, 2.1, 0.45), (g) => { piece(g, rect(840, 200, 33, 3), "white", { sh: 2.2 }); const px = fitPrint(url, 740, 96); print(g, url, 0, px * 0.34, px, { color: S.contrast(C.indigo, "#FFFFFF") > 3 ? C.indigo : C.ink, a: 1 }); }); });
     },
   };
   function drawScene(s, t) {
     const k = S.COLORS[s.bg] || C[s.bg] ? s.bg : "cream"; window.Paper.clock.bg = k; ground(g, k, s.i);
-    if (s.type === "cta" || s.type === "title") { const a = t * 0.05, c = s.bg; g.save(); g.translate(W / 2, 1000); g.rotate(a); g.globalAlpha = 0.1; g.fillStyle = darkBg(c) ? "#fff" : "#2a1a06"; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-190, -1700); g.lineTo(190, -1700); g.fill(); } g.restore(); }
-    if (s.type !== "stage" && s.type !== "cta" && s.type !== "pile") lines(s, t);
-    if (s.type !== "title") mark("pieza", s.type, "", () => DRAW[s.type](s, t));
-    if (s.propItem) PR.draw(g, s.propItem, S.itemState(s.propItem, t));
+    if (s.type === "cta" || s.type === "title") { const a = t * 0.05, c = s.bg; g.save(); g.translate(LY.rays[0], LY.rays[1]); g.rotate(a); g.globalAlpha = 0.1; g.fillStyle = darkBg(c) ? "#fff" : "#2a1a06"; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-190, -1700); g.lineTo(190, -1700); g.fill(); } g.restore(); }
+    // renglones y escena; stage y cta acomodan los suyos. En dos columnas los renglones van al último (encima)
+    const own = s.type === "stage" || s.type === "cta" || s.type === "pile", late = s.split && !own;
+    if (!own && !late) lines(s, t);
+    if (s.type !== "title") mark("pieza", s.type, "", () => (own ? DRAW[s.type](s, t) : inBox(s, () => DRAW[s.type](s, t))));
+    if (s.propItem) inBox(s, () => PR.draw(g, s.propItem, S.itemState(s.propItem, t)));
+    if (late) lines(s, t);
     if (s.g) mark("personaje", "Ghosty", "", () => window.PaperGhosty.draw(g, s.g, t));
   }
   // cortinas: hojas de papel que tapan la escena; la última trae el color de la que sigue
@@ -570,14 +634,14 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
     if (kind === "bars") { const n = 5, w = W / n; [cs, [next]].forEach((set, p) => { for (let i = 0; i < n; i++) { const q = out((u - p * 0.3 - i * 0.07) / 0.42); if (q <= 0) continue; const y = lerp(H + 60, -60, q); piece(g, cut([[i * w - 10, y], [(i + 1) * w + 10, y + 14 * jit(i)], [(i + 1) * w + 10, H + 60], [i * w - 10, H + 60]], i + 60, 2), set[i % set.length], { seed: i, sh: 1.6 }); } }); }
     if (kind === "slabs") [...cs, next].forEach((c, i) => { const q = out((u - i * 0.22) / 0.54); if (q <= 0) return; const y = lerp(H + 300, -300, q), d = sd % 2 ? 110 : -110; piece(g, cut([[-60, y + d], [W + 60, y - d], [W + 60, H + 500], [-60, H + 500]], i + 40, 3), c, { seed: i + 20, sh: 2 }); });
     if (kind === "drop") [cs[0], next].forEach((c, i) => { const q = inn((u - i * 0.25) / 0.7); if (q <= 0) return; const y = lerp(-H - 200, 0, q); at(g, W / 2, y + H / 2, (1 - q) * (i ? -0.12 : 0.1), 1, (g) => piece(g, rect(W + 160, H + 160, i + 44, 4), c, { seed: i + 9, sh: 2.5 })); });
-    if (kind === "petals") [0, 1, 2, 3].forEach((i) => { const q = out(u / 0.95), R = 1500; g.save(); g.translate(W / 2, 960); g.rotate((i * Math.PI) / 2 + Math.PI / 4); g.translate(0, -lerp(R * 1.1, -6, q)); piece(g, cut([[0, 14], [R, -R], [R, -R * 2], [-R, -R * 2], [-R, -R]], i + 80, 3, 140), i % 2 ? next : next + "-d", { seed: i, sh: 3 }); g.restore(); });
+    if (kind === "petals") [0, 1, 2, 3].forEach((i) => { const q = out(u / 0.95), R = 1500; g.save(); g.translate(W / 2, H / 2); g.rotate((i * Math.PI) / 2 + Math.PI / 4); g.translate(0, -lerp(R * 1.1, -6, q)); piece(g, cut([[0, 14], [R, -R], [R, -R * 2], [-R, -R * 2], [-R, -R]], i + 80, 3, 140), i % 2 ? next : next + "-d", { seed: i, sh: 3 }); g.restore(); });
   }
-  function uncover(kind, u, c) { if (kind !== "petals" || u >= 1) return; const o = inn(u), R = 1500; [0, 1, 2, 3].forEach((i) => { g.save(); g.translate(W / 2, 960); g.rotate((i * Math.PI) / 2 + Math.PI / 4); g.translate(0, 6 - o * R * 1.2); piece(g, cut([[0, 14], [R, -R], [R, -R * 2], [-R, -R * 2], [-R, -R]], i + 80, 3, 140), i % 2 ? c : c + "-d", { seed: i, sh: 3 }); g.restore(); }); }
+  function uncover(kind, u, c) { if (kind !== "petals" || u >= 1) return; const o = inn(u), R = 1500; [0, 1, 2, 3].forEach((i) => { g.save(); g.translate(W / 2, H / 2); g.rotate((i * Math.PI) / 2 + Math.PI / 4); g.translate(0, 6 - o * R * 1.2); piece(g, cut([[0, 14], [R, -R], [R, -R * 2], [-R, -R * 2], [-R, -R]], i + 80, 3, 140), i % 2 ? c : c + "-d", { seed: i, sh: 3 }); g.restore(); }); }
   // logo de la marca: chico y quieto arriba en todo el video; en el cierre crece
-  function logo(s, t) { const m = scene.brand && PR.IMG[scene.brand.image]; if (!m) return; const k = Math.min(330 / m.width, 92 / m.height), w = m.width * k, h = m.height * k, u = s.type === "cta" ? spring(t - s.t0 - 0.05, 1.8, 0.6) : 0; at(g, W / 2, lerp(178, 238, u), 0, 1 + 0.75 * u, (g) => { piece(g, rect(Math.round(w + 44), Math.round(h + 34), 5, 1.5), "white", { sh: 1.1 }); g.drawImage(m, -w / 2, -h / 2, w, h); }); }
+  function logo(s, t) { const m = scene.brand && PR.IMG[scene.brand.image]; if (!m) return; const o = LY.logo, k = Math.min(o.w / m.width, o.h / m.height), w = m.width * k, h = m.height * k, u = s.type === "cta" ? spring(t - s.t0 - 0.05, 1.8, 0.6) : 0; at(g, W / 2, lerp(o.y, o.cta, u), 0, 1 + o.grow * u, (g) => { piece(g, rect(Math.round(w + 44), Math.round(h + 34), 5, 1.5), "white", { sh: 1.1 }); g.drawImage(m, -w / 2, -h / 2, w, h); }); }
   function frame(T) {
     const t = Math.floor(clamp(T, 0, score.seconds - 0.001) * S.DRAW + 0.001) / S.DRAW, R = score.scenes; let i = R.findIndex((s) => t < s.t1 - 1e-6); if (i < 0) i = R.length - 1; const s = R[i];
-    setTime(t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; const z = 1 + 0.02 * ((t - s.t0) / s.seconds); g.setTransform(z, 0, 0, z, (W / 2) * (1 - z), 900 * (1 - z)); drawScene(s, t); g.setTransform(1, 0, 0, 1, 0, 0);
+    setTime(t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; const z = 1 + 0.02 * ((t - s.t0) / s.seconds); g.setTransform(z, 0, 0, z, (W / 2) * (1 - z), LY.zoom * (1 - z)); drawScene(s, t); g.setTransform(1, 0, 0, 1, 0, 0);
     if (i && R[i - 1].cover === "petals") uncover("petals", (t - s.t0) / 0.5, s.bg);
     if (s.cover) cover(s.cover, (t - (s.t1 - S.COVER)) / (S.COVER - 1 / S.DRAW), R[i + 1].bg, i);
     mark("logo", "logo", "", () => logo(s, t));
