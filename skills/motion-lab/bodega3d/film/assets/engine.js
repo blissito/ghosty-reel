@@ -164,7 +164,7 @@
         const select = (id) => { picked = id; if (id) { gizmo.attach(items.get(id).h); gizmo.setMode(touch.mode); } else gizmo.detach(); renderer.render(scene, camera); parent.postMessage({ gv3d: "picked", id: id || null, name: id ? KINDS[items.get(id).p.what] : null }, "*"); };
         gizmo.addEventListener("dragging-changed", (e) => { orbit.enabled = !e.value; const it = picked && items.get(picked); if (!it) return;
           if (e.value) { before = it.p.place; return; }
-          const h = it.h; if (h.position.y < 0) h.position.y = 0; it.p.x = h.position.x; it.p.y = h.position.y; it.p.z = h.position.z; // se puede subir y bajar; nunca bajo el piso it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
+          const h = it.h; if (h.position.y < 0) h.position.y = 0; it.p.x = h.position.x; it.p.y = h.position.y; it.p.z = h.position.z; /* se puede subir y bajar; nunca bajo el piso */ it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
           tell({ state: "done", from: before, to, was: before, html: "", wasHtml: "", selector: "@3d:" + it.p.id }); });
         const pd = (e) => { down = [e.clientX, e.clientY]; }, pu = (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || gizmo.dragging) return; down = null; const id = pick(e); if (id !== picked) select(id); };
         canvas.addEventListener("pointerdown", pd); canvas.addEventListener("pointerup", pu); canvas.style.touchAction = "none";
