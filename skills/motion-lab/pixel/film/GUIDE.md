@@ -21,7 +21,7 @@ La primera línea de `film.html`: `format("vertical")` (1080×1920), `format("sq
 - Las 4 escenas van en este orden y no se agregan otras: `portada` → `arregla` → `dia` → `cierre`. Cada una lleva `lines` (1 o 2 renglones cortos).
 - `portada` abre con una **pregunta al cliente sobre su situación**: «¿Tus pedidos / se descomponen?». Se ve completa desde el primer cuadro: es la miniatura.
 - `arregla` dice quién lo arregla: «Horno los arregla / uno por uno.». `dia` dice cómo queda: «Cada pastel sale / a tiempo.».
-- `cierre`: `lines` (1 renglón) y `url`: a dónde ir o qué hacer («Escríbenos por WhatsApp», su página).
+- `cierre`: `lines` (1 renglón) y `url`: a dónde ir o qué hacer («Escríbenos por WhatsApp», su página). `lines` y `url` dicen cosas distintas: si `url` ya dice «Escríbenos por WhatsApp», `lines` no repite «WhatsApp» («Pide tus balatas hoy»).
 - Frases completas y concretas, de tú. **Nunca inventes** precios, páginas, teléfonos ni promesas: si no te los dieron, no van.
 
 ## Tarjetas (`cards`)
@@ -36,7 +36,8 @@ Tres datos del negocio, en la pantalla: dos chicas y la grande al final. Cada un
 
 ## Héroe (`cast`)
 - `cast({ ghosty: false, hero: "rollingpin" })`: el héroe es un objeto del negocio con ojos, que salta y pega con los mismos resortes. Es lo normal.
-- `cast({ ghosty: true, tool: "wrench" })`: Ghosty con su herramienta flotando. **Sólo si lo piden** o si el que arregla es Ghosty. Nunca dibujes otro personaje.
+- `cast({ ghosty: true, tool: "wrench" })`: Ghosty con su herramienta flotando. **Sólo si lo piden** o si el que arregla es Ghosty.
+- ¿Piden un animal o un personaje de héroe (un perro, un gato, la mascota del negocio)? Dibújalo **de frente y de pie**, de 16 a 30 renglones de alto (hasta 28 de ancho), en `sprites` con `rows` y `colors`, y ponlo en `hero` con su herramienta: `cast({ ghosty: false, hero: "dog", tool: "wrench" })`. Con más de 12 renglones se para, se aplasta y salta como Ghosty, y la herramienta flota y pega a su lado. Uno de 12 renglones o menos sale diminuto y da marometas como objeto: no lo hagas chato.
 - Objetos: rollingpin broom hammer wrench whisk spatula toothbrush pencil.
 
 ## Los malos (`enemy`)
@@ -50,7 +51,7 @@ Si falta un objeto, dibújalo en pixeles (la «cabeza», lo que pega, a la izqui
 ```js
 sprites({ comb: { rows: ["kkkkkkkkkkkkkkkkkkkk", "k.k.k.k.kkkkkkkkkkkk", "k.k.k.k.k..........."], colors: { k: "#6b3d22" } } });
 ```
-Herramienta o héroe hasta 26×12; escritorio hasta 22×26; icono hasta 9×9. Úsalo por su nombre en `hero`, `tool`, `enemy`, `left`, `right` o `icon`.
+Herramienta o héroe-objeto hasta 26×12; héroe personaje hasta 28×30; escritorio hasta 22×26; icono hasta 9×9. Úsalo por su nombre en `hero`, `tool`, `enemy`, `left`, `right` o `icon`.
 
 ## Colores
 `night` pared de noche, casi negra (letras blancas encima) · `day` pared de día, clara · `main` el color del negocio en la barra (lleva letras blancas) · `desk` el escritorio · `ink` letras de día · `link` la acción del cierre (oscuro). El `--check` avisa si alguno no se lee. Sin degradados.

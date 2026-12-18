@@ -89,6 +89,9 @@
 
   // ───────── revisión del guion y cuentas (sin pantalla) ─────────
   const TYPES = ["portada", "arregla", "dia", "cierre"], SIZE = { portada: 92, arregla: 92, dia: 78, cierre: 66 };
+  // ¿El héroe es un personaje (perro, gato…)? Un dibujo propio de más de 12 renglones va de pie como Ghosty y lleva
+  // su herramienta flotando (cast.tool); uno chato es un objeto con ojos que salta y gira.
+  const isChar = () => !CAST.ghosty && !!CUSTOM[CAST.hero] && (Array.isArray(CUSTOM[CAST.hero]) ? CUSTOM[CAST.hero] : CUSTOM[CAST.hero].rows || []).length > 12;
   const look = (name, kind) => CUSTOM[name] || (kind === "tool" ? G.PX_TOOLS[name] : kind === "prop" ? G.PX_PROPS[name] : ICONS[name]);
   let PLAN = null;
   function checkSprite(name, kind, maxW, maxH, where) {
@@ -136,7 +139,9 @@
     const title = String(PLACE.title || ""); if (!title.trim()) problems.push("place.title: el nombre del negocio arriba de la pantalla");
     else { const b = badChars(title); if (b.length) problems.push(`place.title: el lienzo no tiene «${b.join("")}»`); if (wide(title) > 148) problems.push(`place.title: «${title}» no cabe (máx. 24 letras)`); }
     checkSprite(PLACE.left, "prop", 22, 26, "place.left"); checkSprite(PLACE.right, "prop", 22, 26, "place.right");
-    if (CAST.ghosty) checkSprite(CAST.tool, "tool", 26, 12, "cast.tool"); else checkSprite(CAST.hero, "tool", 26, 12, "cast.hero");
+    if (CAST.ghosty) checkSprite(CAST.tool, "tool", 26, 12, "cast.tool");
+    else if (isChar()) { if (Array.isArray(CUSTOM[CAST.hero])) problems.push(`sprites.${CAST.hero}: un personaje va con { rows, colors }`); checkSprite(CAST.hero, "tool", 28, 30, "cast.hero (personaje)"); checkSprite(CAST.tool || "wrench", "tool", 26, 12, "cast.tool"); }
+    else checkSprite(CAST.hero, "tool", 26, 12, "cast.hero");
     const foe = String(CAST.enemy || "bug");
     if (/ghost|fantasm/i.test(foe)) problems.push("cast.enemy: un fantasma se confunde con Ghosty, y Ghosty nunca es el malo; usa otro");
     else if (CUSTOM[foe]) { checkSprite(foe, "tool", 26, 14, "cast.enemy"); if (CUSTOM[foe + "Boss"]) checkSprite(foe + "Boss", "tool", 46, 26, "cast.enemy (jefe)"); }
@@ -162,7 +167,7 @@
     root.innerHTML = `<div id="scene" class="clip" data-start="0" data-duration="${T}" data-track-index="0" data-track-kind="graphics" data-layout-allow-overflow data-layout-allow-overlap style="width:${SW}px;height:${SH}px"><canvas id="px" width="${CW}" height="${CH}" style="width:${SW}px;height:${SH}px"></canvas><div class="veil"></div></div>`;
     const stage = document.getElementById("scene"), esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const ctx = document.getElementById("px").getContext("2d"), img = ctx.createImageData(CW, CH), buf = img.data;
-    const memo = {}, col = (h) => memo[h] || (memo[h] = hx(h)), G0 = G.GHOSTY;
+    const memo = {}, col = (h) => memo[h] || (memo[h] = hx(h)), G0 = G.GHOSTY, rowsOfHero = (d) => (Array.isArray(d) ? d : d.rows);
 
     // ───────── resortes (pixel-springs, sin cambios) ─────────
     const SR = 240, LEN = Math.ceil(T * SR) + 2;
@@ -270,7 +275,8 @@
     const shut = G0.map((r, y) => (y >= 5 && y <= 12 ? r.replace(/k/g, "b") : r));
     const eyes = (S, rows) => S.map((r, y) => { let q = r; for (const [Y, X, n] of rows) if (Y === y) q = q.slice(0, X) + "k".repeat(n) + q.slice(X + n); return q; });
     const HAPPY = eyes(shut, [[7, 6, 2], [8, 5, 1], [8, 8, 1], [9, 4, 1], [9, 9, 1], [7, 17, 2], [8, 16, 1], [8, 19, 1], [9, 15, 1], [9, 20, 1]]), BLINK = eyes(shut, [[9, 5, 5], [9, 16, 4]]);
-    const TOOL = (!CAST.ghosty && !CUSTOM[CAST.hero] && G.PX_HEROES && G.PX_HEROES[CAST.hero]) || look(CAST.ghosty ? CAST.tool : CAST.hero, "tool"), WRENCH = TOOL.rows, WM = { ...TOOL.colors, "@": "#14171d" };
+    const CHAR = isChar(), CHAR_S = CHAR ? rowsOfHero(CUSTOM[CAST.hero]) : null, CHAR_M = CHAR ? CUSTOM[CAST.hero].colors || {} : null;
+    const TOOL = (!CAST.ghosty && !CUSTOM[CAST.hero] && G.PX_HEROES && G.PX_HEROES[CAST.hero]) || look(CAST.ghosty || CHAR ? CAST.tool || "wrench" : CAST.hero, "tool"), WRENCH = TOOL.rows, WM = { ...TOOL.colors, "@": "#14171d" };
     // ojos del héroe-objeto: en la columna más gruesa del primer tramo (la cabeza queda arriba al pararse)
     const withEyes = (S, n) => { const w = S[0].length, fill = (a) => S.filter((r) => r[a] !== ".").length; let a = Math.round(w * .2); for (let i = a; i < Math.round(w * .5); i++) if (fill(i) > fill(a)) a = i;
       const rowsOn = S.map((r, j) => (r[a] !== "." ? j : -1)).filter((j) => j >= 0), top = rowsOn[0], bot = rowsOn[rowsOn.length - 1]; if (bot - top < 6) return S;
@@ -421,7 +427,8 @@
       const s = clamp(body(t), -.2, .2), S = sc.happy.some(([a, b]) => t >= a && t < b) ? HAPPY : sc.blinks.some((b) => t >= b && t < b + .1) ? BLINK : G0;
       const hold = t >= at(6.74) && t < at(7.12), hidden = t >= at(2.9) && t < at(3.06);
       if (!hidden) { const X = tx(t), Y = ty(t), z = tz(t); if (t > at(6.82) && t < at(7.04)) for (let g = 1; g < 6; g++) sprite(WRENCH, WM, x, ty(t) - g * 5, { rot: ta(t), sx: z, sy: z, flat: "#c9f56b", alpha: .3 - g * .045, outline: false }); if (!hold) sprite(WRENCH, WM, X, Y, { rot: ta(t), sx: z, sy: z }); }
-      sprite(S, GM, x, y, { ox: 13, oy: 30, sx: 1 / (1 + s), sy: 1 + s, flip: dirAt(t), shear: -tilt(t) });
+      if (CHAR) sprite(CHAR_S, CHAR_M, x, y, { ox: CHAR_S[0].length / 2, oy: CHAR_S.length, sx: 1 / (1 + s), sy: 1 + s, flip: dirAt(t), shear: -tilt(t) });
+      else sprite(S, GM, x, y, { ox: 13, oy: 30, sx: 1 / (1 + s), sy: 1 + s, flip: dirAt(t), shear: -tilt(t) });
       if (hold) sprite(WRENCH, WM, x, lerp(ty(t), y0 + 15, clamp((t - at(6.74)) / .08)), { rot: ta(t), sx: tz(t), sy: tz(t) });
     }
     function hero(t) {
@@ -437,7 +444,7 @@
       R = t < HIT.c + .06 ? -1 : RMAX * (1 - Math.exp(-4.2 * (t - HIT.c - .06)));
       OX = OY = 0; room(t); OX = shakeX(t) * .9; OY = shakeY(t) * .9; monitor();
       card(A, cardA(t), CARDS[0], t, BITE.a, FIX.a, popA); card(B, cardB(t), CARDS[1], t, BITE.b, FIX.b, popB); card(Cc, cardC(t), CARDS[2], t, BITE.c, FIX.c, popC, true);
-      bugs(t); (CAST.ghosty ? ghosty : hero)(t);
+      bugs(t); (CAST.ghosty || CHAR ? ghosty : hero)(t);
       crescent(t, at(2.91), 58, 136, 32, 16); burst(t, HIT.a, 80, 143, .9); burst(t, HIT.b, 160, 184, 1.1); burst(t, HIT.c, 108, 232, 2.1); puffs(t);
       if (R > 0 && R < RMAX * .76) for (let a = 0; a < TAU; a += Math.min(.004, .7 / R)) { px(108 + Math.cos(a) * R, 238 + Math.sin(a) * R / .92, "#fdffd6"); px(108 + Math.cos(a) * (R - 1), 238 + Math.sin(a) * (R - 1) / .92, "#c9f56b"); }
       particles(t); OX = OY = 0; ctx.putImageData(img, 0, 0);
