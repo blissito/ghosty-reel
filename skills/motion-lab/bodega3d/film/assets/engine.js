@@ -158,13 +158,13 @@
         shown = -1; go(); if (touch) frame(want); return true; },
       on(t) { if (touch || !ok) return; const R = F.scenes, i = Math.max(0, R.findIndex((s) => want < s.next)), s = R[i];
         const orbit = new T.OrbitControls(camera, canvas); orbit.target.copy(v3(s.shot.look)); orbit.enableDamping = false; orbit.minDistance = 0.4; orbit.maxDistance = 9; orbit.maxPolarAngle = Math.PI * 0.49;
-        const gizmo = new T.TransformControls(camera, canvas); gizmo.setSize(1.15); gizmo.showY = false; scene.add(gizmo);
+        const gizmo = new T.TransformControls(camera, canvas); gizmo.setSize(1.15); scene.add(gizmo);
         const ray = new T.Raycaster(), ptr = new T.Vector2(); let picked = null, before = "", down = null;
         const pick = (e) => { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects([...items.values()].filter((x) => x.h.visible).map((x) => x.h.userData.body), true)[0]; return hit ? hit.object.userData.prop : null; };
         const select = (id) => { picked = id; if (id) { gizmo.attach(items.get(id).h); gizmo.setMode(touch.mode); } else gizmo.detach(); renderer.render(scene, camera); parent.postMessage({ gv3d: "picked", id: id || null, name: id ? KINDS[items.get(id).p.what] : null }, "*"); };
         gizmo.addEventListener("dragging-changed", (e) => { orbit.enabled = !e.value; const it = picked && items.get(picked); if (!it) return;
           if (e.value) { before = it.p.place; return; }
-          const h = it.h; it.p.x = h.position.x; it.p.z = h.position.z; it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
+          const h = it.h; if (h.position.y < 0) h.position.y = 0; it.p.x = h.position.x; it.p.y = h.position.y; it.p.z = h.position.z; // se puede subir y bajar; nunca bajo el piso it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
           tell({ state: "done", from: before, to, was: before, html: "", wasHtml: "", selector: "@3d:" + it.p.id }); });
         const pd = (e) => { down = [e.clientX, e.clientY]; }, pu = (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || gizmo.dragging) return; down = null; const id = pick(e); if (id !== picked) select(id); };
         canvas.addEventListener("pointerdown", pd); canvas.addEventListener("pointerup", pu); canvas.style.touchAction = "none";
@@ -172,7 +172,7 @@
         orbit.addEventListener("change", () => renderer.render(scene, camera)); gizmo.addEventListener("change", () => renderer.render(scene, camera));
         frame(want); },
       off() { if (!touch) return; touch.off(); touch = null; shown = -1; go(); },
-      mode(m) { if (!touch) return; touch.mode = m === "rotate" ? "rotate" : "translate"; const g = touch.gizmo; g.setMode(touch.mode); g.showX = g.showZ = touch.mode === "translate"; g.showY = touch.mode === "rotate"; renderer.render(scene, camera); },
+      mode(m) { if (!touch) return; touch.mode = m === "rotate" ? "rotate" : "translate"; const g = touch.gizmo; g.setMode(touch.mode); g.showX = g.showZ = touch.mode === "translate"; g.showY = true; renderer.render(scene, camera); },
       // «Fijar toma»: la cámara de ahora se vuelve la de esta escena
       // «Fijar toma»: la cámara de ahora se vuelve la de esta escena, y se enseña el viaje desde la toma anterior hasta ésta
       fix() { if (!touch || touch.flying) return; const s = touch.scene, was = s.shotText, look = touch.orbit.target.clone(), next = { pos: camera.position.toArray(), look: look.toArray(), fov: camera.fov, fixed: true }, to = shotText(s.id, next);
