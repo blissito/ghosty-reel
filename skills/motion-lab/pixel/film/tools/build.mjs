@@ -17,6 +17,10 @@ for (const [re, why] of [[/https?:\/\/(?!www\.w3\.org)[^\s"'`)]+/g, "liga remota
 const scripts = [...film.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => ({ code: m[1], line: lineAt(m.index + 8) }));
 if (!scripts.length) bad.push("film.html no trae <script>…</script>"); const where = (e) => { const m = String(e.stack || "").match(/film\.html:(\d+)/); return m ? `film.html:${m[1]}` : "film.html"; };
 for (const s of scripts) try { s.vm = new vm.Script(s.code, { filename: "film.html", lineOffset: s.line - 1 }); } catch (e) { bad.push(`${where(e)}: error de sintaxis: ${e.message}`); }
+// formato: opcional (los videos de antes no lo traen y son verticales); si va, una vez y con comillas dobles
+const shapes = [...bare.matchAll(/\bformat\(\s*"(?:vertical|square|wide)"\s*\)/g)], anyShape = [...bare.matchAll(/\bformat\s*\(/g)];
+if (anyShape.length > shapes.length) bad.push(`film.html:${lineAt(anyShape.find((m) => !shapes.some((q) => q.index === m.index)).index)}: el formato va así, con comillas dobles: format("vertical"), format("square") o format("wide")`);
+else if (shapes.length > 1) bad.push(`film.html:${lineAt(shapes[1].index)}: format(...) va una sola vez`);
 for (const f of ["engine.js", "sprites.js", "ghosty.js", "base.css", "gsap.min.js", "PixelifySans.ttf"]) if (!files.includes(f)) bad.push(`falta assets/${f} (no lo borres)`);
 if (bad.length) die(bad);
 
@@ -35,15 +39,16 @@ const r1 = (n) => Math.round(n * 10) / 10;
 
 // ---------- 5 · index.html. Un solo <script> en el cuerpo: el HyperFrames de la nube junta los scripts en línea al final
 // y, si el motor fuera un archivo aparte, correría antes que sus datos y el video saldría vacío
+const SW = f.width, SH = f.height, RES = { vertical: "portrait", square: "square", wide: "landscape" }[f.shape];
 const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype html>
-<html lang="es" data-resolution="portrait">
+<html lang="es" data-resolution="${RES}">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<meta charset="UTF-8" /><meta name="viewport" content="width=${SW}, height=${SH}" />
 <script src="assets/gsap.min.js"></script>
-<style>${read("assets/base.css")}</style>
+<style>${read("assets/base.css")}${f.shape === "vertical" ? "" : `\nhtml, body, #root, #scene { width: ${SW}px; height: ${SH}px; }`}</style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-fps="60" data-width="1080" data-height="1920"></div>
+<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-fps="60" data-width="${SW}" data-height="${SH}"></div>
 <script>
 window.FILM_DATA = ${tag(JSON.stringify(data))};
 ${tag(read("assets/ghosty.js"))}
@@ -55,11 +60,11 @@ Film.finish();
 </body>
 </html>
 `;
-const resume = f.scenes.map((s) => `  ${String(r1(s.start)).padStart(5)} s  ${s.id} (${r1(s.next - s.start)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
+const resume = `  formato ${f.shape} (${SW}×${SH})\n` + f.scenes.map((s) => `  ${String(r1(s.start)).padStart(5)} s  ${s.id} (${r1(s.next - s.start)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
 if (only) { console.log("Todo en orden. " + tail); process.exit(0); }
 
 // ---------- 6 · audio y ficha
 writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, cues: f.cues, music: f.music, scenes: f.scenes.map((s) => ({ ...s, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
 py("mix", ".mix.json"); rmSync(".mix.json"); writeFileSync("index.html", html);
-writeFileSync("film.json", JSON.stringify({ seconds: f.seconds, width: 1080, height: 1920, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
+writeFileSync("film.json", JSON.stringify({ shape: f.shape, shapes: ["vertical", "square", "wide"], seconds: f.seconds, width: SW, height: SH, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
 console.log("Listo. " + tail);

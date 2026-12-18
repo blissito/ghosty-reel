@@ -1,13 +1,21 @@
 # pixel: cómo hacer el video
 
-Video vertical de 14 s en **pixel art** para un negocio al que algo se le descompone (pedidos, citas, ventas, inventario): de noche unos malos (bichos, robots, ratas… se escogen) descomponen tres datos del negocio, el héroe salta y los arregla golpe a golpe, una ola de luz vuelve todo de día y cierra con la acción. Música y efectos van solos; sin voz.
+Video de 14 s en **pixel art** (vertical, cuadrado u horizontal) para un negocio al que algo se le descompone (pedidos, citas, ventas, inventario): de noche unos malos (bichos, robots, ratas… se escogen) descomponen tres datos del negocio, el héroe salta y los arregla golpe a golpe, una ola de luz vuelve todo de día y cierra con la acción. Música y efectos van solos; sin voz.
 
-Editas **un archivo**: `film.html`. Cambias colores, héroe, escenario, las 3 tarjetas y los textos de las 4 escenas. La coreografía no se toca: se acomoda sola.
+Editas **un archivo**: `film.html`. Cambias formato, colores, héroe, escenario, las 3 tarjetas y los textos de las 4 escenas. La coreografía no se toca: se acomoda sola.
 
 ## Pasos
 1. Cambia **todo** lo del ejemplo (Pastelería Luna, Horno, el pastel, el rodillo).
 2. `node tools/build.mjs --check` revisa en un segundo y dice qué falta y en qué renglón.
 3. `look` y míralo como lo vería un cliente.
+
+## Formato
+La primera línea de `film.html`: `format("vertical")` (1080×1920), `format("square")` (1080×1080) o `format("wide")` (1920×1080). Una vez y con comillas dobles. No muevas nada a mano: el cuarto es el mismo y el motor lo enmarca.
+- **vertical**: los titulares arriba del monitor; el cuarto llena la pantalla.
+- **square**: igual que el vertical, con el cuarto más chico y lo del escritorio abierto a los lados.
+- **wide**: los titulares a la izquierda y el monitor a la derecha. Los renglones caben hasta ~940 px: si el `--check` dice que no cabe, acórtalo.
+- La portada abre grande y al centro (es la miniatura) y a los 0.6 s cae a su lugar. Es igual en los tres.
+- Si piden cambiar el formato de un video ya hecho, no edites `format(...)`: usa la oferta de formato (lo cobra la persona con su botón).
 
 ## Guion
 - Las 4 escenas van en este orden y no se agregan otras: `portada` → `arregla` → `dia` → `cierre`. Cada una lleva `lines` (1 o 2 renglones cortos).

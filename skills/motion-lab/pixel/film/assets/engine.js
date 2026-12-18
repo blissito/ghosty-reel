@@ -26,6 +26,17 @@
   G.sprites = (o = {}) => { for (const [k, v] of Object.entries(o)) CUSTOM[k] = v; };
   G.scene = (id, o) => { if (scenes.some((s) => s.id === id)) problems.push(`el id de escena "${id}" está repetido`); scenes.push({ id, o: o || {} }); };
   const VOICE = (G.FILM_DATA && G.FILM_DATA.voice) || {};
+  // ───────── formato ─────────
+  // El cuarto (216×384) es siempre el mismo; cada formato es un lienzo de pixeles más grande o más ancho que lo enmarca.
+  // lx, ly: dónde cae el punto (0,0) del cuarto en el lienzo · k: pixeles de pantalla por pixel · head: la caja de los titulares
+  // (en pixeles de pantalla) · fs: tamaño de letra contra el vertical · pl, pr: cuánto se abren a los lados las cosas del escritorio.
+  const LAYOUTS = {
+    vertical: { cw: 216, ch: 384, k: 5, lx: 0, ly: 0, head: { x: 60, y: 176, w: 960, h: 256 }, fs: 1, pl: 0, pr: 0 },
+    square: { cw: 360, ch: 360, k: 3, lx: 72, ly: -10, head: { x: 60, y: 22, w: 960, h: 206 }, fs: 1, pl: -58, pr: 58 },
+    wide: { cw: 480, ch: 270, k: 4, lx: 252, ly: -86, head: { x: 60, y: 180, w: 940, h: 600 }, fs: 1, pl: -244, pr: 0 },
+  };
+  let SHAPE = "vertical", shapeSet = false;
+  G.format = (s) => { if (shapeSet) problems.push("format(...) va una sola vez"); shapeSet = true; if (!LAYOUTS[s]) problems.push(`format("${s}") no existe; usa "vertical", "square" o "wide"`); else SHAPE = s; };
 
   // ───────── letras 5×7 del lienzo ─────────
   const F = G.PX_FONT, ICONS = G.PX_ICONS;
@@ -41,13 +52,13 @@
   // ───────── el guion en el tiempo ─────────
   // Los segundos son los del short original (14 s). at() recorre lo que va después de cada pausa:
   // d0 alarga la portada (antes de que entre el héroe), d1 la reparación (en la tarjeta 2, con saltitos), d2 el día y d3 el cierre.
-  function score(D) {
+  function score(D, enter = -24) {
     const { d0 = 0, d1 = 0, d2 = 0, d3 = 0 } = D || {};
     const at = (x) => (x < 1.6 ? x : x < 5 ? x + d0 : x + d0 + d1);
     const BITE = { a: .35, b: .75, c: 1.15 }, HIT = { a: at(2.95), b: at(4.2), c: at(7.02) }, FIX = { a: at(3.1), b: at(4.32), c: at(7.16) };
     const fixAt = at(2.05), dayAt = at(7.34), ctaAt = at(10.1) + d2, END = +(ctaAt + 3.9 + d3).toFixed(3);
     // pies del héroe: [t0, t1, x0, y0, x1, y1, altura del arco, curva]
-    const MOVES = [[1.7, 2.3, -24, 128, 38, 150, 16], [2.84, 2.95, 38, 150, 45, 150, 0], [3.4, 4.2, 45, 150, 160, 166, 42], [4.2, 4.95, 160, 166, 146, 196, 34],
+    const MOVES = [[1.7, 2.3, enter, 128, 38, 150, 16], [2.84, 2.95, 38, 150, 45, 150, 0], [3.4, 4.2, 45, 150, 160, 166, 42], [4.2, 4.95, 160, 166, 146, 196, 34],
       [5.72, 6.4, 146, 196, 108, 152, 14, "rise"], [6.82, 7.02, 108, 152, 108, 192, 0, "drop"], [7.1, 7.95, 108, 192, 108, 250, 44]].map(([a, b, ...r]) => [at(a), at(b), ...r]);
     const body = [[2.3, -5], [2.84, 3], [3.28, -3], [3.4, 7], [4.2, 7], [4.95, -5], [5.55, -4], [5.72, 8], [6.82, 6], [7.02, -7], [7.95, -5]].map(([t, v]) => [at(t), v]);
     const cardA = [[BITE.a, 45], [at(2.3), 85], [HIT.a, 30], [at(3.4), 60], [FIX.a, -55]], cardB = [[BITE.b, 45], [HIT.b, 120], [at(4.95), 60], [at(5.72), 50]], cardC = [[BITE.c, 60], [HIT.c, 230], [at(7.95), 45]];
@@ -98,12 +109,12 @@
       const L = o.lines; if (!Array.isArray(L) || L.length < 1 || L.length > 2 || L.some((x) => typeof x !== "string" || !x.trim())) { fail("lines: 1 o 2 renglones de texto"); continue; }
       if (T === "cierre" && (typeof o.url !== "string" || !o.url.trim() || o.url.length > 32)) fail("url: lo que se puede hacer o a dónde ir (máx. 32 letras): «Pide en pasteleriaflor.mx»");
       // tamaño: el de la casa; si un renglón no cabe en 960 px, se achica hasta 80 %; más, es problema
-      const base = SIZE[T], big = T === "cierre" ? 78 : base, widest = Math.max(...L.map((x) => textWidth(x, base) / 960), T === "cierre" ? textWidth(o.url || "", big) / 960 : 0);
-      s.size = widest > 1 ? Math.floor(base / widest) : base; s.big = widest > 1 ? Math.floor(big / widest) : big;
+      const LY = LAYOUTS[SHAPE], base = Math.round(SIZE[T] * LY.fs), big = Math.round((T === "cierre" ? 78 : SIZE[T]) * LY.fs), widest = Math.max(...L.map((x) => textWidth(x, base) / LY.head.w), T === "cierre" ? textWidth(o.url || "", big) / LY.head.w : 0);
+      s.size = widest > 1 ? Math.floor(base / widest) : base; s.big = widest > 1 ? Math.floor(big / widest) : big; s.widest = widest;
       if (widest > 1.25) fail(`un renglón no cabe (${Math.round(widest * 100)} % del ancho): acórtalo o pártelo en 2`);
       const extra = o.extra ?? 0; if (!(Number.isFinite(extra) && extra >= 0 && extra <= 4)) fail("extra: segundos de más, de 0 a 4");
       const v = o.voice && VOICE[o.voice]; if (o.voice && !v) fail(`voice: "${o.voice}" no está en lines.json`);
-      D[keys[T]] = Math.max(extra, v ? v.seconds + lead[T] + .35 - room[T] : 0);
+      D[keys[T]] = Math.max(extra, v ? v.seconds + lead[T] + .35 - room[T] : 0, T === "portada" ? .5 : 0);
       if (D[keys[T]] > 4) fail(`la voz dura ${v.seconds.toFixed(1)} s y aquí caben ${(room[T] + 4 - .5).toFixed(1)}: acorta la frase`);
       s.voiceSeconds = v ? v.seconds : 0; s.lead = lead[T];
     }
@@ -138,17 +149,19 @@
     const sc = score(D), starts = { portada: 0, arregla: sc.fixAt, dia: sc.dayAt, cierre: sc.ctaAt }, ends = { portada: sc.fixAt, arregla: sc.dayAt, dia: sc.ctaAt, cierre: sc.END };
     const list = scenes.map((s) => ({ id: s.id, type: s.o.type, label: s.o.label || s.id, start: +(starts[s.o.type] ?? 0).toFixed(3), next: +(ends[s.o.type] ?? 0).toFixed(3), voice: s.o.voice || null, voiceAt: +((starts[s.o.type] ?? 0) + (s.lead || 0)).toFixed(3) }));
     list.forEach((s) => (s.voiceEnd = s.voice && VOICE[s.voice] ? +(s.voiceAt + VOICE[s.voice].seconds).toFixed(3) : s.voiceAt));
-    PLAN = { seconds: sc.END, D, problems, warnings, cues: sc.cues.filter((c) => c.t < sc.END), music: sc.music, scenes: list };
+    const LY = LAYOUTS[SHAPE];
+    PLAN = { seconds: sc.END, D, problems, warnings, cues: sc.cues.filter((c) => c.t < sc.END), music: sc.music, scenes: list, shape: SHAPE, width: LY.cw * LY.k, height: LY.ch * LY.k };
     return PLAN;
   }
 
   // ───────── en el navegador ─────────
   function finish() {
     const P = plan(); if (problems.length) throw new Error(problems.join("\n"));
-    const sc = score(P.D), T = sc.END, { at, BITE, HIT, FIX } = sc, root = document.getElementById("root");
-    root.innerHTML = `<div id="scene" class="clip" data-start="0" data-duration="${T}" data-track-index="0" data-track-kind="graphics" data-layout-allow-overflow data-layout-allow-overlap><canvas id="px" width="216" height="384"></canvas></div>`;
+    const LY = LAYOUTS[SHAPE], CW = LY.cw, CH = LY.ch, LX = LY.lx, LYo = LY.ly, SW = CW * LY.k, SH = CH * LY.k;
+    const sc = score(P.D, -24 - LX), T = sc.END, { at, BITE, HIT, FIX } = sc, root = document.getElementById("root");
+    root.innerHTML = `<div id="scene" class="clip" data-start="0" data-duration="${T}" data-track-index="0" data-track-kind="graphics" data-layout-allow-overflow data-layout-allow-overlap style="width:${SW}px;height:${SH}px"><canvas id="px" width="${CW}" height="${CH}" style="width:${SW}px;height:${SH}px"></canvas><div class="veil"></div></div>`;
     const stage = document.getElementById("scene"), esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const ctx = document.getElementById("px").getContext("2d"), img = ctx.createImageData(W, H), buf = img.data;
+    const ctx = document.getElementById("px").getContext("2d"), img = ctx.createImageData(CW, CH), buf = img.data;
     const memo = {}, col = (h) => memo[h] || (memo[h] = hx(h)), G0 = G.GHOSTY;
 
     // ───────── resortes (pixel-springs, sin cambios) ─────────
@@ -202,17 +215,24 @@
     const heads = scenes.map((s) => {
       const el = document.createElement("div"), [a, b] = win[s.o.type], day = s.o.type === "dia" || s.o.type === "cierre";
       el.className = "head" + (day ? " day" : ""); el.style.fontSize = s.size + "px";
+      Object.assign(el.style, { left: LY.head.x + "px", top: LY.head.y + "px", width: LY.head.w + "px", height: LY.head.h + "px" });
       el.innerHTML = s.o.lines.map(esc).join("<br />") + (s.o.type === "cierre" ? `<b style="font-size:${s.big}px">${esc(s.o.url)}</b>` : ""); stage.appendChild(el);
-      return [el, a, b, spring(420, 17, (t) => (t >= a ? 1 : 0), [], a === 0 ? 1 : 0)];
+      return [el, a, b, spring(420, 17, (t) => (t >= a ? 1 : 0), [], a === 0 ? 1 : 0), s];
     });
+    // Portada (regla de la casa): el cuadro 0 es la miniatura. La pregunta sale grande, sola y al centro sobre el cuarto
+    // oscurecido; a los .62 s cae a su lugar de título con un resorte y el cuarto se aclara. El rebote es de tamaño, nunca de
+    // lugar: si se pasara de su caja, en el cuadrado se cortaría arriba.
+    const COVER = .62, cover = spring(300, 15, (t) => (t >= COVER ? 1 : 0), [], 0), veil = stage.querySelector(".veil");
+    const coverZoom = (s) => clamp(.9 * SW / (Math.max(.3, Math.min(1, s.widest || 1)) * LY.head.w), 1, 1.6);
+    const coverDy = (SH / 2) - (LY.head.y + LY.head.h / 2), coverDx = (SW / 2) - (LY.head.x + LY.head.w / 2);
     const R0 = document.documentElement.style; R0.setProperty("--night", C.night); R0.setProperty("--ink", C.ink); R0.setProperty("--link", C.link);
 
     // ───────── pincel ─────────
     let OX = 0, OY = 0, R = -1;
     const lit = (x, y) => R > 0 && Math.hypot(x - 108, (y - 238) * .92) < R;
     function px(x, y, c, a = 1) {
-      x = Math.round(x + OX); y = Math.round(y + OY); if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
-      const i = (y * W + x) * 4, q = col(c); for (let k = 0; k < 3; k++) buf[i + k] = a >= 1 ? q[k] : buf[i + k] + (q[k] - buf[i + k]) * a;
+      x = Math.round(x + OX + LX); y = Math.round(y + OY + LYo); if (x < 0 || y < 0 || x >= CW || y >= CH || a <= 0) return;
+      const i = (y * CW + x) * 4, q = col(c); for (let k = 0; k < 3; k++) buf[i + k] = a >= 1 ? q[k] : buf[i + k] + (q[k] - buf[i + k]) * a;
     }
     function box(x, y, w, h, n, d = n, round = 0) {
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -221,7 +241,8 @@
       }
     }
     const disc = (x, y, r, c, a) => { for (let j = -Math.ceil(r); j <= r; j++) for (let i = -Math.ceil(r); i <= r; i++) if (i * i + j * j <= r * r + .3) px(x + i, y + j, c, a); };
-    const mask = new Int32Array(W * H); let stamp = 0;
+    const mask = new Int32Array(CW * CH); let stamp = 0;
+    const inC = (X, Y) => X + LX >= 0 && Y + LYo >= 0 && X + LX < CW && Y + LYo < CH, mi = (X, Y) => (Y + LYo) * CW + X + LX;
     function sprite(S, M, x, y, o = {}) {
       const { ox = S[0].length / 2, oy = S.length / 2, rot = 0, sx = 1, sy = 1, flip = 1, shear = 0, flat = null, alpha = 1, outline = true } = o;
       const w = S[0].length, h = S.length, Q = Math.ceil(Math.hypot(w, h) * Math.max(sx, sy)) + 3, ca = Math.cos(rot), sa = Math.sin(rot), pts = []; stamp++;
@@ -229,9 +250,9 @@
       for (let j = -Q; j <= Q; j++) for (let i = -Q; i <= Q; i++) {
         const X = bx + i, Y = by + j, dx = i + .0001, dy = j + .0001; let u = ca * dx + sa * dy, v = (-sa * dx + ca * dy) / sy; u = ((u + shear * v) / sx) * flip;
         const a = Math.floor(u + ox), b = Math.floor(v + oy); if (a < 0 || b < 0 || a >= w || b >= h || S[b][a] === ".") continue;
-        pts.push(X, Y, S[b][a]); if (X >= 0 && Y >= 0 && X < W && Y < H) mask[Y * W + X] = stamp;
+        pts.push(X, Y, S[b][a]); if (inC(X, Y)) mask[mi(X, Y)] = stamp;
       }
-      if (outline) for (let k = 0; k < pts.length; k += 3) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = pts[k] + a, Y = pts[k + 1] + b; if (X >= 0 && Y >= 0 && X < W && Y < H && mask[Y * W + X] !== stamp) px(X, Y, INK, alpha); }
+      if (outline) for (let k = 0; k < pts.length; k += 3) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = pts[k] + a, Y = pts[k + 1] + b; if (inC(X, Y) && mask[mi(X, Y)] !== stamp) px(X, Y, INK, alpha); }
       for (let k = 0; k < pts.length; k += 3) px(pts[k], pts[k + 1], flat || M[pts[k + 2]], alpha);
     }
 
@@ -320,7 +341,7 @@
     boom(HIT.b, 160, 190, 26, 130, SPARK); boom(HIT.b + .1, 160, 190, 34, 120, RED, { life: .7 }); boom(FIX.b, 161, 210, 18, 90, FIXC);
     boom(HIT.c, 108, 236, 50, 220, SPARK, { life: .7 }); boom(HIT.c + .09, 108, 236, 90, 210, RED, { life: 1 }); boom(FIX.c, 108, 262, 30, 150, FIXC, { life: .7 });
     sc.lands.forEach(([t, x, y], i) => boom(t, x, y, i < 3 ? 8 : 5, i < 3 ? 45 : 32, ["#dfe3f5", "#aeb6dc"], { g: 20, life: .3 }));
-    emit(70, (r) => ({ t: at(7.3) + r(1) * 1.1, x: 10 + r(2) * 196, y: -6 - r(3) * 20, vx: (r(4) - .5) * 26, vy: 46 + r(5) * 40, k: .12, g: 14, life: 3.6, size: 2, flut: r(6) * 9, c: ["#9a99ea", "#c9f56b", "#ffd95a", "#7fd6c8", "#ff8f8f", C.main][Math.floor(r(7) * 6)] }));
+    emit(Math.round(70 * CW / 216), (r) => ({ t: at(7.3) + r(1) * 1.1, x: -LX + 10 + r(2) * (CW - 20), y: -LYo - 6 - r(3) * 20, vx: (r(4) - .5) * 26, vy: 46 + r(5) * 40, k: .12, g: 14, life: 3.6, size: 2, flut: r(6) * 9, c: ["#9a99ea", "#c9f56b", "#ffd95a", "#7fd6c8", "#ff8f8f", C.main][Math.floor(r(7) * 6)] }));
     function particles(t) {
       for (const p of PARTS) { const u = t - p.t; if (u < 0 || u > p.life) continue; const e = (1 - Math.exp(-p.k * u)) / p.k, x = p.x + p.vx * e + (p.flut ? Math.sin(u * 5 + p.flut) * 5 : 0), y = p.y + p.vy * e + .5 * p.g * u * u, s = u > p.life * .7 ? 1 : p.size; for (let j = 0; j < s; j++) for (let i = 0; i < (p.flut && Math.sin(u * 9 + p.flut) > 0 ? 1 : s); i++) px(x + i, y + j, p.c); }
     }
@@ -339,20 +360,22 @@
     const DK = { topD: mix(C.desk, "#ffffff", .22), topN: nd, grainD: mix(C.desk, "#000000", .08), grainN: mix(nd, "#000000", .2), bodyD: C.desk, bodyN: mix(nd, "#000000", .08), edgeD: mix(C.desk, "#000000", .32), edgeN: mix(nd, "#000000", .38), frontD: mix(C.desk, "#000000", .18), frontN: mix(nd, "#000000", .3) };
     const nightOf = (c) => memo["n" + c] || (memo["n" + c] = mix(mix(c, "#6c74b0", .62), C.night, .3));
     function prop(name, side, t) {
-      if (name === "mug") { const x = side < 0 ? 16 : 180; box(x, 330, 16, 15, "#59608f", "#ee7a5c", 1); box(x + 16, 333, 4, 2, "#59608f", "#ee7a5c"); box(x + 19, 335, 2, 5, "#59608f", "#ee7a5c"); box(x + 16, 340, 4, 2, "#59608f", "#ee7a5c"); box(x + 1, 330, 14, 2, "#3c3350", "#6b3d22");
+      const sh = side < 0 ? LY.pl : LY.pr;
+      if (name === "mug") { const x = (side < 0 ? 16 : 180) + sh; box(x, 330, 16, 15, "#59608f", "#ee7a5c", 1); box(x + 16, 333, 4, 2, "#59608f", "#ee7a5c"); box(x + 19, 335, 2, 5, "#59608f", "#ee7a5c"); box(x + 16, 340, 4, 2, "#59608f", "#ee7a5c"); box(x + 1, 330, 14, 2, "#3c3350", "#6b3d22");
         for (let k = 0; k < 2; k++) for (let j = 0; j < 12; j++) px(x + 5 + k * 6 + Math.sin(j * .6 + t * 3 + k) * 1.6, 327 - j, "#ffffff", .34 * (1 - j / 12)); return; }
-      if (name === "plant") { const cx = side < 0 ? 26 : 190, sway = Math.sin(t * 1.5) * .8; for (const [a, l] of [[-1.15, 17], [-.6, 23], [0, 26], [.55, 22], [1.1, 16]]) for (let r = 0; r < l; r++) { const an = a * (.5 + r / l * .7), X = cx + Math.sin(an) * r + sway * r / l, Y = 332 - Math.cos(an) * r, w = Math.sin((r / l) * Math.PI) * 2.6; for (let k = -w; k <= w; k++) px(X + k, Y, lit(X, Y) ? (k < 0 ? "#63b55a" : "#45934a") : k < 0 ? "#2f5a5c" : "#24474f"); }
+      if (name === "plant") { const cx = (side < 0 ? 26 : 190) + sh, sway = Math.sin(t * 1.5) * .8; for (const [a, l] of [[-1.15, 17], [-.6, 23], [0, 26], [.55, 22], [1.1, 16]]) for (let r = 0; r < l; r++) { const an = a * (.5 + r / l * .7), X = cx + Math.sin(an) * r + sway * r / l, Y = 332 - Math.cos(an) * r, w = Math.sin((r / l) * Math.PI) * 2.6; for (let k = -w; k <= w; k++) px(X + k, Y, lit(X, Y) ? (k < 0 ? "#63b55a" : "#45934a") : k < 0 ? "#2f5a5c" : "#24474f"); }
         box(cx - 9, 331, 18, 15, "#4a3a5a", "#d5673f", 1); box(cx - 11, 330, 22, 4, "#5a4769", "#e98255"); return; }
-      const S = look(name, "prop"), w = S.rows[0].length, h = S.rows.length, x0 = side < 0 ? 15 : 201 - w, y0 = 346 - h;
+      const S = look(name, "prop"), w = S.rows[0].length, h = S.rows.length, x0 = (side < 0 ? 15 : 201 - w) + sh, y0 = 346 - h;
       // lo que cuelga arriba se mece un poquito
       S.rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === ".") return; const sw = j < h * .35 ? Math.round(Math.sin(t * 1.6 + i * .2) * .6 * (1 - j / (h * .35))) : 0, X = x0 + i + sw, Y = y0 + j, c = S.colors[ch]; px(X, Y, lit(X, Y) ? c : nightOf(c)); }));
     }
     function room(t) {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const L = lit(x, y); let c;
-        if (y < 326) { const s = (Math.floor(x / 18) & 1); c = (L ? dW : nW)[s]; if (L && y > 4 && ((x + y * .62 + 14) % 118) < 46) c = dHi[s]; if (y >= 322) c = L ? base[0] : base[1]; }
-        else { const d = y - 326; c = d < 2 ? (L ? DK.topD : DK.topN) : d < 34 ? (L ? (((x * 3 + d * 41) % 97) < 5 ? DK.grainD : DK.bodyD) : (((x * 3 + d * 41) % 97) < 5 ? DK.grainN : DK.bodyN)) : d < 37 ? (L ? DK.edgeD : DK.edgeN) : L ? DK.frontD : DK.frontN; }
-        const i = (y * W + x) * 4, q = col(c); buf[i] = q[0]; buf[i + 1] = q[1]; buf[i + 2] = q[2]; buf[i + 3] = 255;
+      const md = (v, m) => ((v % m) + m) % m;
+      for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+        const x = cx - LX, y = cy - LYo, L = lit(x, y); let c;
+        if (y < 326) { const s = (Math.floor(x / 18) & 1); c = (L ? dW : nW)[s]; if (L && y > 4 && md(x + y * .62 + 14, 118) < 46) c = dHi[s]; if (y >= 322) c = L ? base[0] : base[1]; }
+        else { const d = y - 326; c = d < 2 ? (L ? DK.topD : DK.topN) : d < 34 ? (L ? (md(x * 3 + d * 41, 97) < 5 ? DK.grainD : DK.bodyD) : (md(x * 3 + d * 41, 97) < 5 ? DK.grainN : DK.bodyN)) : d < 37 ? (L ? DK.edgeD : DK.edgeN) : L ? DK.frontD : DK.frontN; }
+        const i = (cy * CW + cx) * 4, q = col(c); buf[i] = q[0]; buf[i + 1] = q[1]; buf[i + 2] = q[2]; buf[i + 3] = 255;
       }
       prop(PLACE.left, -1, t); prop(PLACE.right, 1, t);
       box(60, 342, 96, 15, "#4b5280", "#f3efe6", 1); for (let r = 0; r < 3; r++) for (let k = 0; k < 14; k++) box(64 + k * 6.3, 344 + r * 4, 5, 3, "#343a61", "#cfc8d8");
@@ -408,16 +431,21 @@
       sprite(S, WM, x, cy, { rot, sx: z * (1 + s), sy: z / (1 + s) });
     }
 
+    const RMAX = Math.max(330, 1.35 * Math.max(...[[0, 0], [CW, 0], [0, CH], [CW, CH]].map(([x, y]) => Math.hypot(x - LX - 108, (y - LYo - 238) * .92))));
     function renderAt(t) {
       t = clamp(t, 0, T - 1e-4);
-      R = t < HIT.c + .06 ? -1 : 330 * (1 - Math.exp(-4.2 * (t - HIT.c - .06)));
+      R = t < HIT.c + .06 ? -1 : RMAX * (1 - Math.exp(-4.2 * (t - HIT.c - .06)));
       OX = OY = 0; room(t); OX = shakeX(t) * .9; OY = shakeY(t) * .9; monitor();
       card(A, cardA(t), CARDS[0], t, BITE.a, FIX.a, popA); card(B, cardB(t), CARDS[1], t, BITE.b, FIX.b, popB); card(Cc, cardC(t), CARDS[2], t, BITE.c, FIX.c, popC, true);
       bugs(t); (CAST.ghosty ? ghosty : hero)(t);
       crescent(t, at(2.91), 58, 136, 32, 16); burst(t, HIT.a, 80, 143, .9); burst(t, HIT.b, 160, 184, 1.1); burst(t, HIT.c, 108, 232, 2.1); puffs(t);
-      if (R > 0 && R < 250) for (let a = 0; a < TAU; a += .004) { px(108 + Math.cos(a) * R, 238 + Math.sin(a) * R / .92, "#fdffd6"); px(108 + Math.cos(a) * (R - 1), 238 + Math.sin(a) * (R - 1) / .92, "#c9f56b"); }
+      if (R > 0 && R < RMAX * .76) for (let a = 0; a < TAU; a += Math.min(.004, .7 / R)) { px(108 + Math.cos(a) * R, 238 + Math.sin(a) * R / .92, "#fdffd6"); px(108 + Math.cos(a) * (R - 1), 238 + Math.sin(a) * (R - 1) / .92, "#c9f56b"); }
       particles(t); OX = OY = 0; ctx.putImageData(img, 0, 0);
-      heads.forEach(([el, a, b, sp]) => { const on = t >= a && t < b; el.style.opacity = on ? 1 : 0; if (on) el.style.transform = `scale(${(.72 + .28 * sp(t)).toFixed(4)})`; });
+      const u = cover(t);
+      veil.style.opacity = (.74 * clamp(1 - u * 1.15)).toFixed(4);
+      heads.forEach(([el, a, b, sp, s]) => { const on = t >= a && t < b; el.style.opacity = on ? 1 : 0; if (!on) return;
+        if (s.o.type === "portada") { const z = 1 + (coverZoom(s) - 1) * (1 - u); const m = Math.max(0, 1 - u); el.style.transform = `translate(${(coverDx * m).toFixed(2)}px, ${(coverDy * m).toFixed(2)}px) scale(${z.toFixed(4)})`; }
+        else el.style.transform = `scale(${(.72 + .28 * sp(t)).toFixed(4)})`; });
     }
 
     const clock = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; renderAt(v); } }, tl = gsap.timeline({ paused: true });
