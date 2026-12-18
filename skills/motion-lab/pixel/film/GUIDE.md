@@ -49,8 +49,9 @@ Los que descomponen los datos: dos chicos y un jefe grande. Van en el mismo `cas
 ## Dibujos propios (`sprites`)
 Si falta un objeto, dibújalo en pixeles (la «cabeza», lo que pega, a la izquierda):
 ```js
-sprites({ comb: { rows: ["kkkkkkkkkkkkkkkkkkkk", "k.k.k.k.kkkkkkkkkkkk", "k.k.k.k.k..........."], colors: { k: "#6b3d22" } } });
+sprites({ comb: { name: "el peine", rows: ["kkkkkkkkkkkkkkkkkkkk", "k.k.k.k.kkkkkkkkkkkk", "k.k.k.k.k..........."], colors: { k: "#6b3d22" } } });
 ```
+`name` es cómo se llama en español, con su artículo: es lo que lee la persona cuando lo señala en el video.
 Herramienta o héroe-objeto hasta 26×12; héroe personaje hasta 28×30; escritorio hasta 22×26; icono hasta 9×9. Úsalo por su nombre en `hero`, `tool`, `enemy`, `left`, `right` o `icon`.
 
 ## Colores

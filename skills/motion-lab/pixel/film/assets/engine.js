@@ -234,9 +234,13 @@
 
     // ───────── pincel ─────────
     let OX = 0, OY = 0, R = -1;
+    // Señalar (player.js): al preguntar qué hay en el cuadro, cada pieza graba la caja de los pixeles que pinta
+    let REC = null, HITS = [];
+    const mark = (name, fn) => { if (!REC) return fn(); const b = [Infinity, Infinity, -Infinity, -Infinity]; REC.push(b); try { fn(); } finally { REC.splice(REC.indexOf(b), 1); } if (name && b[2] >= b[0]) HITS.push({ kind: "pieza", name, box: b }); };
     const lit = (x, y) => R > 0 && Math.hypot(x - 108, (y - 238) * .92) < R;
     function px(x, y, c, a = 1) {
       x = Math.round(x + OX + LX); y = Math.round(y + OY + LYo); if (x < 0 || y < 0 || x >= CW || y >= CH || a <= 0) return;
+      if (REC) for (const b of REC) { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; }
       const i = (y * CW + x) * 4, q = col(c); for (let k = 0; k < 3; k++) buf[i + k] = a >= 1 ? q[k] : buf[i + k] + (q[k] - buf[i + k]) * a;
     }
     function box(x, y, w, h, n, d = n, round = 0) {
@@ -282,6 +286,13 @@
       const rowsOn = S.map((r, j) => (r[a] !== "." ? j : -1)).filter((j) => j >= 0), top = rowsOn[0], bot = rowsOn[rowsOn.length - 1]; if (bot - top < 6) return S;
       return S.map((r, j) => (j === top + 2 || j === top + 3 || j === bot - 3 || j === bot - 2) ? r.slice(0, a) + "@".repeat(n) + r.slice(a + n) : r); };
     const HERO_OPEN = withEyes(WRENCH, 2), HERO_BLINK = withEyes(WRENCH, 1);
+    // Cómo se llama cada dibujo en español (al señalarlo se dice «la taza», no «mug»). Uno propio dice el suyo con `name`
+    const ES = { mug: "la taza", plant: "la planta", cake: "el pastel", cupcakes: "los panquecitos", flowers: "las flores", books: "los libros", bag: "la bolsa", toolbox: "la caja de herramientas", bowl: "el tazón",
+      rollingpin: "el rodillo", broom: "la escoba", hammer: "el martillo", wrench: "la llave", whisk: "el batidor", spatula: "la espátula", toothbrush: "el cepillo de dientes", pencil: "el lápiz",
+      bug: "el bicho", robot: "el robot", rat: "la rata", virus: "el virus", drop: "la gota" };
+    const ROLE = { prop: "el adorno del escritorio", hero: "el héroe", tool: "la herramienta", enemy: "el malo" };
+    const nameOf = (id, role) => (CUSTOM[id] && typeof CUSTOM[id].name === "string" && CUSTOM[id].name) || ES[id] || ROLE[role];
+    const toolName = nameOf(CAST.ghosty || CHAR ? CAST.tool || "wrench" : CAST.hero, CAST.ghosty || CHAR ? "tool" : "hero");
     function makeBug(w, h) {
       const S = []; for (let y = 0; y < h; y++) { let r = ""; for (let x = 0; x < w; x++) {
         const bx = (x - w * .58) / (w * .41), by = (y - h * .95) / (h * .93), hx2 = (x - w * .17) / (w * .17), hy = (y - h * .66) / (h * .33), s = bx * bx + by * by, e = hx2 * hx2 + hy * hy; let c = ".";
@@ -337,6 +348,7 @@
       const lift = !rot && (FLOAT || !LEGS) ? h * .2 + Math.sin(t * 4.2 * walk) * h * .06 : 0;
       sprite(S, FM, x, y - (rot ? h / 2 : h * .17) - lift, { ox: S[0].length / 2, oy: rot ? S.length / 2 : S.length, flip, sx, sy, flat, rot });
     }
+    const bugMarked = (S, ...a) => mark(S === BOSS ? nameOf(foeName, "enemy") + " grande" : nameOf(foeName, "enemy"), () => bug(S, ...a));
 
     // ───────── partículas ─────────
     const PARTS = []; let seed = 0;
@@ -383,8 +395,8 @@
         else { const d = y - 326; c = d < 2 ? (L ? DK.topD : DK.topN) : d < 34 ? (L ? (md(x * 3 + d * 41, 97) < 5 ? DK.grainD : DK.bodyD) : (md(x * 3 + d * 41, 97) < 5 ? DK.grainN : DK.bodyN)) : d < 37 ? (L ? DK.edgeD : DK.edgeN) : L ? DK.frontD : DK.frontN; }
         const i = (cy * CW + cx) * 4, q = col(c); buf[i] = q[0]; buf[i + 1] = q[1]; buf[i + 2] = q[2]; buf[i + 3] = 255;
       }
-      prop(PLACE.left, -1, t); prop(PLACE.right, 1, t);
-      box(60, 342, 96, 15, "#4b5280", "#f3efe6", 1); for (let r = 0; r < 3; r++) for (let k = 0; k < 14; k++) box(64 + k * 6.3, 344 + r * 4, 5, 3, "#343a61", "#cfc8d8");
+      mark(nameOf(PLACE.left, "prop"), () => prop(PLACE.left, -1, t)); mark(nameOf(PLACE.right, "prop"), () => prop(PLACE.right, 1, t));
+      mark("el teclado", () => { box(60, 342, 96, 15, "#4b5280", "#f3efe6", 1); for (let r = 0; r < 3; r++) for (let k = 0; k < 14; k++) box(64 + k * 6.3, 344 + r * 4, 5, 3, "#343a61", "#cfc8d8"); });
     }
     const barN = mix(C.main, C.night, .7);
     function monitor() {
@@ -410,10 +422,10 @@
     // ───────── bichos ─────────
     function bugs(t) {
       const flash = (h) => (t >= h && t < h + .09 ? "#fff4ee" : null);
-      if (t < HIT.a + .09) { const w = Math.sin(t * 2.1), scared = t > at(2.3); bug(SMALL, scared ? 77 : 70 + w * 8, A.y + cardA(t), t, { flip: scared || Math.cos(t * 2.1) < 0 ? 1 : -1, flat: flash(HIT.a), walk: scared ? 2 : 1 }); }
-      else if (t < at(3.42)) { const u = (t - HIT.a - .09) / .38; bug(SMALL, lerp(77, 170, u), lerp(150, 118, u) - 60 * u * (1 - u), t, { rot: .01 + u * 15 }); }
-      if (t < HIT.b + .1) { const w = Math.sin(t * 1.7 + 1), q = t >= HIT.b ? 1 : 0; bug(SMALL, t > at(3.4) ? 160 : 161 + w * 11, B.y + cardB(t), t, { flip: Math.cos(t * 1.7 + 1) < 0 ? 1 : -1, flat: flash(HIT.b), sy: q ? .45 : 1, sx: q ? 1.35 : 1 }); }
-      if (t < HIT.c + .1) { const s = bossS(t), q = t >= HIT.c ? 1 : 0, br = Math.sin(t * 5) * .03; bug(BOSS, 108 + (t > at(5.15) && t < at(5.5) ? Math.sin(t * 90) * 1.3 : 0), Cc.y + cardC(t), t, { sx: q ? 1.3 : 1 - s * .5 + br, sy: q ? .5 : 1 + s + br, flat: flash(HIT.c), walk: .6 }); }
+      if (t < HIT.a + .09) { const w = Math.sin(t * 2.1), scared = t > at(2.3); bugMarked(SMALL, scared ? 77 : 70 + w * 8, A.y + cardA(t), t, { flip: scared || Math.cos(t * 2.1) < 0 ? 1 : -1, flat: flash(HIT.a), walk: scared ? 2 : 1 }); }
+      else if (t < at(3.42)) { const u = (t - HIT.a - .09) / .38; bugMarked(SMALL, lerp(77, 170, u), lerp(150, 118, u) - 60 * u * (1 - u), t, { rot: .01 + u * 15 }); }
+      if (t < HIT.b + .1) { const w = Math.sin(t * 1.7 + 1), q = t >= HIT.b ? 1 : 0; bugMarked(SMALL, t > at(3.4) ? 160 : 161 + w * 11, B.y + cardB(t), t, { flip: Math.cos(t * 1.7 + 1) < 0 ? 1 : -1, flat: flash(HIT.b), sy: q ? .45 : 1, sx: q ? 1.35 : 1 }); }
+      if (t < HIT.c + .1) { const s = bossS(t), q = t >= HIT.c ? 1 : 0, br = Math.sin(t * 5) * .03; bugMarked(BOSS, 108 + (t > at(5.15) && t < at(5.5) ? Math.sin(t * 90) * 1.3 : 0), Cc.y + cardC(t), t, { sx: q ? 1.3 : 1 - s * .5 + br, sy: q ? .5 : 1 + s + br, flat: flash(HIT.c), walk: .6 }); }
     }
     const FLASHPUFF = [[HIT.a + .02, 78, 143, 9], [at(3.42), 170, 110, 9], [HIT.b + .08, 160, 190, 11], [HIT.c + .08, 108, 236, 23]];
     function puffs(t) {
@@ -426,24 +438,24 @@
       if (t < at(1.7)) return; const [x, y0] = feet(t), y = y0 + standDy(t, x, y0);
       const s = clamp(body(t), -.2, .2), S = sc.happy.some(([a, b]) => t >= a && t < b) ? HAPPY : sc.blinks.some((b) => t >= b && t < b + .1) ? BLINK : G0;
       const hold = t >= at(6.74) && t < at(7.12), hidden = t >= at(2.9) && t < at(3.06);
-      if (!hidden) { const X = tx(t), Y = ty(t), z = tz(t); if (t > at(6.82) && t < at(7.04)) for (let g = 1; g < 6; g++) sprite(WRENCH, WM, x, ty(t) - g * 5, { rot: ta(t), sx: z, sy: z, flat: "#c9f56b", alpha: .3 - g * .045, outline: false }); if (!hold) sprite(WRENCH, WM, X, Y, { rot: ta(t), sx: z, sy: z }); }
-      if (CHAR) sprite(CHAR_S, CHAR_M, x, y, { ox: CHAR_S[0].length / 2, oy: CHAR_S.length, sx: 1 / (1 + s), sy: 1 + s, flip: dirAt(t), shear: -tilt(t) });
-      else sprite(S, GM, x, y, { ox: 13, oy: 30, sx: 1 / (1 + s), sy: 1 + s, flip: dirAt(t), shear: -tilt(t) });
-      if (hold) sprite(WRENCH, WM, x, lerp(ty(t), y0 + 15, clamp((t - at(6.74)) / .08)), { rot: ta(t), sx: tz(t), sy: tz(t) });
+      if (!hidden) { const X = tx(t), Y = ty(t), z = tz(t); if (t > at(6.82) && t < at(7.04)) for (let g = 1; g < 6; g++) sprite(WRENCH, WM, x, ty(t) - g * 5, { rot: ta(t), sx: z, sy: z, flat: "#c9f56b", alpha: .3 - g * .045, outline: false }); if (!hold) mark(toolName, () => sprite(WRENCH, WM, X, Y, { rot: ta(t), sx: z, sy: z })); }
+      if (CHAR) mark(nameOf(CAST.hero, "hero"), () => sprite(CHAR_S, CHAR_M, x, y, { ox: CHAR_S[0].length / 2, oy: CHAR_S.length, sx: 1 / (1 + s), sy: 1 + s, flip: dirAt(t), shear: -tilt(t) }));
+      else mark("Ghosty", () => sprite(S, GM, x, y, { ox: 13, oy: 30, sx: 1 / (1 + s), sy: 1 + s, flip: dirAt(t), shear: -tilt(t) }));
+      if (hold) mark(toolName, () => sprite(WRENCH, WM, x, lerp(ty(t), y0 + 15, clamp((t - at(6.74)) / .08)), { rot: ta(t), sx: tz(t), sy: tz(t) }));
     }
     function hero(t) {
       if (t < at(1.7)) return; const [x, y0] = feet(t), y = y0 + standDy(t, x, y0), s = clamp(body(t), -.2, .2), z = tz(t), L = WRENCH[0].length;
       const rot = ha(t) + tilt(t) * 2.2, cy = y - (L / 2) * z * (1 + s) - 1, S = sc.blinks.some((b) => t >= b && t < b + .1) ? HERO_BLINK : HERO_OPEN;
       if (t > at(6.82) && t < at(7.04)) for (let g = 1; g < 6; g++) sprite(S, WM, x, cy - g * 5, { rot, sx: z * (1 + s), sy: z / (1 + s), flat: "#c9f56b", alpha: .3 - g * .045, outline: false });
-      sprite(S, WM, x, cy, { rot, sx: z * (1 + s), sy: z / (1 + s) });
+      mark(nameOf(CAST.hero, "hero"), () => sprite(S, WM, x, cy, { rot, sx: z * (1 + s), sy: z / (1 + s) }));
     }
 
     const RMAX = Math.max(330, 1.35 * Math.max(...[[0, 0], [CW, 0], [0, CH], [CW, CH]].map(([x, y]) => Math.hypot(x - LX - 108, (y - LYo - 238) * .92))));
     function renderAt(t) {
       t = clamp(t, 0, T - 1e-4);
       R = t < HIT.c + .06 ? -1 : RMAX * (1 - Math.exp(-4.2 * (t - HIT.c - .06)));
-      OX = OY = 0; room(t); OX = shakeX(t) * .9; OY = shakeY(t) * .9; monitor();
-      card(A, cardA(t), CARDS[0], t, BITE.a, FIX.a, popA); card(B, cardB(t), CARDS[1], t, BITE.b, FIX.b, popB); card(Cc, cardC(t), CARDS[2], t, BITE.c, FIX.c, popC, true);
+      OX = OY = 0; room(t); OX = shakeX(t) * .9; OY = shakeY(t) * .9; mark(`la pantalla «${PLACE.title}»`, monitor);
+      [[A, cardA, BITE.a, FIX.a, popA], [B, cardB, BITE.b, FIX.b, popB], [Cc, cardC, BITE.c, FIX.c, popC, true]].forEach(([c, dy, bite, fix, pop, big], i) => mark(`la tarjeta «${CARDS[i].label}»`, () => card(c, dy(t), CARDS[i], t, bite, fix, pop, big)));
       bugs(t); (CAST.ghosty || CHAR ? ghosty : hero)(t);
       crescent(t, at(2.91), 58, 136, 32, 16); burst(t, HIT.a, 80, 143, .9); burst(t, HIT.b, 160, 184, 1.1); burst(t, HIT.c, 108, 232, 2.1); puffs(t);
       if (R > 0 && R < RMAX * .76) for (let a = 0; a < TAU; a += Math.min(.004, .7 / R)) { px(108 + Math.cos(a) * R, 238 + Math.sin(a) * R / .92, "#fdffd6"); px(108 + Math.cos(a) * (R - 1), 238 + Math.sin(a) * (R - 1) / .92, "#c9f56b"); }
@@ -458,6 +470,10 @@
     const clock = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; renderAt(v); } }, tl = gsap.timeline({ paused: true });
     tl.fromTo(clock, { t: 0 }, { t: T, duration: T, ease: "none" }, 0);
     G.addEventListener("hf-seek", (e) => renderAt(e.detail.time)); renderAt(0);
+    // Qué hay en el cuadro de ahora, de lo más chico a lo más grande, en fracciones del cuadro y con su escena (para player.js)
+    const sceneAt = (t) => { const i = Math.max(0, heads.findIndex(([, a, b]) => t >= a && t < b)); return { n: i + 1, type: heads[i][4].o.type, label: heads[i][4].o.label || "" }; };
+    G.__hits = () => { const t = clock.t, sc = sceneAt(t); HITS = []; REC = []; try { renderAt(t); } finally { REC = null; }
+      return HITS.map((h) => ({ ...h, scene: sc, rect: [h.box[0] / CW, h.box[1] / CH, (h.box[2] - h.box[0] + 1) / CW, (h.box[3] - h.box[1] + 1) / CH] })).sort((a, b) => a.rect[2] * a.rect[3] - b.rect[2] * b.rect[3]); };
     G.__timelines = G.__timelines || {}; G.__timelines.main = tl;
   }
   G.Film = { plan, finish };
