@@ -1,6 +1,6 @@
 # pixel: cómo hacer el video
 
-Video vertical de 14 s en **pixel art** para un negocio al que algo se le descompone (pedidos, citas, ventas, inventario): de noche unos bichos descomponen tres datos del negocio, el héroe salta y los arregla golpe a golpe, una ola de luz vuelve todo de día y cierra con la acción. Música y efectos van solos; sin voz.
+Video vertical de 14 s en **pixel art** para un negocio al que algo se le descompone (pedidos, citas, ventas, inventario): de noche unos malos (bichos, robots, ratas… se escogen) descomponen tres datos del negocio, el héroe salta y los arregla golpe a golpe, una ola de luz vuelve todo de día y cierra con la acción. Música y efectos van solos; sin voz.
 
 Editas **un archivo**: `film.html`. Cambias colores, héroe, escenario, las 3 tarjetas y los textos de las 4 escenas. La coreografía no se toca: se acomoda sola.
 
@@ -31,12 +31,18 @@ Tres datos del negocio, en la pantalla: dos chicas y la grande al final. Cada un
 - `cast({ ghosty: true, tool: "wrench" })`: Ghosty con su herramienta flotando. **Sólo si lo piden** o si el que arregla es Ghosty. Nunca dibujes otro personaje.
 - Objetos: rollingpin broom hammer wrench whisk spatula toothbrush pencil.
 
+## Los malos (`enemy`)
+Los que descomponen los datos: dos chicos y un jefe grande. Van en el mismo `cast`: `cast({ ghosty: false, hero: "broom", enemy: "robot" })`.
+- Ya dibujados: `bug` (bicho, el de siempre) · `robot` · `rat` (rata) · `virus` · `drop` (gota, para fugas o humedad).
+- ¿Otro (cucaracha, polilla, nube de tormenta…)? Dibújalo en `sprites` con su nombre y úsalo en `enemy`; el jefe sale al doble, o dibuja el suyo como `<nombre>Boss` (hasta 46×26). Chico hasta 26×14. Las chispas que suelta al golpe toman sus colores.
+- Nunca un fantasma ni nada parecido a Ghosty: Ghosty nunca es el malo.
+
 ## Dibujos propios (`sprites`)
 Si falta un objeto, dibújalo en pixeles (la «cabeza», lo que pega, a la izquierda):
 ```js
 sprites({ comb: { rows: ["kkkkkkkkkkkkkkkkkkkk", "k.k.k.k.kkkkkkkkkkkk", "k.k.k.k.k..........."], colors: { k: "#6b3d22" } } });
 ```
-Herramienta o héroe hasta 26×12; escritorio hasta 22×26; icono hasta 9×9. Úsalo por su nombre en `hero`, `tool`, `left`, `right` o `icon`.
+Herramienta o héroe hasta 26×12; escritorio hasta 22×26; icono hasta 9×9. Úsalo por su nombre en `hero`, `tool`, `enemy`, `left`, `right` o `icon`.
 
 ## Colores
 `night` pared de noche, casi negra (letras blancas encima) · `day` pared de día, clara · `main` el color del negocio en la barra (lleva letras blancas) · `desk` el escritorio · `ink` letras de día · `link` la acción del cierre (oscuro). El `--check` avisa si alguno no se lee. Sin degradados.
@@ -49,6 +55,9 @@ En cualquier escena: `extra: 1` (segundos de más, hasta 4) · `label` (cómo se
 
 ## No toques
 `assets/` (engine.js, sprites.js, ghosty.js, base.css) ni `tools/`.
+
+## Si piden algo que no está en la lista
+Casi todo se logra: un objeto, un malo o un icono que falte se dibuja en `sprites`; un color, en `colors`. Hazlo y enséñalo. Sólo la coreografía (4 escenas, 3 tarjetas, el orden de los golpes) es fija: si piden cambiarla, haz lo más cercano y dilo en una frase. Nunca contestes «no se puede» sin intentarlo.
 
 ## Ejemplo: de la pastelería a una veterinaria
 - `COLORS` main `#2f7d6d`, day `#e6f4ee`; `cast({ ghosty: false, hero: "broom" })`; `place({ title: "VETERINARIA ROCKY", left: "bowl", right: "plant" })`.

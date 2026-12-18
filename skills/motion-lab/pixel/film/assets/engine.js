@@ -5,8 +5,10 @@
 (function (G) {
   const problems = [], warnings = [], scenes = [];
   const C = { night: "#1c2138", day: "#f4dfbb", main: "#9a99ea", desk: "#c98849", ink: "#2b2540", link: "#4b47b8" };
-  const CAST = { ghosty: true, tool: "wrench", hero: "wrench" }, PLACE = { title: "MI NEGOCIO", left: "mug", right: "plant" }, CUSTOM = {};
+  const CAST = { ghosty: true, tool: "wrench", hero: "wrench", enemy: "bug" }, PLACE = { title: "MI NEGOCIO", left: "mug", right: "plant" }, CUSTOM = {};
   let CARDS = null;
+  // Los que descomponen el negocio: ya dibujados (chico y jefe). Uno propio va en sprites({ <nombre>: {...}, <nombre>Boss: {...} }).
+  const ENEMY_KINDS = ["bug", "robot", "rat", "virus", "drop"];
   const W = 216, H = 384, TAU = Math.PI * 2, INK = "#211b38";
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
   const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -124,6 +126,10 @@
     else { const b = badChars(title); if (b.length) problems.push(`place.title: el lienzo no tiene «${b.join("")}»`); if (wide(title) > 148) problems.push(`place.title: «${title}» no cabe (máx. 24 letras)`); }
     checkSprite(PLACE.left, "prop", 22, 26, "place.left"); checkSprite(PLACE.right, "prop", 22, 26, "place.right");
     if (CAST.ghosty) checkSprite(CAST.tool, "tool", 26, 12, "cast.tool"); else checkSprite(CAST.hero, "tool", 26, 12, "cast.hero");
+    const foe = String(CAST.enemy || "bug");
+    if (/ghost|fantasm/i.test(foe)) problems.push("cast.enemy: un fantasma se confunde con Ghosty, y Ghosty nunca es el malo; usa otro");
+    else if (CUSTOM[foe]) { checkSprite(foe, "tool", 26, 14, "cast.enemy"); if (CUSTOM[foe + "Boss"]) checkSprite(foe + "Boss", "tool", 46, 26, "cast.enemy (jefe)"); }
+    else if (!ENEMY_KINDS.includes(foe)) problems.push(`cast.enemy: «${foe}» no existe. Hay: ${ENEMY_KINDS.join(", ")}, o dibújalo en sprites({ ${foe}: {...} })`);
     if (contrast(C.main, "#ffffff") < 2.2) warnings.push(`colors.main ${C.main} es muy claro para las letras blancas de la barra: oscurécelo`);
     if (contrast(C.link, C.day) < 3) problems.push(`colors.link ${C.link} no se lee sobre colors.day ${C.day}: usa uno más oscuro`);
     if (contrast(C.ink, C.day) < 4) problems.push(`colors.ink ${C.ink} no se lee sobre colors.day ${C.day}`);
@@ -258,19 +264,58 @@
         r += c; } S.push(r); } return S;
     }
     const BM = { r: "#a3225a", R: "#e0407a", L: "#ffb3ac", k: "#3a1532", w: "#fff6dc", K: "#14171d" };
-    const SMALL = makeBug(22, 12), BOSS = makeBug(42, 24);
+    // Los demás malos: una silueta (u horizontal, v de -1 arriba a 1 abajo, en unidades de la altura) con contorno, luz
+    // arriba a la izquierda y ojos enojados del lado de la cara (izquierda, como el bicho).
+    function makeShape(h, ratio, inside, eyes) {
+      const w = Math.round(h * ratio), S = [];
+      const at2 = (x, y) => inside((x + .5 - w / 2) / (h / 2), (y + .5 - h / 2) / (h / 2));
+      for (let y = 0; y < h; y++) { let r = ""; for (let x = 0; x < w; x++) {
+        if (!at2(x, y)) { r += "."; continue; }
+        const edge = !at2(x - 1, y) || !at2(x + 1, y) || !at2(x, y - 1) || !at2(x, y + 1);
+        const u = (x + .5 - w / 2) / (w / 2), v = (y + .5 - h / 2) / (h / 2), l = u * .45 + v * .8;
+        r += edge ? "k" : l < -.5 ? "L" : l > .35 ? "r" : "R"; } S.push(r); }
+      const put = (x, y, c) => { if (y >= 0 && y < h && x >= 0 && x < w && S[y][x] !== ".") S[y] = S[y].slice(0, x) + c + S[y].slice(x + 1); };
+      const e = Math.max(1, Math.round(h / 9));
+      for (const [eu, ev] of eyes) { const cx = Math.round(w / 2 + eu * h / 2), cy = Math.round(h / 2 + ev * h / 2);
+        for (let dy = 0; dy <= e; dy++) for (let dx = 0; dx <= e; dx++) put(cx + dx, cy + dy, "w");
+        put(cx, cy + e, "K"); if (e > 1) put(cx + 1, cy + e, "K");
+        for (let i = 0; i <= e + 1; i++) put(cx - 1 + i, cy - 1 - (i > e ? 1 : 0), "k"); }
+      return S;
+    }
+    const sq = (a) => a * a;
+    const FOES = {
+      bug: { colors: BM, legs: 3, feelers: true, make: (h) => makeBug(Math.round(h * 22 / 12), h) },
+      robot: { scale: 1.3, colors: { r: "#4d5b78", R: "#7d93b8", L: "#cfdcf2", k: "#1b2033", w: "#c9f56b", K: "#14171d" }, legs: 2,
+        make: (h) => makeShape(h, 1.25, (u, v) => (Math.abs(u) < .95 && v > -.5 && v < .95 && !(Math.abs(u) > .8 && (v < -.38 || v > .82))) || (Math.abs(u + .15) < .09 && v > -.82 && v <= -.5) || sq(u + .15) + sq(v + .86) < .045, [[-.62, -.22], [-.12, -.22]]) },
+      rat: { scale: 1.1, colors: { r: "#5f4d47", R: "#8f7a70", L: "#d8c3b6", k: "#261b19", w: "#fff6dc", K: "#14171d" }, legs: 3,
+        make: (h) => makeShape(h, 1.9, (u, v) => sq((u - .25) / 1.05) + sq((v - .25) / .7) < 1 || sq(u + .9) + sq(v - .1) < .3 || sq(u + .55) + sq(v + .45) < .09 || (u > 1.2 && u < 1.85 && Math.abs(v - (.55 - .5 * (u - 1.2))) < .1), [[-1.05, -.12]]) },
+      virus: { scale: 1.45, colors: { r: "#4f7f22", R: "#8ccb43", L: "#def5a6", k: "#1f310d", w: "#fff6dc", K: "#14171d" }, float: true,
+        make: (h) => makeShape(h, 1.05, (u, v) => { const d = Math.hypot(u, v), a = Math.atan2(v, u); if (d < .62) return true; for (let i = 0; i < 8; i++) { const b = i * Math.PI / 4 + .2, da = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); if (d < .95 && d * Math.sin(da) < .09 && da < 1) return true; if (sq(u - .88 * Math.cos(b)) + sq(v - .88 * Math.sin(b)) < .018) return true; } return false; }, [[-.42, -.22], [.02, -.22]]) },
+      drop: { scale: 1.5, colors: { r: "#2565a8", R: "#4f9ee8", L: "#cde6ff", k: "#0f2c4a", w: "#fff6dc", K: "#14171d" }, float: true,
+        make: (h) => makeShape(h, .9, (u, v) => sq(u) + sq(v - .32) < .4 || (v <= .32 && v > -.98 && Math.abs(u) < .63 * Math.pow((v + 1) / 1.32, 1.3)), [[-.42, .05], [.02, .05]]) },
+    };
+    const foeName = String(CAST.enemy || "bug"), FOE = FOES[foeName] || FOES.bug, mine = CUSTOM[foeName];
+    // Dibujo propio: el jefe es el suyo («<nombre>Boss») o el chico al doble
+    const twice = (S) => S.flatMap((r) => { const d = [...r].map((c) => c + c).join(""); return [d, d]; });
+    const rowsOf = (d) => (Array.isArray(d) ? d : d.rows);
+    const big = FOE.scale || 1, SMALL = mine ? rowsOf(mine) : FOE.make(Math.round(12 * big)), BOSS = mine ? (CUSTOM[foeName + "Boss"] ? rowsOf(CUSTOM[foeName + "Boss"]) : twice(rowsOf(mine))) : FOE.make(Math.round(24 * big));
+    const FM = mine ? { ...(mine.colors || {}), ...((CUSTOM[foeName + "Boss"] || {}).colors || {}) } : FOE.colors;
+    const DARK = FM.k || Object.values(FM)[0] || "#3a1532";
+    const LEGS = mine ? 0 : FOE.legs || 0, FEELERS = !mine && !!FOE.feelers, FLOAT = mine ? false : !!FOE.float;
     function bug(S, x, y, t, o = {}) {
       const { flip = 1, sx = 1, sy = 1, flat = null, rot = 0, walk = 1 } = o, w = S[0].length * sx, h = S.length * sy;
-      if (!rot) for (let i = 0; i < 3; i++) { const p = Math.sin(t * 16 * walk + i * 2.1), lx = x + flip * (-w * .12 + i * w * .2), k = flat || "#3a1532"; for (let j = 0; j <= h * .24; j++) px(lx + (p * j) / (h * .24), y - h * .24 + j, k); }
-      if (!rot) for (const q of [0, 1]) for (let j = 0; j < h * .34; j++) px(x - flip * (w * .33 + q * w * .07 + j * .5) + Math.sin(t * 9 + q) * j * .12, y - h * .74 - j, flat || "#3a1532");
-      sprite(S, BM, x, y - (rot ? h / 2 : h * .17), { ox: S[0].length / 2, oy: rot ? S.length / 2 : S.length, flip, sx, sy, flat, rot });
+      if (!rot) for (let i = 0; i < LEGS; i++) { const p = Math.sin(t * 16 * walk + i * 2.1), lx = x + flip * (-w * .12 + i * w * (LEGS > 2 ? .2 : .34)), k = flat || DARK; for (let j = 0; j <= h * .24; j++) px(lx + (p * j) / (h * .24), y - h * .24 + j, k); }
+      if (!rot && FEELERS) for (const q of [0, 1]) for (let j = 0; j < h * .34; j++) px(x - flip * (w * .33 + q * w * .07 + j * .5) + Math.sin(t * 9 + q) * j * .12, y - h * .74 - j, flat || DARK);
+      // los que no caminan flotan: se mecen arriba de su lugar
+      const lift = !rot && (FLOAT || !LEGS) ? h * .2 + Math.sin(t * 4.2 * walk) * h * .06 : 0;
+      sprite(S, FM, x, y - (rot ? h / 2 : h * .17) - lift, { ox: S[0].length / 2, oy: rot ? S.length / 2 : S.length, flip, sx, sy, flat, rot });
     }
 
     // ───────── partículas ─────────
     const PARTS = []; let seed = 0;
     const emit = (n, f) => { for (let i = 0; i < n; i++) { const b = ++seed * 9.7; PARTS.push(f((k) => hash(b + k * 3.1), i)); } };
     const boom = (t, x, y, n, v, cs, o = {}) => emit(n, (r) => { const a = r(1) * TAU, s = v * (.3 + r(2)); return { t, x: x + (r(3) - .5) * 10, y: y + (r(4) - .5) * 8, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .3, k: o.k || 5, g: o.g || 130, life: (o.life || .5) * (.6 + r(5) * .8), size: r(6) > .6 ? 2 : 1, c: cs[Math.floor(r(7) * cs.length)] }; });
-    const RED = ["#e0407a", "#a3225a", "#ffb3ac", "#3a1532"], SPARK = ["#fffbd0", "#ffd95a", "#c9f56b"], FIXC = ["#7ee08a", "#c9f56b", "#fffbd0"];
+    const RED = [FM.R || DARK, FM.r || DARK, FM.L || DARK, DARK], SPARK = ["#fffbd0", "#ffd95a", "#c9f56b"], FIXC = ["#7ee08a", "#c9f56b", "#fffbd0"];
     boom(HIT.a, 76, 142, 20, 130, SPARK); boom(at(3.42), 170, 112, 34, 120, RED, { life: .7 }); boom(FIX.a, 55, 164, 18, 90, FIXC);
     boom(HIT.b, 160, 190, 26, 130, SPARK); boom(HIT.b + .1, 160, 190, 34, 120, RED, { life: .7 }); boom(FIX.b, 161, 210, 18, 90, FIXC);
     boom(HIT.c, 108, 236, 50, 220, SPARK, { life: .7 }); boom(HIT.c + .09, 108, 236, 90, 210, RED, { life: 1 }); boom(FIX.c, 108, 262, 30, 150, FIXC, { life: .7 });
