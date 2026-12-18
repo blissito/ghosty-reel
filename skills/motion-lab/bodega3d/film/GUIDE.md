@@ -35,7 +35,7 @@ Tomas que funcionan:
 - el mostrador de cerca: `0.20 1.70 2.70 mira 0.00 0.95 0.40 lente 38`
 - de lado: `-0.90 1.70 3.10 mira 0.00 1.00 0.30 lente 44`
 - el piso de enfrente: `0.10 1.20 3.20 mira 0.00 0.40 1.00 lente 40`
-La persona puede fijar la toma desde la app: el `shot` cambia solo; respétalo.
+La persona puede fijar la toma desde la app: el `shot` cambia solo y termina en `fija` (`"… lente 38 fija"`). **Una toma `fija` no se toca** salvo que la persona pida cambiar esa toma; si cambias otras escenas, déjala igual.
 
 ## Reglas
 - Ghosty **nunca** va dentro de la bodega.

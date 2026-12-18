@@ -12,12 +12,12 @@
   // Lugar de una cosa y toma de una escena: un solo texto, para que la app los cambie a mano sin pasar por Yivi
   const N = "(-?\\d+(?:\\.\\d+)?)";
   const PLACE = new RegExp(`^\\s*([a-z0-9-]+)\\s*:\\s*${N}\\s+${N}\\s+${N}(?:\\s+giro\\s+${N})?\\s*$`, "i");
-  const SHOT = new RegExp(`^\\s*([a-z0-9-]+)\\s*:\\s*${N}\\s+${N}\\s+${N}\\s+mira\\s+${N}\\s+${N}\\s+${N}(?:\\s+lente\\s+${N})?\\s*$`, "i");
+  const SHOT = new RegExp(`^\\s*([a-z0-9-]+)\\s*:\\s*${N}\\s+${N}\\s+${N}\\s+mira\\s+${N}\\s+${N}\\s+${N}(?:\\s+lente\\s+${N})?(\\s+fija)?\\s*$`, "i");
   const f2 = (n) => (Math.round(n * 100) / 100).toFixed(2).replace(/^-0\.00$/, "0.00");
   const placeText = (id, p) => `${id}: ${f2(p.x)} ${f2(p.y)} ${f2(p.z)}${Math.round(p.turn) ? " giro " + Math.round(p.turn) : ""}`;
-  const shotText = (id, s) => `${id}: ${f2(s.pos[0])} ${f2(s.pos[1])} ${f2(s.pos[2])} mira ${f2(s.look[0])} ${f2(s.look[1])} ${f2(s.look[2])} lente ${Math.round(s.fov)}`;
+  const shotText = (id, s) => `${id}: ${f2(s.pos[0])} ${f2(s.pos[1])} ${f2(s.pos[2])} mira ${f2(s.look[0])} ${f2(s.look[1])} ${f2(s.look[2])} lente ${Math.round(s.fov)}${s.fixed ? " fija" : ""}`;
   const parsePlace = (s) => { const m = PLACE.exec(String(s ?? "")); return m && { id: m[1], x: +m[2], y: +m[3], z: +m[4], turn: +(m[5] ?? 0) }; };
-  const parseShot = (s) => { const m = SHOT.exec(String(s ?? "")); return m && { id: m[1], pos: [+m[2], +m[3], +m[4]], look: [+m[5], +m[6], +m[7]], fov: +(m[8] ?? 40) }; };
+  const parseShot = (s) => { const m = SHOT.exec(String(s ?? "")); return m && { id: m[1], pos: [+m[2], +m[3], +m[4]], look: [+m[5], +m[6], +m[7]], fov: +(m[8] ?? 40), fixed: !!m[9] }; };
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const ease = (u) => (u = clamp(u), u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
   const spring = (u) => (u <= 0 ? 0 : u >= 1.6 ? 1 : 1 - Math.exp(-6 * u) * Math.cos(9 * u));
@@ -117,6 +117,7 @@
       t = clamp(t, 0, F.seconds - 0.001); const R = F.scenes; let i = R.findIndex((s) => t < s.next); if (i < 0) i = R.length - 1; const s = R[i];
       roomMat.map = BAKE[s.light]; roomMat.needsUpdate = true;
       const night = s.light === "noche"; hemi.intensity = night ? 1.25 : 1.7; hemi.color.set(night ? 0xd9d2ff : 0xfff4e6); sun.intensity = night ? 0.9 : 1.5; sun.color.set(night ? 0xbfc8ff : 0xfff1dd); renderer.setClearColor(night ? 0x2e2a52 : 0xf1e2cf, 1);
+      if (touch && touch.scene !== s && !touch.flying) { touch.scene = s; const c = shotAt(s, s.start); camera.position.copy(c.pos); camera.fov = c.fov; camera.updateProjectionMatrix(); touch.orbit.target.copy(c.look); touch.orbit.update(); }
       if (!touch) { // la cámara: cada escena tiene su toma y se llega a ella deslizándose
         let c = shotAt(s, t); if (i > 0 && t - s.start < GLIDE) { const a = shotAt(R[i - 1], R[i - 1].next), k = ease((t - s.start) / GLIDE); c = { pos: a.pos.lerp(c.pos, k), look: a.look.lerp(c.look, k), fov: a.fov + (c.fov - a.fov) * k }; }
         camera.position.copy(c.pos); camera.fov = c.fov; camera.updateProjectionMatrix(); camera.lookAt(c.look);
@@ -173,8 +174,16 @@
       off() { if (!touch) return; touch.off(); touch = null; shown = -1; go(); },
       mode(m) { if (!touch) return; touch.mode = m === "rotate" ? "rotate" : "translate"; const g = touch.gizmo; g.setMode(touch.mode); g.showX = g.showZ = touch.mode === "translate"; g.showY = touch.mode === "rotate"; renderer.render(scene, camera); },
       // «Fijar toma»: la cámara de ahora se vuelve la de esta escena
-      fix() { if (!touch) return; const s = touch.scene, was = s.shotText, look = touch.orbit.target, next = { pos: camera.position.toArray(), look: look.toArray(), fov: camera.fov }, to = shotText(s.id, next); if (to === was) return;
-        s.shot = { id: s.id, ...next }; s.shotText = to; tell({ state: "done", from: was, to, was, html: "", wasHtml: "", selector: "@3d:toma:" + s.id }); },
+      // «Fijar toma»: la cámara de ahora se vuelve la de esta escena, y se enseña el viaje desde la toma anterior hasta ésta
+      fix() { if (!touch || touch.flying) return; const s = touch.scene, was = s.shotText, look = touch.orbit.target.clone(), next = { pos: camera.position.toArray(), look: look.toArray(), fov: camera.fov, fixed: true }, to = shotText(s.id, next);
+        if (to !== was) { s.shot = { id: s.id, ...next }; s.shotText = to; tell({ state: "done", from: was, to, was, html: "", wasHtml: "", selector: "@3d:toma:" + s.id }); }
+        parent.postMessage({ gv3d: "fixed", list: G.__scene3d.fixed() }, "*");
+        const R = F.scenes, i = R.indexOf(s); if (i < 1 || typeof requestAnimationFrame !== "function") return;
+        const a = shotAt(R[i - 1], R[i - 1].next), b = { pos: v3(next.pos), look: v3(next.look), fov: next.fov }, o = touch.orbit, t0 = performance.now(), ms = 1400; touch.flying = true; o.enabled = false;
+        const step = (now) => { if (!touch) return; const k = ease((now - t0) / ms); camera.position.lerpVectors(a.pos, b.pos, k); const l = a.look.clone().lerp(b.look, k); camera.fov = a.fov + (b.fov - a.fov) * k; camera.updateProjectionMatrix(); camera.lookAt(l); renderer.render(scene, camera);
+          if (k < 1) requestAnimationFrame(step); else { o.target.copy(b.look); o.update(); o.enabled = true; touch.flying = false; } };
+        camera.position.copy(a.pos); requestAnimationFrame(step); },
+      fixed() { return F.scenes.map((x, i) => (x.shot && x.shot.fixed ? i : -1)).filter((i) => i >= 0); },
     };
   }
   G.Film = { plan, finish, placeText, shotText, parsePlace, parseShot };
