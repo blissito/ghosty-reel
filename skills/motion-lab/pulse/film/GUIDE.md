@@ -64,3 +64,6 @@ Dibujo grande: formas sólidas en 200×200 con `fill="main"` (nombres de COLORS)
 - `icons`: `paw: '<circle cx="28" cy="40" r="8"/><circle cx="50" cy="28" r="8"/><circle cx="72" cy="40" r="8"/><path d="M50 50Q76 70 64 82Q50 74 36 82Q24 70 50 50Z"/>'`. Cambia `CAKE` por un perro o una tina.
 - Guion: «¿Tu perro ya necesita un baño?» / «En León bañamos y cortamos el pelo a tu perro.» / «Puedes bañarlo en el patio y terminar empapado. O puedes traerlo con nosotros.» / «Aparta su baño hoy con un mensaje.»
 - Escenas: pregunta (perro + iconos `clock`, `scissors`, `heart`), oferta con `paw`, antes/ahora cambiando textos, iconos y las palabras de `s.word(...)`, y cierre con `s.button("Aparta su baño")`. Se quitó «agenda» completa.
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
