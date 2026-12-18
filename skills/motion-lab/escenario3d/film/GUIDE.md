@@ -61,3 +61,6 @@ Arriba de `film.html` va `format("vertical")`, `"square"` o `"wide"`. Las escena
 - Sólo se cambian datos: textos, listas, colores, orden y cantidad de escenas. No se escribe HTML ni animación en `film.html`.
 - Textos cortos, del largo de los del ejemplo: si algo no cabe, recorta el texto, no la letra.
 - Sin fotos ni logotipos de terceros: todo se dibuja.
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
