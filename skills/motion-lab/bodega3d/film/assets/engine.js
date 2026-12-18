@@ -150,7 +150,7 @@
 
     // ================= touch: modo tocable (lo prende la app con el video en pausa) =================
     const tell = (m) => { m.gvText = 1; parent.postMessage(m, "*"); };
-    const nameOf = (id) => { const it = items.get(id), k = KINDS[it.p.what], same = [...items.values()].filter((x) => x.p.what === it.p.what); return same.length > 1 ? k + " " + (same.indexOf(it) + 1) : k; };
+    const nameOf = (id) => String(id).replace(/[-_]+/g, " ").replace(/\d+$/, (n) => " " + n).replace(/\s+/g, " ").trim(); /* el nombre que le puso Yivi (cuadernos, mochila), no el tipo */
     /* las cosas que se ven en esta escena, con su nombre: la app las pone como fichas para elegir sin atinarle */
     const list = () => { if (!touch) return; const s = touch.scene; parent.postMessage({ gv3d: "list", items: [...items.values()].filter(({ p }) => (!s.show || s.show.includes(p.id)) && F.appear[p.id] != null).map(({ p }) => ({ id: p.id, name: nameOf(p.id) })), picked: touch.picked() }, "*"); };
     G.__scene3d = {
@@ -173,14 +173,25 @@
         const select = (id) => { picked = id && items.has(id) ? id : null; if (picked) { gizmo.attach(items.get(picked).h); gizmo.setMode(touch.mode); } else gizmo.detach(); glow(); renderer.render(scene, camera); parent.postMessage({ gv3d: "picked", id: picked, name: picked ? nameOf(picked) : null }, "*"); };
         gizmo.addEventListener("dragging-changed", (e) => { orbit.enabled = !e.value; const it = picked && items.get(picked); if (!it) return;
           if (e.value) { before = it.p.place; touch.drag = it.p.id; return; } touch.drag = null;
+          save(it); });
+        /* guardar dónde quedó una cosa (con flechas o arrastrándola con el dedo) */
+        const save = (it) => { const before = it.p.place;
           const h = it.h; if (h.position.y < 0) h.position.y = 0; it.p.x = h.position.x; it.p.y = h.position.y; it.p.z = h.position.z; /* se puede subir y bajar; nunca bajo el piso */ it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
-          tell({ state: "done", from: before, to, was: before, html: "", wasHtml: "", selector: "@3d:" + it.p.id }); });
+          tell({ state: "done", from: before, to, was: before, html: "", wasHtml: "", selector: "@3d:" + it.p.id }); };
         /* un toque: se suelta cerca de donde se apretó (30 px del cuadro ≈ 9 px de pantalla en el teléfono) y no fue arrastrar flechas */
         /* las flechas invisibles del gizmo cubren mucho: si el toque cae sobre OTRA cosa, gana la cosa; si cae sobre las flechas y nada más, se queda la elegida */
-        const pd = (e) => { down = [e.clientX, e.clientY, !!gizmo.axis]; }, pu = (e) => { const d = down; down = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 30 || gizmo.dragging) return; const id = pick(e); if (!id && d[2]) return; if (!id) parent.postMessage({ gv3d: "miss" }, "*"); /* tocó la bodega horneada: no se mueve */ if (id !== picked) select(id); };
+        /* arrastrar la cosa elegida con el dedo la desliza sobre el piso o el mostrador (sin atinarle a las flechas) */
+        let slide = null; const plane = new T.Plane(), at = new T.Vector3();
+        const rayAt = (e) => { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); };
+        const pd = (e) => { down = [e.clientX, e.clientY, !!gizmo.axis]; if (gizmo.axis || !picked) return; rayAt(e); const it = items.get(picked), hit = ray.intersectObject(it.h.userData.body, true)[0]; if (!hit) return;
+          plane.set(new T.Vector3(0, 1, 0), -it.h.position.y); if (!ray.ray.intersectPlane(plane, at)) return; slide = { it, dx: it.h.position.x - at.x, dz: it.h.position.z - at.z, moved: false }; orbit.enabled = false; touch.drag = it.p.id; };
+        const sm = (e) => { if (!slide) return; rayAt(e); if (!ray.ray.intersectPlane(plane, at)) return; slide.it.h.position.x = at.x + slide.dx; slide.it.h.position.z = at.z + slide.dz; slide.moved = true; renderer.render(scene, camera); };
+        const su = () => { if (!slide) return; const s0 = slide; slide = null; orbit.enabled = true; touch.drag = null; if (s0.moved) save(s0.it); };
+        canvas.addEventListener("pointermove", sm); canvas.addEventListener("pointerup", su); canvas.addEventListener("pointercancel", su);
+        const pu = (e) => { const d = down; down = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 30 || gizmo.dragging) return; const id = pick(e); if (!id && d[2]) return; if (!id) parent.postMessage({ gv3d: "miss" }, "*"); /* tocó la bodega horneada: no se mueve */ if (id !== picked) select(id); };
         const pm = (e) => { if (e.buttons || gizmo.dragging) return; const id = gizmo.axis ? hov : pick(e); canvas.style.cursor = gizmo.axis ? "" : id ? "pointer" : "grab"; if (id !== hov) { hov = id; glow(); renderer.render(scene, camera); } }, pl = () => { if (hov) { hov = null; glow(); renderer.render(scene, camera); } };
         canvas.addEventListener("pointerdown", pd); canvas.addEventListener("pointerup", pu); canvas.addEventListener("pointermove", pm); canvas.addEventListener("pointerleave", pl); canvas.style.touchAction = "none"; root.classList.add("touching");
-        touch = { orbit, gizmo, mode: "translate", scene: s, drag: null, off: () => { canvas.removeEventListener("pointerdown", pd); canvas.removeEventListener("pointerup", pu); canvas.removeEventListener("pointermove", pm); canvas.removeEventListener("pointerleave", pl); canvas.style.cursor = ""; root.classList.remove("touching"); hov = null; picked = null; glow(); gizmo.detach(); scene.remove(gizmo); gizmo.dispose(); orbit.dispose(); }, select, picked: () => picked };
+        touch = { orbit, gizmo, mode: "translate", scene: s, drag: null, off: () => { canvas.removeEventListener("pointerdown", pd); canvas.removeEventListener("pointerup", pu); canvas.removeEventListener("pointermove", pm); canvas.removeEventListener("pointerleave", pl); canvas.removeEventListener("pointermove", sm); canvas.removeEventListener("pointerup", su); canvas.removeEventListener("pointercancel", su); canvas.style.cursor = ""; root.classList.remove("touching"); hov = null; picked = null; glow(); gizmo.detach(); scene.remove(gizmo); gizmo.dispose(); orbit.dispose(); }, select, picked: () => picked };
         list();
         orbit.addEventListener("change", () => renderer.render(scene, camera)); gizmo.addEventListener("change", () => renderer.render(scene, camera));
         frame(want); },
