@@ -52,6 +52,8 @@ function rehearse() {
 // el largo de cada escena sale de su voz y de 2.5 s quieta; se repite hasta que ya no cambia
 let f; for (let i = 0; i < 8; i++) { f = rehearse(); if (f.problems.length) die(f.problems); let moved = false;
   f.scenes.forEach((s, k) => { const n = f.scenes[k + 1], want = Math.max(s.voice ? s.voiceEnd - s.start + (n ? 0.3 : 1.1) : 0, Math.max(0.8, s.settled) + s.hold + (n ? n.pre : 0.3)), b = Math.ceil(want / 0.5 - 0.01); if (data.beats[s.id] !== b) { data.beats[s.id] = b; moved = true; } }); if (!moved) break; if (i === 7) die("el largo de las escenas no se estabiliza: no amarres una entrada a s.end"); }
+// el formato lo elige format("…") en film.html; viaja en FILM_DATA para que el motor del navegador lo sepa desde el inicio
+data.shape = f.shape || "vertical"; const SW = f.width || 1080, SH = f.height || 1920, RES = { vertical: "portrait", square: "square", wide: "landscape" }[data.shape];
 const notes = [...new Set(f.warnings)], guessed = Object.keys(voice).filter((k) => voice[k].guess); if (guessed.length) notes.push(`todavía sin voz (duración estimada): ${guessed.join(", ")}`); for (const s of f.scenes) if (s.next - s.start > 14) notes.push(`escena "${s.id}" dura ${s.next - s.start} s; pártela en dos`);
 for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`el renglón "${l.id}" no lo usa ninguna escena`); if (f.seconds > 90) notes.push(`dura ${f.seconds} s; un reel va mejor en 25 a 45 s`);
 for (const s of f.scenes) if (!s.voice && s.next - s.start < 3) notes.push(`escena "${s.id}" es muy corta`);
@@ -59,14 +61,14 @@ for (const s of f.scenes) if (!s.voice && s.next - s.start < 3) notes.push(`esce
 // ---------- 6 · index.html. Un solo <script> en el cuerpo: el HyperFrames de la nube (0.7.x) junta los scripts en línea al final
 // y, si el motor fuera un archivo aparte, correría antes que sus datos y el video saldría vacío
 const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype html>
-<html lang="es" data-resolution="portrait">
+<html lang="es" data-resolution="${RES}">
 <head>
-<meta charset="UTF-8" /><meta name="viewport" content="width=1080, height=1920" />
+<meta charset="UTF-8" /><meta name="viewport" content="width=${SW}, height=${SH}" />
 <script src="assets/gsap.min.js"></script><script src="assets/spring-curves.js"></script>${ghosty ? '<script src="assets/rig.js"></script>' : ""}
-<style>${read("assets/base.css")}${css}</style>
+<style>${read("assets/base.css")}${SW === 1080 && SH === 1920 ? "" : `\nhtml, body, #root, .s { width: ${SW}px; height: ${SH}px; }\n`}${css}</style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="1080" data-height="1920"></div>
+<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>
 <script>
 window.FILM_DATA = ${tag(JSON.stringify(data))};
 ${tag(read("assets/engine.js"))}
@@ -76,11 +78,11 @@ Film.finish();
 </body>
 </html>
 `;
-const resume = f.scenes.map((s) => `  ${String(s.start).padStart(5)} s  ${s.id} (${s.next - s.start} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
+const resume = `  formato ${data.shape} (${SW}×${SH})\n` + f.scenes.map((s) => `  ${String(s.start).padStart(5)} s  ${s.id} (${s.next - s.start} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
 if (only) { console.log("Todo en orden. " + tail); process.exit(0); }
 
 // ---------- 7 · audio y ficha
 writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, cues: f.cues.filter((c) => c.t >= 0 && c.t < f.seconds), scenes: f.scenes.map((s) => ({ ...s, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
 py("mix", ".mix.json"); rmSync(".mix.json"); writeFileSync("index.html", html);
-writeFileSync("film.json", JSON.stringify({ seconds: f.seconds, width: 1080, height: 1920, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
+writeFileSync("film.json", JSON.stringify({ shape: data.shape, seconds: f.seconds, width: SW, height: SH, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
 console.log("Listo. " + tail);
