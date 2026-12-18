@@ -11,6 +11,19 @@ def decode(path):
     if r.returncode or not r.stdout: sys.exit(f"no pude leer {path}: {r.stderr.decode()[:160]}")
     return np.frombuffer(r.stdout, "<f4").astype(float)
 
+def song(n):
+    # Canción elegida por la persona: si hay assets/musica.(mp3|m4a|wav|ogg), suena ésa en lugar de la música
+    # de la plantilla (en bucle si es corta, con entrada y salida suaves). Los efectos y la voz siguen igual.
+    p = next((f"assets/musica.{e}" for e in ("mp3", "m4a", "wav", "ogg") if os.path.exists(f"assets/musica.{e}")), None)
+    if not p: return None
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
+    if r.returncode or not r.stdout: sys.exit(f"no pude leer {p}: {r.stderr.decode()[:160]}")
+    x = np.frombuffer(r.stdout, "<f4").astype(float).reshape(-1, 2)
+    if len(x) < n: x = np.tile(x, (-(-n // len(x)), 1))
+    x = x[:n].copy(); a, b = min(n, int(.4 * SR)), min(n, int(1.5 * SR))
+    x[:a] *= np.linspace(0, 1, a)[:, None]; x[n - b:] *= np.linspace(1, 0, b)[:, None]
+    return x
+
 def envelope(x, ms=.03): n = int(SR * ms); return np.convolve(np.abs(x), np.ones(n) / n, "same")
 
 # ---------- palabras
@@ -100,6 +113,7 @@ def mix():
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", F["bed"], "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
     if r.returncode or not r.stdout: sys.exit("no pude leer la música: " + r.stderr.decode()[:160])
     Y = np.frombuffer(r.stdout, "<f4").astype(float).reshape(-1, 2)[:N]; Y = np.pad(Y, ((0, N - len(Y)), (0, 0))); V = np.zeros(N)
+    S = song(N); Y = S if S is not None else Y
     rms = lambda x: np.sqrt((x ** 2).mean() + 1e-12)
     for s in Sn:
         if not s["voice"]: continue

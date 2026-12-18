@@ -41,3 +41,6 @@ La persona puede fijar la toma desde la app: el `shot` cambia solo y termina en 
 - Ghosty **nunca** va dentro de la bodega.
 - La primera escena es la portada: su `lines` es la pregunta y se ve completa desde el primer cuadro.
 - No pongas `<style>`, ligas, azar ni relojes: el mismo segundo siempre pinta el mismo cuadro.
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
