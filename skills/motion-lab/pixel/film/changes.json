@@ -1,0 +1,18 @@
+{
+  "calls": {
+    "cast": { "fields": {
+      "enemy": { "say": "Cambié los malos a {value}", "names": { "bug": "bichos", "robot": "robots", "rat": "ratas", "virus": "virus", "drop": "gotas" } },
+      "ghosty": { "on": "Puse a Ghosty de héroe", "off": "Cambié a Ghosty por otro héroe" },
+      "hero": { "say": "Cambié al héroe" },
+      "tool": { "say": "Le di otra herramienta al héroe" }
+    } },
+    "place": { "fields": {
+      "title": { "say": "Cambié el letrero a «{value}»" },
+      "left": { "say": "Cambié lo que hay en el escritorio" },
+      "right": { "say": "Cambié lo que hay en el escritorio" }
+    } },
+    "cards": { "texts": true, "say": "Cambié las tarjetas" },
+    "sprites": { "added": "Hice un dibujo nuevo", "changed": "Retoqué un dibujo" },
+    "scene": { "settings": ["type"] }
+  }
+}
