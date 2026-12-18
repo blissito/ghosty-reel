@@ -3,3 +3,4 @@ assets/engine.js
 assets/letters.js
 assets/base.css
 tools
+changes.json
