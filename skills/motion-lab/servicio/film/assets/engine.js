@@ -88,7 +88,7 @@
   // ---------- piezas de la tienda (tarjetas de interfaz)
   const AREA = { vertical: { x: 60, y: 380, w: 860, h: 880 }, square: { x: 80, y: 180, w: 920, h: 730 }, wide: { x: 80, y: 180, w: 1760, h: 730 } };
   // con Ghosty en escena (s.host) las tarjetas usan menos espacio y él se para en HOST
-  const AREA_HOST = { vertical: { x: 60, y: 380, w: 860, h: 470 }, square: { x: 60, y: 180, w: 720, h: 730 }, wide: { x: 80, y: 180, w: 1440, h: 730 } };
+  const AREA_HOST = { vertical: { x: 60, y: 380, w: 860, h: 470 }, square: { x: 100, y: 180, w: 690, h: 730 }, wide: { x: 100, y: 180, w: 1420, h: 730 } };
   const HOST = { vertical: { x: 490, y: 1160, s: 1.6 }, square: { x: 905, y: 790, s: 1.2 }, wide: { x: 1700, y: 790, s: 1.6 } };
   // sin tarjeta (la portada) Ghosty va grande y al centro del espacio libre
   const HOST_ALONE = { vertical: { x: 540, y: 1180, s: 2.6 }, square: { x: 540, y: 900, s: 1.7 }, wide: { x: 1400, y: 900, s: 2.2 } };
