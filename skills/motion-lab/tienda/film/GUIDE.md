@@ -1,6 +1,6 @@
 # tienda: cómo hacer el video
 
-Recorrido de 25 a 45 s por un negocio que vende: su tienda en línea, cómo se atiende por WhatsApp, el pago, el envío y el cierre. Lo cuentan **tarjetas de interfaz** (navegador, chat, cobro, guía, panel) que llegan inclinadas y se asientan. Con voz. Vertical, cuadrado u horizontal.
+Recorrido de 25 a 45 s por un negocio que vende: su tienda en línea, WhatsApp, el pago, el envío y el cierre. Lo cuentan **tarjetas de interfaz** (navegador, chat, cobro, guía, panel) que llegan inclinadas y se asientan. Con voz. Vertical, cuadrado u horizontal.
 
 Editas **dos archivos**:
 - `lines.json`: lo que dice la voz, una frase por escena: `{"id", "text", "say"}`. `text` = subtítulo literal («$1,290», «pasosmx.com»). `say` = cómo se pronuncia, con números en letras («mil doscientos noventa pesos», «pasos eme equis punto com»).
@@ -44,7 +44,7 @@ Un título corto y **una tarjeta grande** por escena. La tarjeta se acomoda sola
 | `s.notice({...})` | un aviso que cae en el teléfono | `app`, `title`, `note`, `icon`, `color`, `when` |
 | `s.ending({...})` | cierre: la foto, la acción en grande y la dirección que se escribe | `photo` o `icon`, `title` (2 a 5 palabras), `url`, `urlOn`. Siempre en la última escena |
 
-Las piezas de pulse también sirven: `s.text`, `s.photo`, `s.icon`, `s.button`, `s.bubble`, `s.coin`, con entradas `pop`, `rise`, `drop`, `fall` (`x`,`y` en el lienzo del formato; mejor usa las tarjetas). `s.dance(pieza, { nod: 3 })` la hace latir con la música.
+`s.dance(tarjeta.photo, { nod: 3 })` hace latir la foto del cierre con la música. En `scenes.html` hay escenas de ejemplo de cada tarjeta.
 
 ## Fotos de la persona
 Son `assets/ref-1.jpg`, `ref-2.png`… Si mandó fotos de sus productos, van en `PRODUCTS` con `photo` (se recortan en cuadro: el producto al centro). Su logo no se recorta ni se repinta. Sin fotos, cada producto lleva `icon` y `color`: `bag cake gift cup store truck cart money heart star camera phone scissors house tree clock calendar doc chat pin people search`. No dibujes personas.
