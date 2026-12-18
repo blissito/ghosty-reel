@@ -17,7 +17,8 @@ Antes de escribir una sola escena, escribe esto como comentario arriba de las es
 
 ## 2. Cada escena: un objeto concreto que se mueve
 - **Ninguna escena de puro texto.** Cada una tiene un objeto que se reconoce (una taza, una llave, una bicicleta, un frasco, una caja), dibujado en SVG. Nada de diagramas ni flechas sueltas.
-- **Grande y llenando el cuadro:** el objeto principal mide al menos 45 % del lado corto (`w: 500` o más en 1080; el motor lo exige). En vertical usa el alto: título arriba, objeto al centro bien grande (y 700–1000) y lo secundario abajo, sin franjas vacías. Nunca un ícono chico perdido en el fondo.
+- **Grande y llenando el cuadro:** el objeto principal mide en vertical al menos 605 de ancho (~60 %; mejor 620–700) y en cuadrado y horizontal al menos 486 (el motor lo exige). Nunca un ícono chico perdido en el fondo.
+- **En vertical apila y el motor centra:** título, objeto justo debajo y lo demás (etiqueta o botón) justo debajo del objeto, en una sola columna sin huecos grandes. El motor centra ese bloque en el área segura, arriba del subtítulo; no lo empujes tú hacia arriba ni hacia abajo.
 - **Con vida, no quieto:** cada objeto hace **2 o 3 acciones** que siguen la frase (entra con peso, luego una parte se mueve —la rueda gira, la tapa se abre, el líquido sube, la cola se mueve— y al final un remate: brillo, rebote o sello). Dale `id` a sus partes y muévelas (ver «Mover partes de un dibujo»). Un ícono que sólo aparece no cuenta.
 - **El cierre:** el objeto de la portada regresa transformado y grande, y la acción va en un `s.button` grande (deja su tamaño por defecto o más) justo debajo, con el verbo al frente.
 - El objeto cuenta lo que dice la frase en ese momento: entra o cambia con `s.word("palabra")`.

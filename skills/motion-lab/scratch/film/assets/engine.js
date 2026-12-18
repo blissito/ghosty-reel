@@ -7,9 +7,9 @@
   // Formatos: el lienzo y sus zonas. El vertical es el de siempre; cuadrado y horizontal tienen las suyas, para
   // acomodar cada escena de nuevo (no se recorta el vertical). Lo elige format("…") en film.html.
   const SHAPES = {
-    vertical: { w: 1080, h: 1920, top: 240, title: 262, mid: 760, floor: 1160, button: 1180, cap: 1284, split: 760, cover: [300, 560, 930, 1040], land: [260, 330], waves: [260, 1530], marquee: [64, 1560], edge: [120, 1800] },
-    square: { w: 1080, h: 1080, top: 70, title: 80, mid: 440, floor: 760, button: 740, cap: 930, split: 540, cover: [90, 400, 470, 760], land: [80, 230], waves: [40, 1040], marquee: [-34, 946], edge: [20, 1060] },
-    wide: { w: 1920, h: 1080, top: 70, title: 80, mid: 440, floor: 760, button: 740, cap: 930, split: 540, cover: [90, 400, 470, 760], land: [80, 230], waves: [40, 1040], marquee: [-34, 946], edge: [20, 1060] },
+    vertical: { w: 1080, h: 1920, top: 240, title: 262, mid: 760, floor: 1160, button: 1180, cap: 1284, split: 760, cover: [300, 600, 820, 1040], land: [260, 330], waves: [260, 1530], marquee: [64, 1560], edge: [120, 1800] },
+    square: { w: 1080, h: 1080, top: 70, title: 80, mid: 440, floor: 760, button: 740, cap: 930, split: 540, cover: [90, 480, 500, 760], land: [80, 230], waves: [40, 1040], marquee: [-34, 946], edge: [20, 1060] },
+    wide: { w: 1920, h: 1080, top: 70, title: 80, mid: 440, floor: 760, button: 740, cap: 930, split: 540, cover: [90, 480, 500, 760], land: [80, 230], waves: [40, 1040], marquee: [-34, 946], edge: [20, 1060] },
   };
   let shape = SHAPES[D.shape] ? D.shape : "vertical", Z = SHAPES[shape], W = Z.w, H = Z.h, CX = W / 2;
   const doc = G.document, root = doc.getElementById("root"), tl = G.gsap.timeline({ paused: true });
@@ -279,6 +279,17 @@
       G.gsap.set(e, { xPercent: -50 }); tl.set(e, { opacity: 1 }, a); tl.set(e, { opacity: 0 }, b); tl.fromTo(e, { scale: 0.92 }, { scale: 1, duration: 0.3, ease: E.pop, immediateRender: false }, a); });
   }
 
+  // ---------- en vertical, el bloque de cada escena (título + objeto + botón) va centrado en el área segura, arriba del subtítulo.
+  // Lo hace el motor: el video sólo pone las piezas en orden. Los fondos a todo lo ancho no se mueven; `center: false` lo apaga.
+  function center(s) {
+    if (shape !== "vertical" || !s.index || s.o.center === false || s._g) return;
+    const B = s.boxes.filter((b) => !b.over && b.w < W * 0.9); if (!B.length) return;
+    const top = Math.min(...B.map((b) => b.y)), bot = Math.max(...B.map((b) => b.y + b.h)), lo = Z.top + 20, hi = (s.words && s.o.captions !== false ? Z.cap - 24 : Z.edge[1] - 300);
+    const dy = Math.round(Math.max(lo - top, Math.min(hi - bot, (lo + hi) / 2 - (top + bot) / 2))); if (Math.abs(dy) < 24) return;
+    s.dy = dy; for (const b of B) { b.y += dy; b.el.style.top = r2(b.y) + "px"; if (b.el.c) b.el.c.y += dy; }
+    if (s.wires) s.wires.style.top = dy + "px"; if (s.lines) s.lines = s.lines.map((l) => l.map(([x, y]) => [x, y + dy]));
+  }
+
   // ---------- revisión de encimes y zonas (en reposo)
   function review(s) {
     const B = s.boxes, caps = s.words && s.o.captions !== false;
@@ -291,7 +302,7 @@
     // un texto sobre la línea de s.send no se lee
     for (const b of B) if (b.kind === "text" && !b.over && (s.lines || []).some((l) => l.some(([x, y]) => x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 4 && y < b.y + b.h + 4))) fail(s, `${b.name} queda encima de la línea de s.send; ponlo abajo o arriba de las líneas`);
     // el objeto de cada escena se ve grande: al menos 45 % del lado corto del cuadro
-    const big = Math.round(0.45 * Math.min(W, H)); if (s.index && !B.some((b) => (b.kind === "svg" || b.kind === "photo") && b.w >= big)) fail(s, `su objeto se ve chico; dibújalo de al menos ${big} de ancho (s.svg con w: ${big} o más)`);
+    const big = Math.round(shape === "vertical" ? 0.56 * W : 0.45 * Math.min(W, H)); if (s.index && !B.some((b) => (b.kind === "svg" || b.kind === "photo") && b.w >= big)) fail(s, `su objeto se ve chico; dibújalo de al menos ${big} de ancho (s.svg con w: ${big} o más)`);
     if (!s.index && !s.covered) return fail(s, "es la primera y no trae portada; empieza con s.cover(\"¿pregunta?\") y lo demás desde s.beat(2)");
     if (!s.index) for (const e of s.els) if (!e.isCover && (!e.armed || e.box.t0 < 0.8)) fail(s, `${e.name} saldría en la portada, que es sólo texto; dale entrada desde s.beat(2)`);
   }
@@ -313,8 +324,8 @@
       total = r2(at); scenes.forEach((s, i) => { const n = scenes[i + 1]; s.end = n ? r2(n.start - TR[n.enter].pre) : total; });
       scenes.forEach((s, i) => {
         s.node = make(root, `z-index:${i + 1};background:${s.bg[1] ? `linear-gradient(${s.bg[0]} ${s.split}px, ${s.bg[1]} ${s.split}px)` : s.bg[0]}`, "", i ? "s" : "s on"); const sv = doc.createElementNS("http://www.w3.org/2000/svg", "svg"); for (const [k, v] of [["width", W], ["height", H], ["fill", "none"], ["stroke-width", 7], ["stroke-linecap", "round"], ["style", "position:absolute;left:0;top:0"]]) sv.setAttribute(k, v); s.node.appendChild(sv); s.wires = sv;
-        const hit = TR[s.enter]; if (i) { tl.set(s.node, { opacity: 1 }, s.start - (s.enter === "ball" ? 0.06 : 0)); cutOf = `cut--${s.id}--${s.enter}`; hit.run(s, s.start); cutOf = ""; } if (scenes[i + 1]) tl.set(s.node, { opacity: 0 }, s.next + 0.04);
-        s.landed = s.start + 0.66; s.build(s); const n = scenes[i + 1]; if (n) s.leaves.forEach((f) => f(n.start - TR[n.enter].pre + TR[n.enter].hit));
+        const hit = TR[s.enter]; if (i && s.o.from && scenes[i - 1].dy) s.o.from = { ...s.o.from, y: s.o.from.y + scenes[i - 1].dy }; if (i) { tl.set(s.node, { opacity: 1 }, s.start - (s.enter === "ball" ? 0.06 : 0)); cutOf = `cut--${s.id}--${s.enter}`; hit.run(s, s.start); cutOf = ""; } if (scenes[i + 1]) tl.set(s.node, { opacity: 0 }, s.next + 0.04);
+        s.landed = s.start + 0.66; s.build(s); center(s, scenes[i - 1]); const n = scenes[i + 1]; if (n) s.leaves.forEach((f) => f(n.start - TR[n.enter].pre + TR[n.enter].hit));
         if (s._g && n) rig.exit(s.end - 0.3, { to: [s._g.x, -400] });
         s.dances.forEach(([els, v]) => { let j = 0; for (let t = Math.ceil((v.from ?? s.settled) / BEAT - 0.02) * BEAT; t < s.end - 0.6; t += (v.every || 2) * BEAT, j++) { els.forEach((e, k) => s.kick(e, t + k * 0.07, v.by || (v.nod ? { rotation: j % 2 ? -v.nod : v.nod } : { y: -14, rotation: k % 2 ? -4 : 4 }))); cue(t, "bloop", 0.5); } });
         captions(s); review(s);
