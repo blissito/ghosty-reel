@@ -33,7 +33,7 @@
   const LAYOUTS = {
     vertical: { cw: 216, ch: 384, k: 5, lx: 0, ly: 0, head: { x: 60, y: 176, w: 960, h: 256 }, fs: 1, pl: 0, pr: 0 },
     square: { cw: 270, ch: 270, k: 4, lx: 27, ly: -35, head: { x: 60, y: 10, w: 960, h: 196 }, fs: .92, pl: -30, pr: 30 },
-    wide: { cw: 480, ch: 270, k: 4, lx: 252, ly: -86, head: { x: 60, y: 180, w: 940, h: 600 }, fs: 1, pl: -244, pr: 0 },
+    wide: { cw: 480, ch: 270, k: 4, lx: 252, ly: -72, head: { x: 60, y: 180, w: 940, h: 600 }, fs: 1, pl: -244, pr: 0 },
   };
   let SHAPE = "vertical", shapeSet = false;
   G.format = (s) => { if (shapeSet) problems.push("format(...) va una sola vez"); shapeSet = true; if (!LAYOUTS[s]) problems.push(`format("${s}") no existe; usa "vertical", "square" o "wide"`); else SHAPE = s; };
