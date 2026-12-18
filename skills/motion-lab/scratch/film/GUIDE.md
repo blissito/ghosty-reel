@@ -127,3 +127,6 @@ Clientes, pacientes o empleados van con `s.person({x, y, r, who})`: busto plano 
 
 ## No toques
 `assets/engine.js`, `base.css`, `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes ni `!important`. Ghosty y otras marcas sólo si te los piden.
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
