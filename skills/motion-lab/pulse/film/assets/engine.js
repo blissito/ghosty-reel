@@ -282,6 +282,7 @@
     const B = s.boxes, caps = s.words && s.o.captions !== false;
     for (const b of B) { if (b.over) continue; const say = b.name; if (b.t1 !== Infinity && b.t1 - b.t0 < 0.3) continue;
       if (b.x < 20 || b.x + b.w > W - 20 || b.y < Z.edge[0] || b.y + b.h > Z.edge[1]) fail(s, `${say} se sale de la pantalla (x ${Math.round(b.x)}–${Math.round(b.x + b.w)}, y ${Math.round(b.y)}–${Math.round(b.y + b.h)})`);
+      else if (shape !== "vertical" && b.kind === "text" && b.x < 76) fail(s, `${say} queda pegado a la orilla izquierda, donde va la marca de la plataforma; empiézalo en x 80 o más`);
       else if (shape === "vertical" && (b.y < 238 || b.y + b.h > 1402)) warn(s, `${say} queda donde TikTok pone sus botones; usa y entre 240 y 1400`);
       if (caps && b.y + b.h > Z.cap - 8 && b.y < Z.cap + 118) fail(s, `${say} tapa los subtítulos; súbelo arriba de y ${Z.cap - 14}`);
       for (const c of B) { if (c === b || c.el === b.el || c.over || b.t0 >= c.t1 || c.t0 >= b.t1) continue; if (b.kind !== "text" || (c.kind === "text" && B.indexOf(c) < B.indexOf(b))) continue; const ox = Math.min(b.x + b.w, c.x + c.w) - Math.max(b.x, c.x), oy = Math.min(b.y + b.h, c.y + c.h) - Math.max(b.y, c.y); if (ox > 10 && oy > 10) fail(s, `${b.name} se encima con ${c.name}; sepáralos (o pon over: true si es a propósito)`); } }

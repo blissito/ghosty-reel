@@ -50,6 +50,7 @@ Arriba de `film.html` va `format("vertical")`. Hay tres, y cada uno es su propio
 - `vertical` 1080×1920: el de siempre. Zonas en «Espacio».
 - `square` 1080×1080: contenido entre y 70 y 900, subtítulos en y 930–1040. Título a 64–80; nada menor de 34.
 - `wide` 1920×1080: contenido entre y 70 y 900 y entre x 80 y 1840, subtítulos en y 930–1040. Título a 72–90.
+- En `square` y `wide` ningún texto empieza antes de x 80: la orilla izquierda es de la plataforma.
 Si piden otro formato, cambia esa línea y **vuelve a acomodar todas las escenas** para ese lienzo: nunca franjas, ni el vertical encogido o recortado. Lo que dice la voz y el guion no cambian.
 - `wide`: aprovecha lo ancho. Texto a la izquierda (x 100–900) y el objeto grande a la derecha (x 1300–1500), o el objeto al centro con textos a los lados. Columnas, pilas y listas van en renglón, no en torre.
 - `square`: como el vertical pero más compacto: título arriba (y 80–200), objeto al centro (y 300–700), una línea o botón abajo (y 740–880). Piezas y letras ~25 % más chicas.
