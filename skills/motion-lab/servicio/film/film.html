@@ -1,0 +1,76 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: Academia Puente, una escuela de inglés para adultos en Mérida. -->
+<style>
+/* CSS propio, si hace falta. Sin !important. */
+</style>
+<script>
+format("vertical"); // el lienzo: "vertical" (1080×1920), "square" (1080×1080) o "wide" (1920×1080). Todo se acomoda solo
+
+// ---------- TODO LO QUE CAMBIA DE UN NEGOCIO A OTRO ----------
+const COLORS = colors({
+  paper: "#f2f6f9", // fondo claro
+  mist: "#e2edf5",  // fondo claro 2
+  main: "#2f7fb8",  // color del negocio (botones, precios)
+  soft: "#bfe3d6",  // tres colores de apoyo
+  warm: "#f6cf6a",
+  peach: "#f4b9a5",
+  deep: "#173049",  // fondo oscuro
+  light: "#ffe08a", // texto destacado sobre fondo de color
+});
+// icons({ diente: '<path d="…"/>' }); // icono propio si ninguno de la casa es el servicio (trazos en un cuadro de 100)
+const BIZ = { name: "Academia Puente", url: "puenteingles.mx" };
+const SERVICES = [ // lo que ofrece, con su precio real. Con foto: photo: "ref-1.jpg"
+  { name: "Curso grupal", note: "Lunes a jueves · 1 hora", price: "$1,450", icon: "people", color: "soft" },
+  { name: "Clases privadas", note: "En línea o en la academia", price: "$380", icon: "book", color: "warm" },
+  { name: "Club de conversación", note: "Sábados · 2 horas", price: "$250", icon: "chat", color: "peach" },
+];
+
+// ---------- ESCENAS: quita, mueve, duplica o agrega bloques completos ----------
+
+// Pregunta: el cuadro 0 es sólo texto; Ghosty llega después y saluda
+scene("pregunta", { captions: false, label: "Pregunta" }, (s) => {
+  s.cover("¿Quieres hablar inglés en tu trabajo este año?", { accent: "este año?" });
+  s.host({ alone: true, does: ["wave", "happy", "hop"] });
+});
+
+// Servicios: Ghosty presenta el menú con precios
+scene("servicios", { bg: "mist", enter: "ball", label: "Servicios" }, (s) => {
+  s.rise(s.text("Elige cómo aprender", { size: 76 }), s.beat(0.4));
+  s.host({ does: ["look", "nod", "happy"] });
+  s.menu({ title: BIZ.name, items: SERVICES, at: s.beat(1) });
+});
+
+// Pasos: cómo se empieza, uno por uno
+scene("pasos", { enter: "halves", label: "Cómo empiezas" }, (s) => {
+  s.rise(s.text("Así empiezas", { size: 76 }), s.beat(0.4));
+  s.host({ does: ["look", "think", "nod"] });
+  s.steps({ at: s.beat(1), items: [
+    { title: "Examen de nivel", note: "Gratis, en 20 minutos", icon: "doc", on: "examen" },
+    { title: "Eliges horario", note: "Mañana, tarde o noche", icon: "clock", on: "horario" },
+    { title: "Primera clase", note: "Esa misma semana", icon: "book" },
+  ] });
+});
+
+// Agenda: el día, la hora y la confirmación
+scene("agenda", { bg: "soft", enter: "columns", label: "La cita" }, (s) => {
+  s.rise(s.text("Aparta tu lugar", { size: 76 }), s.beat(0.4));
+  s.host({ does: ["look", "hop", "happy"] });
+  s.booking({ title: "Clase de prueba", month: "Diciembre", days: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], pick: 3, times: ["8:00", "13:00", "19:00"], time: 2,
+    done: "Clase apartada", note: "Jueves · 19:00", at: s.beat(1), pickOn: "día", timeOn: "hora", doneOn: "apartada" });
+});
+
+// Opiniones: la calificación real y dos reseñas reales
+scene("opiniones", { enter: "disc", label: "Opiniones" }, (s) => {
+  s.rise(s.text("Lo dicen nuestros alumnos", { size: 76 }), s.beat(0.4));
+  s.host({ does: ["look", "proud"] });
+  s.reviews({ score: "4.9", count: "212 opiniones en Google", at: s.beat(1), items: [
+    { name: "Laura Pech", text: "En seis meses ya hago mis juntas en inglés." },
+    { name: "Jorge Canul", text: "Los horarios de noche me salvaron." },
+  ] });
+});
+
+// Cierre: la acción y la dirección que se escribe sola
+scene("cierre", { bg: "main", enter: "burst", label: "Cierre" }, (s) => {
+  const end = s.ending({ icon: "book", color: "warm", title: "Agenda tu clase de prueba", url: BIZ.url, urlOn: "puenteingles.mx" });
+  s.dance(end.photo, { nod: 3, every: 4 });
+});
+</script>

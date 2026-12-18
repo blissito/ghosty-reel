@@ -1,0 +1,32 @@
+{
+ "shape": "vertical",
+ "seconds": 37.5,
+ "width": 1080,
+ "height": 1920,
+ "marks": [
+  {
+   "t": 0,
+   "label": "Pregunta"
+  },
+  {
+   "t": 5.5,
+   "label": "Servicios"
+  },
+  {
+   "t": 11,
+   "label": "Cómo empiezas"
+  },
+  {
+   "t": 18.5,
+   "label": "La cita"
+  },
+  {
+   "t": 25.5,
+   "label": "Opiniones"
+  },
+  {
+   "t": 31.5,
+   "label": "Cierre"
+  }
+ ]
+}

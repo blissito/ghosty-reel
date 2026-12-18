@@ -1,0 +1,8 @@
+[
+  { "id": "pregunta", "text": "¿Quieres hablar inglés en tu trabajo este año?", "say": "¿Quieres hablar inglés en tu trabajo este año?" },
+  { "id": "servicios", "text": "En Academia Puente hay curso grupal, clases privadas y club de conversación.", "say": "En Academia Puente hay curso grupal, clases privadas y club de conversación." },
+  { "id": "pasos", "text": "Empiezas con un examen de nivel gratis y luego eliges tu horario.", "say": "Empiezas con un examen de nivel gratis y luego eliges tu horario." },
+  { "id": "agenda", "text": "Eliges el día y la hora, y tu clase de prueba queda apartada.", "say": "Eliges el día y la hora, y tu clase de prueba queda apartada." },
+  { "id": "opiniones", "text": "Más de 200 alumnos nos califican con 4.9 en Google.", "say": "Más de doscientos alumnos nos califican con cuatro punto nueve en Google." },
+  { "id": "cierre", "text": "Agenda tu clase de prueba en puenteingles.mx", "say": "Agenda tu clase de prueba en puente inglés punto eme equis." }
+]
