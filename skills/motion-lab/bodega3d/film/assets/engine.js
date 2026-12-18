@@ -160,7 +160,7 @@
         const gizmo = new T.TransformControls(camera, canvas); gizmo.setSize(1.15); gizmo.showY = false; scene.add(gizmo);
         const ray = new T.Raycaster(), ptr = new T.Vector2(); let picked = null, before = "", down = null;
         const pick = (e) => { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects([...items.values()].filter((x) => x.h.visible).map((x) => x.h.userData.body), true)[0]; return hit ? hit.object.userData.prop : null; };
-        const select = (id) => { picked = id; if (id) { gizmo.attach(items.get(id).h); gizmo.setMode(touch.mode); } else gizmo.detach(); parent.postMessage({ gv3d: "picked", id: id || null, name: id ? KINDS[items.get(id).p.what] : null }, "*"); };
+        const select = (id) => { picked = id; if (id) { gizmo.attach(items.get(id).h); gizmo.setMode(touch.mode); } else gizmo.detach(); renderer.render(scene, camera); parent.postMessage({ gv3d: "picked", id: id || null, name: id ? KINDS[items.get(id).p.what] : null }, "*"); };
         gizmo.addEventListener("dragging-changed", (e) => { orbit.enabled = !e.value; const it = picked && items.get(picked); if (!it) return;
           if (e.value) { before = it.p.place; return; }
           const h = it.h; it.p.x = h.position.x; it.p.z = h.position.z; it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
