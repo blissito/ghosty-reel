@@ -273,9 +273,10 @@
   }
   function captions(s) {
     if (!s.words || s.o.captions === false) return; const L = captionLines(s.words), at = (t) => s.voiceAt + t;
-    L.forEach((ws, i) => { let wide = widthOf(ws.map((w) => w[0]).join(" "), 64), size = Math.min(64, Math.floor((64 * Math.min(W - 220, 1200)) / wide)), a = Math.max(s.start + 0.02, at(ws[0][1]) - 0.06), b = L[i + 1] ? at(L[i + 1][0][1]) - 0.06 : Math.min(at(ws[ws.length - 1][2]) + 0.35, s.next - 0.02);
+    const cw = D.look && D.look !== "clasica" ? 600 : 800; // con look, el subtítulo va en la letra de texto (la de títulos puede ser manuscrita)
+    L.forEach((ws, i) => { let wide = widthOf(ws.map((w) => w[0]).join(" "), 64, cw), size = Math.min(64, Math.floor((64 * Math.min(W - 220, 1200)) / wide)), a = Math.max(s.start + 0.02, at(ws[0][1]) - 0.06), b = L[i + 1] ? at(L[i + 1][0][1]) - 0.06 : Math.min(at(ws[ws.length - 1][2]) + 0.35, s.next - 0.02);
       if (!s.index && s.covered && (a = Math.max(a, s.start + 1.6)) >= b) return; // la portada es sólo el gancho: el subtítulo entra cuando la pregunta ya subió a su lugar
-      const e = doc.createElement("div"); e.className = "k"; e.style.fontSize = size + "px"; e.style.left = CX + "px"; e.style.top = Z.cap + "px"; ws.forEach((w, j) => { if (j) e.appendChild(doc.createTextNode(" ")); const sp = doc.createElement("span"); sp.textContent = w[0]; e.appendChild(sp); tl.set(sp, { color: C.word }, at(w[1])); tl.set(sp, { color: "#ffffff" }, Math.max(at(w[2]), at(w[1]) + 0.06)); }); capLayer.appendChild(e);
+      const e = doc.createElement("div"); e.className = "k"; if (D.look && D.look !== "clasica" && contrast("white", C.deep) >= 4.5) e.style.background = C.deep; if (cw === 600) e.style.fontWeight = 600; e.style.fontSize = size + "px"; e.style.left = CX + "px"; e.style.top = Z.cap + "px"; ws.forEach((w, j) => { if (j) e.appendChild(doc.createTextNode(" ")); const sp = doc.createElement("span"); sp.textContent = w[0]; e.appendChild(sp); tl.set(sp, { color: C.word }, at(w[1])); tl.set(sp, { color: "#ffffff" }, Math.max(at(w[2]), at(w[1]) + 0.06)); }); capLayer.appendChild(e);
       G.gsap.set(e, { xPercent: -50 }); tl.set(e, { opacity: 1 }, a); tl.set(e, { opacity: 0 }, b); tl.fromTo(e, { scale: 0.92 }, { scale: 1, duration: 0.3, ease: E.pop, immediateRender: false }, a); });
   }
 
@@ -312,6 +313,8 @@
   const Film = {
     colors(o = {}) { for (const k in o) if (!/^#[0-9a-f]{6}$/i.test(o[k])) fail(null, `COLORS.${k} debe ser un color como "#4d6bfe"`); Object.assign(C, o); return C; },
     icons(o = {}) { Object.assign(I, o); return I; },
+    // look("…"): letras y subtítulo del video (assets/looks.json). Lo aplica tools/build.mjs; aquí sólo se revisa
+    look(name) { const all = D.looks || []; if (all.length && !all.includes(name)) fail(null, `look("${name}") no existe; usa uno de: ${all.join(", ")}`); if (scenes.length) fail(null, "look(...) va arriba de film.html, antes de las escenas"); },
     // El formato del video: "vertical" (1080×1920, el de siempre), "square" (1080×1080) o "wide" (1920×1080).
     format(name) { if (!SHAPES[name]) { fail(null, `format("${name}") no existe; usa "vertical", "square" o "wide"`); return; } if (scenes.length) fail(null, "format(...) va arriba de film.html, antes de las escenas"); shape = name; Z = SHAPES[name]; W = Z.w; H = Z.h; CX = W / 2; },
     scene(id, o, build) { if (typeof o === "function") { build = o; o = {}; } if (typeof build !== "function") throw new Error(`la escena "${id}" no trae su función (s) => { … }`); if (scenes.some((s) => s.id === id)) fail(null, `hay dos escenas "${id}"; cada una lleva su propio id y su renglón en lines.json`); scenes.push(new Scene(id, o, build)); },
@@ -335,5 +338,5 @@
       G.__film = { shape, width: W, height: H, seconds: total, problems, warnings, cues, frames, scenes: scenes.map((s) => ({ id: s.id, label: s.o.label || s.id, start: s.start, end: s.end, next: s.next, rest: TR[s.enter].rest, pre: TR[s.enter].pre, soft: !!s.o.soft, voice: s.voice ? s.o.voice || s.id : null, voiceAt: r2(s.voiceAt), voiceEnd: r2(s.voiceEnd), settled: r2(s.settled - s.start), hold: s.o.hold ?? 2.5 })) };
     },
   };
-  G.Film = Film; G.colors = Film.colors; G.icons = Film.icons; G.scene = Film.scene; G.format = Film.format;
+  G.Film = Film; G.colors = Film.colors; G.icons = Film.icons; G.scene = Film.scene; G.format = Film.format; G.look = Film.look;
 })(typeof window !== "undefined" ? window : globalThis);

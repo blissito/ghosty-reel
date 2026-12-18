@@ -31,7 +31,10 @@ const advance = (file) => { const b = readFileSync(`assets/${file}`), u16 = (o) 
   const sc = u16(sub + 6) / 2, gid = (c) => { for (let i = 0; i < sc; i++) if (u16(sub + 14 + i * 2) >= c) { const st = u16(sub + 16 + sc * 2 + i * 2); if (st > c) return 0; const dl = u16(sub + 16 + sc * 4 + i * 2), ro = sub + 16 + sc * 6 + i * 2, r = u16(ro); return r ? u16(ro + r + (c - st) * 2) : (c + dl) & 65535; } return 0; }, out = {};
   for (let c = 32; c < 383; c++) { const g = gid(c); if (g) out[String.fromCharCode(c)] = Math.round((adv(g) * 1000) / upm); } for (const ch of "–—‘’“”…•€™") { const g = gid(ch.charCodeAt(0)); if (g) out[ch] = Math.round((adv(g) * 1000) / upm); } return out; };
 const ghosty = /\.ghosty\s*\(/.test(bare), gsvg = ghosty && files.includes("ghosty.svg") ? readFileSync("assets/ghosty.svg", "utf8") : "";
-const data = { voice, files, beats: {}, advance: { 600: advance("Poppins-SemiBold.ttf"), 800: advance("Poppins-ExtraBold.ttf") }, ghosty: gsvg && gsvg.slice(gsvg.indexOf('<g id="gHop">'), gsvg.lastIndexOf("</svg>")) };
+// Look del video: letras y subtítulo que elige film.html con look("…") (assets/looks.json). Sin look, el de siempre
+const LOOKS = existsSync("assets/looks.json") ? JSON.parse(read("assets/looks.json")) : {}, lookName = (bare.match(/\blook\(\s*["']([a-z]+)["']/) || [])[1];
+const look = LOOKS[lookName] && files.includes(LOOKS[lookName].title) && files.includes(LOOKS[lookName].body) ? { name: lookName, ...LOOKS[lookName] } : { name: "clasica", title: "Poppins-ExtraBold.ttf", body: "Poppins-SemiBold.ttf", caption: "pill" };
+const data = { voice, files, beats: {}, look: look.name, looks: Object.keys(LOOKS), advance: { 600: advance(look.body), 800: advance(look.title) }, ghosty: gsvg && gsvg.slice(gsvg.indexOf('<g id="gHop">'), gsvg.lastIndexOf("</svg>")) };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
 const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" }), curves = new vm.Script(read("assets/spring-curves.js")), RIG = existsSync("assets/rig.js") ? new Set([...read("assets/rig.js").matchAll(/^ {6}([a-zA-Z]+)\(.*\{/gm)].map((m) => m[1])) : new Set();
@@ -58,14 +61,16 @@ const notes = [...new Set(f.warnings)], guessed = Object.keys(voice).filter((k) 
 for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`el renglón "${l.id}" no lo usa ninguna escena`); if (f.seconds > 90) notes.push(`dura ${f.seconds} s; un reel va mejor en 25 a 45 s`);
 for (const s of f.scenes) if (!s.voice && s.next - s.start < 3) notes.push(`escena "${s.id}" es muy corta`);
 
+// Las letras del look: mismo nombre de familia con dos pesos (600 = texto, 800 = títulos), sin negritas falsas
+const lookCss = (l) => `\n@font-face { font-family: "Look"; font-weight: 600; font-display: block; src: url("assets/${l.body}") format("truetype"); }\n@font-face { font-family: "Look"; font-weight: 800; font-display: block; src: url("assets/${l.title}") format("truetype"); }\nhtml, body { font-family: "Look", sans-serif; font-synthesis: none; }\n`;
 // ---------- 6 · index.html. Un solo <script> en el cuerpo: el HyperFrames de la nube (0.7.x) junta los scripts en línea al final
 // y, si el motor fuera un archivo aparte, correría antes que sus datos y el video saldría vacío
 const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype html>
-<html lang="es" data-resolution="${RES}">
+<html lang="es" data-resolution="${RES}" data-look="${look.name}" data-caption="${look.caption}">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=${SW}, height=${SH}" />
 <script src="assets/gsap.min.js"></script><script src="assets/spring-curves.js"></script>${ghosty ? '<script src="assets/rig.js"></script>' : ""}
-<style>${read("assets/base.css")}${SW === 1080 && SH === 1920 ? "" : `\nhtml, body, #root, .s { width: ${SW}px; height: ${SH}px; }\n`}${css}</style>
+<style>${read("assets/base.css")}${look.name === "clasica" ? "" : lookCss(look)}${SW === 1080 && SH === 1920 ? "" : `\nhtml, body, #root, .s { width: ${SW}px; height: ${SH}px; }\n`}${css}</style>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>

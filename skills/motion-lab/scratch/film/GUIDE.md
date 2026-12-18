@@ -15,6 +15,22 @@ Antes de escribir una sola escena, escribe esto como comentario arriba de las es
 - Frases completas y concretas que se entienden solas, sin «esto», «la suya» ni pronombres que apunten a otra frase. Habla a los clientes del negocio, de tú.
 - **Nunca inventes** precios, cifras, fechas, direcciones, teléfonos, páginas ni promesas. Si no te lo dijeron, no va. Sin cifras reales no hay gráfica.
 
+## El look: cada video se ve distinto
+Desde cero **no es una plantilla**: cada video tiene su propia cara. Arriba de `film.html`, junto a `format`, elige con `look("…")` las letras y el subtítulo que van con el negocio:
+- `clasica`: tecnología, servicios, apps (la de pulse: úsala sólo si la piden).
+- `elegante`: joyería, bodas, florerías, spa, restaurantes finos, despachos.
+- `divertida`: juguetes, dulces, fiestas, fans, mascotas, niños.
+- `fuerte`: gimnasios, talleres, ferreterías, deportes, ofertas de impacto.
+- `suave`: salud, bebés, limpieza, panaderías, cuidado personal.
+- `moderna`: tiendas en línea, diseño, música, moda urbana.
+- `editorial`: librerías, cafés de especialidad, revistas, galerías, cursos.
+- `manuscrita`: repostería, cafeterías de barrio, artesanías, regalos hechos a mano.
+
+- Elige por el negocio y sus fotos, no por costumbre. **No uses `clasica`** salvo que la persona la pida: es la cara de otra plantilla.
+- `COLORS` también sale del negocio: de su logo, sus fotos o su producto (las libretas rosas → rosa y lila; el taller → azul y amarillo). Nunca dejes los colores de ejemplo.
+- Varía también la composición: no todas las escenas con el mismo fondo de puntos (`waves`) ni la misma cortinilla. Usa `split`, fondos de color lleno, fotos grandes y `marquee` cuando ayuden a contar.
+- Si la persona pide otra letra («más elegante», «más divertida»), cambia el `look` y revisa que todo siga cabiendo.
+
 ## 2. Cada escena: un objeto concreto que se mueve
 - **Ninguna escena de puro texto.** Cada una tiene un objeto que se reconoce (una taza, una llave, una bicicleta, un frasco, una caja), dibujado en SVG. Nada de diagramas ni flechas sueltas.
 - **Grande y llenando el cuadro:** el objeto principal mide en vertical al menos 605 de ancho (~60 %; mejor 620–700) y en cuadrado y horizontal al menos 486 (el motor lo exige). Nunca un ícono chico perdido en el fondo.

@@ -11,3 +11,6 @@ html, body { width: 1080px; height: 1920px; overflow: hidden; background: #f4f5f
 .ck { position: absolute; right: -10%; bottom: -10%; width: 50%; height: 50%; border-radius: 50%; background: #22a35a; border: 5px solid #fff; display: flex; align-items: center; justify-content: center; }
 .ck svg { width: 66%; height: 66%; }
 .k { position: absolute; left: 540px; top: 1284px; height: 108px; padding: 0 34px; border-radius: 54px; background: #191a20; color: #8d90a0; font-weight: 800; font-size: 64px; line-height: 108px; white-space: nowrap; letter-spacing: -0.02em; opacity: 0; }
+/* Subtítulo según el look (data-caption lo pone tools/build.mjs; sin él, la pastilla de siempre) */
+html[data-caption="soft"] .k { border-radius: 30px; }
+html[data-caption="block"] .k { border-radius: 8px; }

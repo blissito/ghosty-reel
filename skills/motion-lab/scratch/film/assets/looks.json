@@ -1,0 +1,10 @@
+{
+  "clasica": { "title": "Poppins-ExtraBold.ttf", "body": "Poppins-SemiBold.ttf", "caption": "pill", "for": "tecnología, servicios, apps (la de pulse: úsala sólo si la piden)" },
+  "elegante": { "title": "Gloock.ttf", "body": "Onest-SemiBold.ttf", "caption": "soft", "for": "joyería, bodas, florerías, spa, restaurantes finos, despachos" },
+  "divertida": { "title": "LuckiestGuy.ttf", "body": "Nunito-ExtraBold.ttf", "caption": "pill", "for": "juguetes, dulces, fiestas, fans, mascotas, niños" },
+  "fuerte": { "title": "Anton.ttf", "body": "Onest-SemiBold.ttf", "caption": "block", "for": "gimnasios, talleres, ferreterías, deportes, ofertas de impacto" },
+  "suave": { "title": "Fredoka-SemiBold.ttf", "body": "Nunito-ExtraBold.ttf", "caption": "soft", "for": "salud, bebés, limpieza, panaderías, cuidado personal" },
+  "moderna": { "title": "Unbounded-ExtraBold.ttf", "body": "Onest-SemiBold.ttf", "caption": "block", "for": "tiendas en línea, diseño, música, moda urbana" },
+  "editorial": { "title": "AbrilFatface.ttf", "body": "Onest-SemiBold.ttf", "caption": "soft", "for": "librerías, cafés de especialidad, revistas, galerías, cursos" },
+  "manuscrita": { "title": "Pacifico.ttf", "body": "Nunito-ExtraBold.ttf", "caption": "pill", "for": "repostería, cafeterías de barrio, artesanías, regalos hechos a mano" }
+}
