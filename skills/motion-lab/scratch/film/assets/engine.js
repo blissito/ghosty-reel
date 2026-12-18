@@ -279,10 +279,10 @@
       G.gsap.set(e, { xPercent: -50 }); tl.set(e, { opacity: 1 }, a); tl.set(e, { opacity: 0 }, b); tl.fromTo(e, { scale: 0.92 }, { scale: 1, duration: 0.3, ease: E.pop, immediateRender: false }, a); });
   }
 
-  // ---------- en vertical, el bloque de cada escena (título + objeto + botón) va centrado en el área segura, arriba del subtítulo.
+  // ---------- en todo formato, el bloque de cada escena (título + objeto + botón) va centrado en el área segura, arriba del subtítulo.
   // Lo hace el motor: el video sólo pone las piezas en orden. Los fondos a todo lo ancho no se mueven; `center: false` lo apaga.
   function center(s) {
-    if (shape !== "vertical" || !s.index || s.o.center === false || s._g) return;
+    if (!s.index || s.o.center === false || s._g) return;
     const B = s.boxes.filter((b) => !b.over && b.w < W * 0.9); if (!B.length) return;
     const top = Math.min(...B.map((b) => b.y)), bot = Math.max(...B.map((b) => b.y + b.h)), lo = Z.top + 20, hi = (s.words && s.o.captions !== false ? Z.cap - 24 : Z.edge[1] - 300);
     const dy = Math.round(Math.max(lo - top, Math.min(hi - bot, (lo + hi) / 2 - (top + bot) / 2))); if (Math.abs(dy) < 24) return;
