@@ -66,3 +66,6 @@ Las `x`/`y` de los objetos son del **espacio de la escena**: x 0–1080, y 700�
 ## Ejemplo: de la pastelería a una veterinaria en Querétaro
 - `video`: url «vetsanroque.mx», `colors` verde y ámbar de su logo, `logo: "logo.svg"`, mood «warm».
 - `title` «¿YA LE TOCA / SU VACUNA?» · `mark` la cartilla con «Próxima: 12 de marzo» encerrado · `grid` con las horas libres y «12:00» elegida en «hora» · `inbox` el recordatorio que llega · `stage` la huella, la persona que se alegra en «feliz» y el sello «LISTO» · `cta` «AGENDA / SU CITA».
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
