@@ -4,3 +4,4 @@ assets/base.css
 assets/rig.js
 assets/spring-curves.js
 tools
+changes.json
