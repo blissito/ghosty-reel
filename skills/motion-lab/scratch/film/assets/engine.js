@@ -180,6 +180,7 @@
     _file(f) { if (!D.files.includes(f)) fail(this, `falta assets/${f}`); }
 
     // --- portada: sólo texto en el cuadro 0; luego se hace chica arriba a la izquierda
+    // la portada nunca queda debajo del subtítulo: el cuadro 0 es la miniatura
     cover(str, o = {}) {
       str = String(str || " "); const CV = Z.cover, own = str.split("\n").map((l) => l.trim()).filter(Boolean); this.covered = true; const ws = str.split(/\s+/).filter(Boolean), acc = norm(o.accent || "").split(" ").filter(Boolean), all = ws.map(norm); let a0 = -1, best = null; for (let i = 0; i + acc.length <= all.length && acc.length; i++) if (acc.every((w, j) => all[i + j] === w)) a0 = i;
       // si la persona puso sus saltos (\n), mandan esos
@@ -188,7 +189,7 @@
       if (!best) for (let m = 1; m < 1 << Math.min(13, ws.length - 1); m++) { const lines = [[]]; ws.forEach((w, i) => { lines[lines.length - 1].push(w); if (m >> i & 1) lines.push([]); }); if (lines.length < 2 || lines.length > 5 || !lines[lines.length - 1].length) continue; const L = lines.map((l) => l.join(" ")), W2 = L.map((l) => widthOf(l, 100)), size = Math.min(168, (W - 168) * 100 / Math.max(...W2), CV[3] / (L.length * 1.08));
         const score = size - lines.slice(0, -1).filter((l) => WEAK.has(norm(l[l.length - 1]))).length * 9 - (a0 > 0 && !(m >> (a0 - 1) & 1) ? 12 : 0) - W2.reduce((q, w) => q + (w < 0.45 * Math.max(...W2) ? 7 : 0), 0) - L.length; if (!best || score > best.score) best = { score, size, lines: L }; }
       best ||= { size: 168, lines: [str] };
-      const size = Math.floor(best.size), n = best.lines.length, h = size * 1.08 * n, top = Math.max(Z.cover[0], Math.min(Z.cover[1], Z.cover[2] - h / 2)), [ly, lh] = Z.land; if (o.accent && a0 < 0) fail(this, `accent "${o.accent}" no está en la pregunta`); if (size < (own.length > 1 ? 64 : 96)) fail(this, "la pregunta es larga para la portada; déjala en 10 palabras o menos"); let k = 0;
+      const size = Math.floor(best.size), n = best.lines.length, h = size * 1.08 * n, top = Math.max(Z.cover[0], Math.min(Z.cover[1], Z.cover[2] - h / 2, (this.words && this.o.captions !== false ? Z.cap - 16 : Infinity) - h)), [ly, lh] = Z.land; if (o.accent && a0 < 0) fail(this, `accent "${o.accent}" no está en la pregunta`); if (size < (own.length > 1 ? 64 : 96)) fail(this, "la pregunta es larga para la portada; déjala en 10 palabras o menos"); let k = 0;
       const html = best.lines.map((l) => `<div>${l.split(" ").map((w) => { const on = a0 >= 0 && k >= a0 && k < a0 + acc.length; k++; return on ? `<span style="color:${col(o.color || "main")}">${esc(w)}</span>` : esc(w); }).join(" ")}</div>`).join("");
       const k2 = Math.min(0.47, lh / h), w = Math.max(...best.lines.map((l) => widthOf(l, size))), e = this._put("text", { x: 84, y: ly, w: w * k2, h: h * k2 }, "", "", { name: "título", over: o.over });
       e.style.cssText = `position:absolute;left:84px;top:${top}px;width:${W - 168}px;height:${h}px;color:${col(inkOn(this.bg[0]))}`; e.inner.style.cssText = `font-size:${size}px;line-height:1.08;letter-spacing:-0.02em;white-space:nowrap`; e.inner.innerHTML = html; e.armed = e.isCover = true;
