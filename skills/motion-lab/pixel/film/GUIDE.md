@@ -12,7 +12,7 @@ Editas **un archivo**: `film.html`. Cambias formato, colores, héroe, escenario,
 ## Formato
 La primera línea de `film.html`: `format("vertical")` (1080×1920), `format("square")` (1080×1080) o `format("wide")` (1920×1080). Una vez y con comillas dobles. No muevas nada a mano: el cuarto es el mismo y el motor lo enmarca.
 - **vertical**: los titulares arriba del monitor; el cuarto llena la pantalla.
-- **square**: igual que el vertical, con el cuarto más chico y lo del escritorio abierto a los lados.
+- **square**: igual que el vertical, con el monitor grande y el escritorio casi fuera de cuadro (la taza y la planta casi no se ven: no cuentes con ellas). Titulares de 2 renglones cortos.
 - **wide**: los titulares a la izquierda y el monitor a la derecha. Los renglones caben hasta ~940 px: si el `--check` dice que no cabe, acórtalo.
 - La portada abre grande y al centro (es la miniatura) y a los 0.6 s cae a su lugar. Es igual en los tres.
 - Si piden cambiar el formato de un video ya hecho, no edites `format(...)`: usa la oferta de formato (lo cobra la persona con su botón).

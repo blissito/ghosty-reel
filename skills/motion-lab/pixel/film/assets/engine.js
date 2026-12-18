@@ -32,7 +32,7 @@
   // (en pixeles de pantalla) · fs: tamaño de letra contra el vertical · pl, pr: cuánto se abren a los lados las cosas del escritorio.
   const LAYOUTS = {
     vertical: { cw: 216, ch: 384, k: 5, lx: 0, ly: 0, head: { x: 60, y: 176, w: 960, h: 256 }, fs: 1, pl: 0, pr: 0 },
-    square: { cw: 360, ch: 360, k: 3, lx: 72, ly: -10, head: { x: 60, y: 22, w: 960, h: 206 }, fs: 1, pl: -58, pr: 58 },
+    square: { cw: 270, ch: 270, k: 4, lx: 27, ly: -35, head: { x: 60, y: 10, w: 960, h: 196 }, fs: .92, pl: -30, pr: 30 },
     wide: { cw: 480, ch: 270, k: 4, lx: 252, ly: -86, head: { x: 60, y: 180, w: 940, h: 600 }, fs: 1, pl: -244, pr: 0 },
   };
   let SHAPE = "vertical", shapeSet = false;
