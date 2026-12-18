@@ -1,28 +1,21 @@
-<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: una app de pedidos para pastelerías; el héroe es un rodillo. -->
+<!-- La muestra de la galería: «Ghosty caza bugs» hecho con esta plantilla. -->
 <script>
-const COLORS = colors({
-  night: "#1d1626", // pared de noche (casi negra): el problema
-  day: "#fbe6d4",   // pared de día (clara): cuando todo ya sirve
-  main: "#c4507a",  // color del negocio: la barra de la pantalla (lleva letras blancas)
-  desk: "#c98849",  // el escritorio
-  ink: "#3a2230",   // letras de día
-  link: "#a3355c",  // la acción del cierre
-});
-cast({ ghosty: false, hero: "rollingpin" }); // ghosty: true pone a Ghosty con su herramienta (tool)
+const COLORS = colors({ night: "#1c2138", day: "#f4dfbb", main: "#9a99ea", desk: "#c98849", ink: "#2b2540", link: "#4b47b8" });
+cast({ ghosty: true, tool: "wrench" });
 
-place({ title: "PASTELERÍA LUNA", left: "cake", right: "cupcakes" });
+place({ title: "MI NEGOCIO", left: "mug", right: "plant" });
 
 cards([
-  { icon: "cake", label: "PEDIDO 8", good: "$640", bad: "-$640" },
-  { icon: "clock", label: "ENTREGA", good: "4:00 PM", bad: "25:99" },
-  { icon: "calendar", label: "PEDIDOS HOY", good: "12", bad: "ERROR" }, // la grande
+  { label: "PEDIDO 12", good: "$350", bad: "-$350" },
+  { label: "CITA ANA", good: "10:30", bad: "25:99" },
+  { label: "VENTA HOY", good: "$4,820", bad: "ERROR" },
 ]);
 
-scene("portada", { type: "portada", label: "Portada", lines: ["¿Tus pedidos", "se descomponen?"] });
+scene("portada", { type: "portada", label: "Portada", lines: ["¿Tu aplicación", "tiene bugs?"] });
 
-scene("arregla", { type: "arregla", label: "Lo arregla", lines: ["Horno los arregla", "uno por uno."] });
+scene("arregla", { type: "arregla", label: "Ghosty repara", lines: ["Ghosty los repara", "en la nube."] });
 
-scene("dia", { type: "dia", label: "Todo sirve", lines: ["Cada pastel sale", "a tiempo."] });
+scene("dia", { type: "dia", label: "Vuelve a funcionar", lines: ["Tú das el merge y tu", "app vuelve a funcionar."] });
 
-scene("cierre", { type: "cierre", label: "Cierre", lines: ["Pide tu demo de Horno"], url: "Escríbenos por WhatsApp" });
+scene("cierre", { type: "cierre", label: "Cierre", lines: ["Conecta tu GitHub gratis en"], url: "ghosty.studio/factory" });
 </script>
