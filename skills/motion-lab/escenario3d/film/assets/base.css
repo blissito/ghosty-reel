@@ -1,0 +1,70 @@
+@font-face { font-family: "Poppins"; font-weight: 600; font-display: block; src: url("assets/Poppins-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Poppins"; font-weight: 800; font-display: block; src: url("assets/Poppins-ExtraBold.ttf") format("truetype"); }
+@font-face { font-family: "Mono"; font-weight: 500; font-display: block; src: url("assets/JetBrainsMono-Medium.ttf") format("truetype"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #020d08; font-family: "Poppins", sans-serif; font-weight: 600; color: var(--ink); }
+#root, .s { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; }
+.s { opacity: 0; } .s.on { opacity: 1; }
+.a { position: absolute; }
+.mono { font-family: "Mono", monospace; font-weight: 500; letter-spacing: 0; }
+.none { pointer-events: none; }
+
+/* ---------- escenario: lo único con profundidad. Piso en perspectiva, rayos y polvo; nada de esto se señala */
+.sky { background: var(--night); }
+.ray { top: -80px; background: var(--main); opacity: 0.045; transform-origin: 50% 0; }
+.floor { left: 0; overflow: hidden; perspective: 1450px; perspective-origin: 50% 0; }
+.plane { transform-origin: 50% 0; transform: rotateX(65deg); background-image: repeating-linear-gradient(0deg, var(--line) 0 3px, transparent 3px 200px), repeating-linear-gradient(90deg, var(--line) 0 3px, transparent 3px 200px); }
+.fog { left: 0; top: 0; width: 100%; background: linear-gradient(var(--night), transparent); }
+.horizon { left: 0; height: 3px; width: 100%; background: var(--main); opacity: 0.55; box-shadow: 0 0 26px 4px var(--glow); }
+.band { left: 0; width: 100%; }
+
+/* ---------- subtítulo arriba, un renglón a la vez */
+.k { position: absolute; white-space: nowrap; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; opacity: 0; color: var(--mute); text-align: center; }
+.k b { font-weight: 800; }
+.hook { position: absolute; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; text-align: center; color: var(--ink); transform-origin: 50% 0; }
+.hook em { font-style: normal; color: var(--main); }
+
+/* ---------- pasos de abajo */
+.steps { display: flex; gap: 12px; }
+.step { width: 54px; height: 54px; border-radius: 12px; border: 2px solid var(--line); background: var(--deep); color: var(--mute); font-size: 24px; line-height: 50px; text-align: center; }
+.step i { position: absolute; inset: -2px; border-radius: 12px; background: var(--main); color: var(--night); font-style: normal; box-shadow: 0 0 22px var(--glow); }
+.step { position: relative; }
+
+/* ---------- barra de la tarea */
+.bar { height: 68px; border-radius: 14px; border: 2px solid var(--line); background: var(--deep); display: flex; align-items: center; gap: 18px; padding: 0 20px; font-size: 26px; color: var(--mute); white-space: nowrap; transform-origin: 0 50%; }
+.bar .no { background: var(--main); color: var(--night); border-radius: 8px; padding: 2px 10px; }
+.bar .nm { color: var(--ink); }
+.bar .st { margin-left: auto; color: var(--main); }
+
+/* ---------- piezas de las tarjetas */
+.card { border-radius: 22px; background: var(--deep); border: 2px solid var(--line); }
+.paper { border-radius: 18px; background: var(--paper); color: var(--dark); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45); }
+.pill { border-radius: 999px; border: 2px solid var(--line); background: var(--deep); color: var(--mute); padding: 8px 22px; font-size: 24px; white-space: nowrap; }
+.pill.hot { border-color: var(--main); color: var(--main); }
+.tt { font-size: 20px; letter-spacing: 0.16em; color: var(--main); text-transform: uppercase; white-space: nowrap; }
+.row { white-space: nowrap; font-size: 30px; color: var(--ink); }
+.row .ok { color: var(--main); margin-right: 14px; }
+.dim { color: var(--mute); }
+.glow { box-shadow: 0 0 34px var(--glow); }
+.stamp { border: 5px solid var(--night); background: var(--main); color: var(--night); border-radius: 12px; font-weight: 800; font-size: 54px; line-height: 1; padding: 14px 26px; white-space: nowrap; box-shadow: 0 0 40px var(--glow); }
+.dot { border-radius: 50%; }
+.field { height: 54px; border-radius: 8px; border: 2px solid #d9ddd6; background: #fff; font-size: 26px; line-height: 50px; padding: 0 16px; white-space: nowrap; overflow: hidden; color: var(--dark); }
+.lbl { font-size: 20px; color: #7b857d; white-space: nowrap; }
+.btn { border-radius: 10px; font-weight: 800; font-size: 26px; line-height: 58px; height: 58px; padding: 0 34px; white-space: nowrap; }
+
+/* ---------- número con volumen */
+.num { font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: var(--main); white-space: nowrap; text-shadow: 0 2px 0 var(--mid), 0 4px 0 var(--mid), 0 6px 0 var(--mid), 0 8px 0 var(--mid), 0 10px 0 var(--low), 0 12px 0 var(--low), 0 14px 0 var(--low), 0 0 70px var(--glow); }
+.name { font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); text-align: center; white-space: nowrap; }
+.badge { border-radius: 50%; background: var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 60px var(--glow); }
+
+/* ---------- pila de discos */
+.disc { border-radius: 50%; }
+.wall { border-radius: 0 0 50% 50% / 0 0 75% 75%; }
+.tag2 { font-size: 24px; line-height: 1.15; color: var(--ink); white-space: nowrap; }
+.tag2 small { display: block; font-size: 18px; color: var(--main); }
+
+/* ---------- cierre claro */
+.cta { background: var(--paper); color: var(--dark); }
+.cta .q { font-weight: 800; letter-spacing: -0.02em; line-height: 1.14; text-align: center; white-space: nowrap; }
+.cta .q em { font-style: normal; color: var(--link); }
+.shop { border-radius: 20px; background: #fff; border: 2px solid #e4e2da; box-shadow: 0 24px 50px rgba(20, 30, 24, 0.12); overflow: hidden; }

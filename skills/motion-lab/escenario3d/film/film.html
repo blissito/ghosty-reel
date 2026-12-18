@@ -1,0 +1,55 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: siete tareas de un negocio que un agente de IA ya hace solo. -->
+<style>
+/* CSS propio, si hace falta. Sin !important. */
+</style>
+<script>
+format("vertical"); // formato del video: "vertical" (1080×1920), "square" (1080×1080) o "wide" (1920×1080)
+
+// ---------- TODO LO QUE CAMBIA DE UN VIDEO A OTRO ----------
+const COLORS = colors({
+  night: "#020d08", // fondo del escenario, casi negro
+  deep: "#07170f",  // tarjetas oscuras
+  line: "#12563a",  // rejilla del piso y bordes
+  main: "#1ef08e",  // color que brilla: números, palabras clave, lo hecho
+  mid: "#12b96b",   // canto del número con volumen
+  low: "#0b7d49",   // sombra del número y de la cortinilla
+  ink: "#effff6",   // letras claras
+  mute: "#7fa594",  // letras apagadas
+  paper: "#f6f4ee", // hojas claras y fondo del cierre
+  dark: "#101814",  // letras sobre claro
+  link: "#17633f",  // renglón destacado del cierre
+  warm: "#f2cf63",  // botón del cierre
+});
+stage({ kind: "tarea", icon: "spark" }); // kind: cómo se llama cada cosa de la lista · icon: spark, bolt, chat, gear, heart, store, check
+
+// ---------- ESCENAS: datos nada más. Cada una usa el renglón de lines.json con su mismo id ----------
+
+scene("gancho", { type: "stack", label: "Portada", hook: "¿Cuántas tareas de tu negocio sigues haciendo a mano?", accent: "a mano?", sticker: "SIN HORAS EXTRA", tag: "Un agente de IA" });
+
+scene("uno", { type: "number", n: 1, name: "Captura de pedidos", short: "Pedidos" });
+scene("pedidos", { type: "browser", accent: ["hace"], url: "tunegocio.com/pedido-nuevo", title: "Pedido nuevo", fields: [["Cliente", "María López"], ["Pedido", "2 pasteles de chocolate"]], button: "Enviar", done: "Enviado", stamp: "LO HACE", note: "el agente llena el formulario" });
+
+scene("dos", { type: "number", n: 2, name: "Seguimiento a clientes", short: "Seguimiento" });
+scene("seguimiento", { type: "timeline", accent: ["hoy"], points: ["lunes", "miércoles", "hoy"], title: "Memoria del cliente", checks: ["Pidió cotización de 40 playeras", "Prefiere que le escriban por WhatsApp", "Paga por transferencia"], beforeTitle: "Antes, cada semana", before: "¿Me recuerdas en qué quedamos con este cliente?" });
+
+scene("tres", { type: "number", n: 3, name: "Respuestas al instante", short: "Respuestas" });
+scene("respuestas", { type: "counter", accent: ["160"], count: 160, unit: "mensajes contestados", from: "bandeja llena", to: "bandeja al día" });
+scene("fuentes", { type: "docs", accent: ["completa"], files: ["catalogo.pdf", "precios.xlsx", "horarios.txt"], title: "Respuesta al cliente", points: ["Sí hay playera negra en talla M", "Cuesta lo que dice tu lista de precios", "Se entrega el viernes, en tu horario"] });
+
+scene("cuatro", { type: "number", n: 4, name: "Cobranza con permiso", short: "Cobranza" });
+scene("permisos", { type: "shield", accent: ["decides"], who: "agente", yes: "PERMITIDO", no: "BLOQUEADO", rules: [["recordar un pago", true], ["dar un descuento", false], ["borrar un cliente", false]] });
+scene("aprobar", { type: "panels", accent: ["apruebes"], left: { title: "Agente solo", rows: ["recordatorio 1", "recordatorio 2", "recordatorio 3"] }, right: { title: "Tú apruebas", rows: ["¿Aprobar descuento?", "¿Aprobar reembolso?", "¿Aprobar prórroga?"] } });
+
+scene("cinco", { type: "number", n: 5, name: "Tu información", short: "Información" });
+scene("informacion", { type: "layers", accent: ["completo"], top: "TU NEGOCIO", layers: ["clientes · precios · pedidos"], title: "tus archivos", files: ["clientes.xlsx", "precios.pdf", "pedidos.csv", "politicas.md", "horarios.txt"], says: "Responde con tus datos, no con suposiciones." });
+
+scene("seis", { type: "number", n: 6, name: "Varias tareas a la vez", short: "A la vez" });
+scene("equipo", { type: "bars", accent: ["equipo"], rows: [["A1", "cotiza"], ["A2", "agenda"], ["A3", "factura"]], chip: "a la vez · sin pisarse", from: "un ayudante", to: "un equipo" });
+
+scene("siete", { type: "number", n: 7, name: "Tu proceso en un diagrama", short: "Proceso" });
+scene("proceso", { type: "diagram", accent: ["vean"], top: "Tú", mid: "Agente", nodes: ["WhatsApp", "Agenda", "Cobros"], end: "Venta cerrada", note: "hecho para tu equipo" });
+
+scene("cierre", { type: "orbit", label: "Todo junto", accent: ["siete", "sin", "ti"], center: ["AGENTE", "TRABAJA SIN TI", "TU NEGOCIO"], tags: ["tus clientes", "tus precios", "tus procesos"] });
+
+scene("llamada", { type: "cta", label: "Cierre", captions: false, question: "¿Quieres un agente así\nen tu negocio?", accent: "en tu negocio?", sub: "Crea tu propio Agente de IA", name: "Tu agente de IA", url: "ghosty.studio", about: "Atiende a tus clientes, les da seguimiento y cobra con tu permiso, todos los días.", stats: [["7", "tareas"], ["24 h", "al día"], ["1", "agente"]], button: "Empieza en ghosty.studio" });
+</script>

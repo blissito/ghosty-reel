@@ -1,0 +1,25 @@
+{
+  "calls": {
+    "stage": {
+      "fields": {
+        "kind": {
+          "say": "Ahora cada parte de la lista se llama «{value}»"
+        },
+        "icon": {
+          "say": "Cambié el icono de los números"
+        }
+      }
+    },
+    "scene": {
+      "settings": [
+        "type",
+        "enter",
+        "captions",
+        "icon",
+        "n",
+        "accent",
+        "count"
+      ]
+    }
+  }
+}
