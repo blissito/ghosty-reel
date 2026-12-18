@@ -78,9 +78,9 @@
   function finish() {
     const F = plan(); G.__plan = F; if (typeof document === "undefined") return;
     const T = G.THREE, root = document.getElementById("root"), canvas = document.getElementById("c");
-    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true, logarithmicDepthBuffer: true });
     renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.outputColorSpace = T.SRGBColorSpace; renderer.setClearColor(0x2e2a52, 1);
-    const scene = new T.Scene(), camera = new T.PerspectiveCamera(40, W / H, 0.02, 60), v3 = (a) => new T.Vector3(a[0], a[1], a[2]);
+    const scene = new T.Scene(), camera = new T.PerspectiveCamera(40, W / H, 0.08, 30) /* near/far justos a la bodega: sin superficies que tiemblen */, v3 = (a) => new T.Vector3(a[0], a[1], a[2]);
     const roomMat = new T.MeshBasicMaterial({ color: 0xffffff }), BAKE = {};
     const hemi = new T.HemisphereLight(0xfff4e6, 0x8a7fa8, 1.6), sun = new T.DirectionalLight(0xffffff, 1.4); sun.position.set(1.5, 3.2, 2.4); scene.add(hemi, sun, sun.target);
     // sombra suave bajo cada cosa (de plastilina: una mancha, no una sombra dura)
@@ -100,7 +100,7 @@
       if (p.what === "crate") { for (const y of [0.04, 0.13, 0.22]) { g.add(mesh(RB(0.46, 0.06, 0.02, 0.008), main, 0, y, 0.15)); g.add(mesh(RB(0.46, 0.06, 0.02, 0.008), main, 0, y, -0.15)); g.add(mesh(RB(0.02, 0.06, 0.3, 0.008), main, 0.22, y, 0)); g.add(mesh(RB(0.02, 0.06, 0.3, 0.008), main, -0.22, y, 0)); } g.add(mesh(RB(0.44, 0.02, 0.28, 0.006), dark, 0, 0.01, 0)); }
       if (p.what === "plant") { g.add(mesh(new T.CylinderGeometry(0.11, 0.08, 0.18, 28), main, 0, 0.09, 0)); const leaf = clay("#8DCF6E"), leaf2 = clay("#6DB86A"); [[0, 0.3, 0, 0.12, leaf], [0.08, 0.25, 0.04, 0.08, leaf2], [-0.08, 0.26, -0.02, 0.085, leaf2], [0.02, 0.4, -0.03, 0.07, leaf]].forEach(([x, y, z, r, m]) => g.add(mesh(new T.SphereGeometry(r, 24, 16), m, x, y, z))); }
       if (p.what === "bag") { g.add(mesh(RB(0.24, 0.28, 0.12, 0.03), main, 0, 0.14, 0)); const h = mesh(new T.TorusGeometry(0.06, 0.012, 10, 24, Math.PI), dark, 0, 0.28, 0); g.add(h); g.add(mesh(RB(0.12, 0.08, 0.004, 0.004), white, 0, 0.16, 0.061)); }
-      if (p.what === "sign") { g.add(mesh(RB(0.66, 0.22, 0.03, 0.03), main, 0, 0.11, 0)); const lab = mesh(new T.PlaneGeometry(0.6, 0.18), new T.MeshBasicMaterial({ map: labelTex(p.text || "", shade(c, 0.2), "#1B1B1F"), toneMapped: false }), 0, 0.11, 0.0155); g.add(lab); }
+      if (p.what === "sign") { g.add(mesh(RB(0.66, 0.22, 0.03, 0.03), main, 0, 0.11, 0)); const lab = mesh(new T.PlaneGeometry(0.6, 0.18), new T.MeshBasicMaterial({ map: labelTex(p.text || "", shade(c, 0.2), "#1B1B1F"), toneMapped: false }), 0, 0.11, 0.019); g.add(lab); }
       g.traverse((o) => { if (o.isMesh) o.userData.prop = p.id; });
       const blob = mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }), 0, 0.003, 0); blob.rotation.x = -Math.PI / 2; const box = new T.Box3().setFromObject(g), sz = box.getSize(new T.Vector3()); blob.scale.set(sz.x * 1.5, sz.z * 1.5 + 0.06, 1); blob.userData.blob = true;
       const holder = new T.Group(); holder.add(blob, g); holder.userData = { id: p.id, body: g, blob }; return holder;
@@ -117,12 +117,12 @@
       t = clamp(t, 0, F.seconds - 0.001); const R = F.scenes; let i = R.findIndex((s) => t < s.next); if (i < 0) i = R.length - 1; const s = R[i];
       roomMat.map = BAKE[s.light]; roomMat.needsUpdate = true;
       const night = s.light === "noche"; hemi.intensity = night ? 1.25 : 1.7; hemi.color.set(night ? 0xd9d2ff : 0xfff4e6); sun.intensity = night ? 0.9 : 1.5; sun.color.set(night ? 0xbfc8ff : 0xfff1dd); renderer.setClearColor(night ? 0x2e2a52 : 0xf1e2cf, 1);
-      if (touch && touch.scene !== s && !touch.flying) { touch.scene = s; const c = shotAt(s, s.start); camera.position.copy(c.pos); camera.fov = c.fov; camera.updateProjectionMatrix(); touch.orbit.target.copy(c.look); touch.orbit.update(); }
+      if (touch && touch.scene !== s && !touch.flying) { touch.scene = s; if (touch.picked() && s.show && !s.show.includes(touch.picked())) touch.select(null); setTimeout(list, 0); const c = shotAt(s, s.start); camera.position.copy(c.pos); camera.fov = c.fov; camera.updateProjectionMatrix(); touch.orbit.target.copy(c.look); touch.orbit.update(); }
       if (!touch) { // la cámara: cada escena tiene su toma y se llega a ella deslizándose
         let c = shotAt(s, t); if (i > 0 && t - s.start < GLIDE) { const a = shotAt(R[i - 1], R[i - 1].next), k = ease((t - s.start) / GLIDE); c = { pos: a.pos.lerp(c.pos, k), look: a.look.lerp(c.look, k), fov: a.fov + (c.fov - a.fov) * k }; }
         camera.position.copy(c.pos); camera.fov = c.fov; camera.updateProjectionMatrix(); camera.lookAt(c.look);
       }
-      items.forEach(({ p, h }) => { const on = !s.show || s.show.includes(p.id), at = F.appear[p.id]; const k = !on || at == null ? 0 : touch ? 1 : spring((t - at) / 0.55); h.visible = k > 0.001; const bob = touch ? 0 : Math.sin((t - (at || 0)) * 2.2 + p.x * 9) * 0.012; h.position.set(p.x, p.y, p.z); h.rotation.y = (p.turn * Math.PI) / 180; h.scale.setScalar(p.size * Math.max(0.001, k)); h.userData.body.scale.set(1 - bob, 1 + bob, 1 - bob); });
+      items.forEach(({ p, h }) => { if (touch && touch.drag === p.id) return; /* lo que la persona arrastra no se regresa solo */ const on = !s.show || s.show.includes(p.id), at = F.appear[p.id]; const k = !on || at == null ? 0 : touch ? 1 : spring((t - at) / 0.55); h.visible = k > 0.001; const bob = touch ? 0 : Math.sin((t - (at || 0)) * 2.2 + p.x * 9) * 0.012; h.position.set(p.x, p.y, p.z); h.rotation.y = (p.turn * Math.PI) / 180; h.scale.setScalar(p.size * Math.max(0.001, k)); h.userData.body.scale.set(1 - bob, 1 + bob, 1 - bob); });
       blocks.forEach((b, k) => { const on = k === i && R[k].lines.length; b.style.display = on ? "flex" : "none"; if (on) { const u = k ? spring((t - R[k].start - GLIDE * 0.5) / 0.5) : 1; /* la portada sale completa desde el primer cuadro: es la miniatura */ b.style.transform = `translateX(-50%) scale(${0.6 + 0.4 * u})`; b.style.opacity = String(clamp(u * 2)); } });
       if (url) { const last = i === R.length - 1, u = last ? spring((t - s.start - 0.6) / 0.5) : 0; url.style.display = u > 0.01 ? "block" : "none"; url.style.transform = `translateX(-50%) scale(${0.6 + 0.4 * u})`; }
       renderer.render(scene, camera);
@@ -150,6 +150,9 @@
 
     // ================= touch: modo tocable (lo prende la app con el video en pausa) =================
     const tell = (m) => { m.gvText = 1; parent.postMessage(m, "*"); };
+    const nameOf = (id) => { const it = items.get(id), k = KINDS[it.p.what], same = [...items.values()].filter((x) => x.p.what === it.p.what); return same.length > 1 ? k + " " + (same.indexOf(it) + 1) : k; };
+    /* las cosas que se ven en esta escena, con su nombre: la app las pone como fichas para elegir sin atinarle */
+    const list = () => { if (!touch) return; const s = touch.scene; parent.postMessage({ gv3d: "list", items: [...items.values()].filter(({ p }) => (!s.show || s.show.includes(p.id)) && F.appear[p.id] != null).map(({ p }) => ({ id: p.id, name: nameOf(p.id) })), picked: touch.picked() }, "*"); };
     G.__scene3d = {
       // un cambio que llega de afuera (de otra persona, o uno tuyo que aún no se guarda): se pone encima
       redo(e) { if (!String(e.selector || "").startsWith("@3d")) return false; const p = parsePlace(e.to), s = !p && parseShot(e.to);
@@ -158,17 +161,27 @@
         shown = -1; go(); if (touch) frame(want); return true; },
       on(t) { if (touch) return; if (!ok) return void ready.then(() => G.__scene3d.on()); const R = F.scenes, i = Math.max(0, R.findIndex((s) => want < s.next)), s = R[i];
         const orbit = new T.OrbitControls(camera, canvas); orbit.target.copy(v3(s.shot.look)); orbit.enableDamping = false; orbit.minDistance = 0.4; orbit.maxDistance = 9; orbit.maxPolarAngle = Math.PI * 0.49; orbit.minPolarAngle = 0.15; orbit.minAzimuthAngle = -1.15; orbit.maxAzimuthAngle = 1.15; orbit.maxDistance = 7; orbit.rotateSpeed = 0.6; /* sólo se gira por el frente de la bodega: nunca se atraviesa una pared */
-        const gizmo = new T.TransformControls(camera, canvas); gizmo.setSize(1.15); scene.add(gizmo);
+        const gizmo = new T.TransformControls(camera, canvas); gizmo.setSize(0.9); scene.add(gizmo);
         const ray = new T.Raycaster(), ptr = new T.Vector2(); let picked = null, before = "", down = null;
-        const pick = (e) => { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects([...items.values()].filter((x) => x.h.visible).map((x) => x.h.userData.body), true)[0]; return hit ? hit.object.userData.prop : null; };
-        const select = (id) => { picked = id; if (id) { gizmo.attach(items.get(id).h); gizmo.setMode(touch.mode); } else gizmo.detach(); renderer.render(scene, camera); parent.postMessage({ gv3d: "picked", id: id || null, name: id ? KINDS[items.get(id).p.what] : null }, "*"); };
+        const shown3d = () => [...items.values()].filter((x) => x.h.visible);
+        /* qué cosa hay bajo el dedo: primero el cuerpo que toca el rayo; si no toca nada, la cosa cuyo centro quedó más cerca (a 70 px), para que lo chico también se pueda tocar */
+        const pick = (e) => { const r = canvas.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H; ptr.set((px / W) * 2 - 1, -(py / H) * 2 + 1); ray.setFromCamera(ptr, camera);
+          const hit = ray.intersectObjects(shown3d().map((x) => x.h.userData.body), true)[0]; if (hit) { let o = hit.object; while (o && !o.userData.prop) o = o.parent; if (o) return o.userData.prop; }
+          let best = null, d0 = 70; shown3d().forEach(({ p, h }) => { const c = new T.Box3().setFromObject(h.userData.body).getCenter(new T.Vector3()).project(camera); if (c.z > 1) return; const d = Math.hypot(((c.x + 1) / 2) * W - px, ((1 - c.y) / 2) * H - py); if (d < d0) { d0 = d; best = p.id; } }); return best; };
+        /* resaltado suave: lo que se va a tocar brilla un poco; lo elegido, un poco más */
+        let hov = null; const glow = () => items.forEach(({ p, h }) => { const k = p.id === picked ? 0.22 : p.id === hov ? 0.14 : 0; h.userData.body.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material.emissive.setRGB(1, 0.96, 0.86); o.material.emissiveIntensity = k; } }); });
+        const select = (id) => { picked = id && items.has(id) ? id : null; if (picked) { gizmo.attach(items.get(picked).h); gizmo.setMode(touch.mode); } else gizmo.detach(); glow(); renderer.render(scene, camera); parent.postMessage({ gv3d: "picked", id: picked, name: picked ? nameOf(picked) : null }, "*"); };
         gizmo.addEventListener("dragging-changed", (e) => { orbit.enabled = !e.value; const it = picked && items.get(picked); if (!it) return;
-          if (e.value) { before = it.p.place; return; }
+          if (e.value) { before = it.p.place; touch.drag = it.p.id; return; } touch.drag = null;
           const h = it.h; if (h.position.y < 0) h.position.y = 0; it.p.x = h.position.x; it.p.y = h.position.y; it.p.z = h.position.z; /* se puede subir y bajar; nunca bajo el piso */ it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
           tell({ state: "done", from: before, to, was: before, html: "", wasHtml: "", selector: "@3d:" + it.p.id }); });
-        const pd = (e) => { down = [e.clientX, e.clientY]; }, pu = (e) => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || gizmo.dragging) return; down = null; const id = pick(e); if (id !== picked) select(id); };
-        canvas.addEventListener("pointerdown", pd); canvas.addEventListener("pointerup", pu); canvas.style.touchAction = "none";
-        touch = { orbit, gizmo, mode: "translate", scene: s, off: () => { canvas.removeEventListener("pointerdown", pd); canvas.removeEventListener("pointerup", pu); gizmo.detach(); scene.remove(gizmo); gizmo.dispose(); orbit.dispose(); }, select };
+        /* un toque: se suelta cerca de donde se apretó (30 px del cuadro ≈ 9 px de pantalla en el teléfono) y no fue arrastrar flechas */
+        /* las flechas invisibles del gizmo cubren mucho: si el toque cae sobre OTRA cosa, gana la cosa; si cae sobre las flechas y nada más, se queda la elegida */
+        const pd = (e) => { down = [e.clientX, e.clientY, !!gizmo.axis]; }, pu = (e) => { const d = down; down = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 30 || gizmo.dragging) return; const id = pick(e); if (!id && d[2]) return; if (!id) parent.postMessage({ gv3d: "miss" }, "*"); /* tocó la bodega horneada: no se mueve */ if (id !== picked) select(id); };
+        const pm = (e) => { if (e.buttons || gizmo.dragging) return; const id = gizmo.axis ? hov : pick(e); canvas.style.cursor = gizmo.axis ? "" : id ? "pointer" : "grab"; if (id !== hov) { hov = id; glow(); renderer.render(scene, camera); } }, pl = () => { if (hov) { hov = null; glow(); renderer.render(scene, camera); } };
+        canvas.addEventListener("pointerdown", pd); canvas.addEventListener("pointerup", pu); canvas.addEventListener("pointermove", pm); canvas.addEventListener("pointerleave", pl); canvas.style.touchAction = "none"; root.classList.add("touching");
+        touch = { orbit, gizmo, mode: "translate", scene: s, drag: null, off: () => { canvas.removeEventListener("pointerdown", pd); canvas.removeEventListener("pointerup", pu); canvas.removeEventListener("pointermove", pm); canvas.removeEventListener("pointerleave", pl); canvas.style.cursor = ""; root.classList.remove("touching"); hov = null; picked = null; glow(); gizmo.detach(); scene.remove(gizmo); gizmo.dispose(); orbit.dispose(); }, select, picked: () => picked };
+        list();
         orbit.addEventListener("change", () => renderer.render(scene, camera)); gizmo.addEventListener("change", () => renderer.render(scene, camera));
         frame(want); },
       off() { if (!touch) return; touch.off(); touch = null; shown = -1; go(); },
@@ -183,11 +196,13 @@
         const step = (now) => { if (!touch) return; const k = ease((now - t0) / ms); camera.position.lerpVectors(a.pos, b.pos, k); const l = a.look.clone().lerp(b.look, k); camera.fov = a.fov + (b.fov - a.fov) * k; camera.updateProjectionMatrix(); camera.lookAt(l); renderer.render(scene, camera);
           if (k < 1) requestAnimationFrame(step); else { o.target.copy(b.look); o.update(); o.enabled = true; touch.flying = false; } };
         camera.position.copy(a.pos); requestAnimationFrame(step); },
+      select(id) { if (touch) touch.select(id); },
+      next(back) { if (!touch) return; const s = touch.scene, ids = [...items.values()].filter(({ p }) => (!s.show || s.show.includes(p.id)) && F.appear[p.id] != null).map(({ p }) => p.id); if (!ids.length) return; const i = ids.indexOf(touch.picked()); touch.select(ids[(i + (back ? -1 : 1) + ids.length) % ids.length]); },
       fixed() { return F.scenes.map((x, i) => (x.shot && x.shot.fixed ? i : -1)).filter((i) => i >= 0); },
     };
     G.__scene3d.probe = () => { const out = []; items.forEach(({ p, h }) => { if (!h.visible) return; const b = new T.Box3().setFromObject(h.userData.body), c = b.getCenter(new T.Vector3()), pr = (x, y, z) => { const q = new T.Vector3(x, y, z).project(camera); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
       out.push({ id: p.id, pts: [pr(c.x, c.y, c.z), pr(c.x, b.max.y * 0.25 + c.y * 0.75, c.z), pr(c.x, b.min.y * 0.25 + c.y * 0.75, c.z), pr(b.min.x * 0.25 + c.x * 0.75, c.y, c.z), pr(b.max.x * 0.25 + c.x * 0.75, c.y, c.z)] }); }); return out; };
-    G.addEventListener("message", (e) => { if (e.source === parent && e.data && e.data.gv3d === "probe") parent.postMessage({ gv3d: "probe", items: G.__scene3d.probe(), picked: G.__scene3d.picked ? G.__scene3d.picked() : null }, "*"); });
+    G.addEventListener("message", (e) => { if (e.source === parent && e.data && e.data.gv3d === "probe") parent.postMessage({ gv3d: "probe", items: G.__scene3d.probe(), picked: touch ? touch.picked() : null }, "*"); });
   }
   G.Film = { plan, finish, placeText, shotText, parsePlace, parseShot };
 })(typeof window !== "undefined" ? window : globalThis);
