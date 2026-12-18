@@ -158,45 +158,43 @@
       redo(e) { if (!String(e.selector || "").startsWith("@3d")) return false; const p = parsePlace(e.to), s = !p && parseShot(e.to);
         if (p && items.has(p.id)) { const it = items.get(p.id); Object.assign(it.p, { x: p.x, y: p.y, z: p.z, turn: p.turn, place: String(e.to).trim() }); }
         if (s) { const sc = F.scenes.find((x) => x.id === s.id); if (sc) { sc.shot = s; sc.shotText = String(e.to).trim(); } }
-        shown = -1; go(); if (touch) frame(want); return true; },
+        shown = -1; go(); if (touch) { frame(want); touch.paint(); } return true; },
       on(t) { if (touch) return; if (!ok) return void ready.then(() => G.__scene3d.on()); const R = F.scenes, i = Math.max(0, R.findIndex((s) => want < s.next)), s = R[i];
         const orbit = new T.OrbitControls(camera, canvas); orbit.target.copy(v3(s.shot.look)); orbit.enableDamping = false; orbit.minDistance = 0.4; orbit.maxDistance = 9; orbit.maxPolarAngle = Math.PI * 0.49; orbit.minPolarAngle = 0.15; orbit.minAzimuthAngle = -1.15; orbit.maxAzimuthAngle = 1.15; orbit.maxDistance = 7; orbit.rotateSpeed = 0.6; /* sólo se gira por el frente de la bodega: nunca se atraviesa una pared */
-        const gizmo = new T.TransformControls(camera, canvas); gizmo.setSize(0.9); scene.add(gizmo);
-        const ray = new T.Raycaster(), ptr = new T.Vector2(); let picked = null, before = "", down = null;
+        const ray = new T.Raycaster(), ptr = new T.Vector2(); let picked = null, down = null;
         const shown3d = () => [...items.values()].filter((x) => x.h.visible);
-        /* qué cosa hay bajo el dedo: primero el cuerpo que toca el rayo; si no toca nada, la cosa cuyo centro quedó más cerca (a 70 px), para que lo chico también se pueda tocar */
-        const pick = (e) => { const r = canvas.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H; ptr.set((px / W) * 2 - 1, -(py / H) * 2 + 1); ray.setFromCamera(ptr, camera);
-          const hit = ray.intersectObjects(shown3d().map((x) => x.h.userData.body), true)[0]; if (hit) { let o = hit.object; while (o && !o.userData.prop) o = o.parent; if (o) return o.userData.prop; }
-          let best = null, d0 = 70; shown3d().forEach(({ p, h }) => { const c = new T.Box3().setFromObject(h.userData.body).getCenter(new T.Vector3()).project(camera); if (c.z > 1) return; const d = Math.hypot(((c.x + 1) / 2) * W - px, ((1 - c.y) / 2) * H - py); if (d < d0) { d0 = d; best = p.id; } }); return best; };
-        /* resaltado suave: lo que se va a tocar brilla un poco; lo elegido, un poco más */
+        const rayAt = (e) => { const r = canvas.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H; ptr.set((px / W) * 2 - 1, -(py / H) * 2 + 1); ray.setFromCamera(ptr, camera); return [px, py]; };
+        /* la cosa que toca el rayo (subiendo hasta el grupo que trae su nombre) */
+        const under = (e) => { rayAt(e); const hit = ray.intersectObjects(shown3d().map((x) => x.h.userData.body), true)[0]; if (!hit) return null; let o = hit.object; while (o && !o.userData.prop) o = o.parent; return o ? o.userData.prop : null; };
+        /* para un toque: si el rayo no toca nada, la cosa cuyo centro quedó más cerca (a 70 px), para que lo chico también se pueda tocar */
+        const pick = (e) => { const id = under(e); if (id) return id; const [px, py] = rayAt(e); let best = null, d0 = 70; shown3d().forEach(({ p, h }) => { const c = new T.Box3().setFromObject(h.userData.body).getCenter(new T.Vector3()).project(camera); if (c.z > 1) return; const d = Math.hypot(((c.x + 1) / 2) * W - px, ((1 - c.y) / 2) * H - py); if (d < d0) { d0 = d; best = p.id; } }); return best; };
+        /* resaltado suave: lo que se va a tocar brilla un poco; lo elegido brilla más y lleva un aro en el piso */
+        const ring = new T.Mesh(new T.RingGeometry(0.46, 0.5, 48), new T.MeshBasicMaterial({ color: 0x85ddcb, transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.renderOrder = 9; ring.visible = false; scene.add(ring);
+        const ringAt = () => { const it = picked && items.get(picked); ring.visible = !!it; if (!it) return; const sz = new T.Box3().setFromObject(it.h.userData.body).getSize(new T.Vector3()); ring.position.set(it.h.position.x, it.h.position.y + 0.006, it.h.position.z); ring.scale.setScalar(Math.max(sz.x, sz.z) * 1.25 + 0.1); };
         let hov = null; const glow = () => items.forEach(({ p, h }) => { const k = p.id === picked ? 0.22 : p.id === hov ? 0.14 : 0; h.userData.body.traverse((o) => { if (o.isMesh && o.material.emissive) { o.material.emissive.setRGB(1, 0.96, 0.86); o.material.emissiveIntensity = k; } }); });
-        const select = (id) => { picked = id && items.has(id) ? id : null; if (picked) { gizmo.attach(items.get(picked).h); gizmo.setMode(touch.mode); } else gizmo.detach(); glow(); renderer.render(scene, camera); parent.postMessage({ gv3d: "picked", id: picked, name: picked ? nameOf(picked) : null }, "*"); };
-        gizmo.addEventListener("dragging-changed", (e) => { orbit.enabled = !e.value; const it = picked && items.get(picked); if (!it) return;
-          if (e.value) { before = it.p.place; touch.drag = it.p.id; return; } touch.drag = null;
-          save(it); });
-        /* guardar dónde quedó una cosa (con flechas o arrastrándola con el dedo) */
-        const save = (it) => { const before = it.p.place;
-          const h = it.h; if (h.position.y < 0) h.position.y = 0; it.p.x = h.position.x; it.p.y = h.position.y; it.p.z = h.position.z; /* se puede subir y bajar; nunca bajo el piso */ it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
+        const paint = () => { ringAt(); renderer.render(scene, camera); };
+        const select = (id) => { picked = id && items.has(id) ? id : null; glow(); paint(); parent.postMessage({ gv3d: "picked", id: picked, name: picked ? nameOf(picked) : null }, "*"); };
+        /* guardar dónde quedó una cosa */
+        const save = (it) => { const before = it.p.place, h = it.h; if (h.position.y < 0) h.position.y = 0; it.p.x = h.position.x; it.p.y = h.position.y; it.p.z = h.position.z; /* se puede subir y bajar; nunca bajo el piso */ it.p.turn = ((((h.rotation.y * 180) / Math.PI) % 360) + 360) % 360; if (it.p.turn > 180) it.p.turn -= 360; const to = placeText(it.p.id, it.p); if (to === before) return; it.p.place = to;
           tell({ state: "done", from: before, to, was: before, html: "", wasHtml: "", selector: "@3d:" + it.p.id }); };
-        /* un toque: se suelta cerca de donde se apretó (30 px del cuadro ≈ 9 px de pantalla en el teléfono) y no fue arrastrar flechas */
-        /* las flechas invisibles del gizmo cubren mucho: si el toque cae sobre OTRA cosa, gana la cosa; si cae sobre las flechas y nada más, se queda la elegida */
-        /* arrastrar la cosa elegida con el dedo la desliza sobre el piso o el mostrador (sin atinarle a las flechas) */
-        let slide = null; const plane = new T.Plane(), at = new T.Vector3();
-        const rayAt = (e) => { const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); };
-        const pd = (e) => { down = [e.clientX, e.clientY, !!gizmo.axis]; if (gizmo.axis || !picked) return; rayAt(e); const it = items.get(picked), hit = ray.intersectObject(it.h.userData.body, true)[0]; if (!hit) return;
-          plane.set(new T.Vector3(0, 1, 0), -it.h.position.y); if (!ray.ray.intersectPlane(plane, at)) return; slide = { it, dx: it.h.position.x - at.x, dz: it.h.position.z - at.z, moved: false }; orbit.enabled = false; touch.drag = it.p.id; };
-        const sm = (e) => { if (!slide) return; rayAt(e); if (!ray.ray.intersectPlane(plane, at)) return; slide.it.h.position.x = at.x + slide.dx; slide.it.h.position.z = at.z + slide.dz; slide.moved = true; renderer.render(scene, camera); };
-        const su = () => { if (!slide) return; const s0 = slide; slide = null; orbit.enabled = true; touch.drag = null; if (s0.moved) save(s0.it); };
-        canvas.addEventListener("pointermove", sm); canvas.addEventListener("pointerup", su); canvas.addEventListener("pointercancel", su);
-        const pu = (e) => { const d = down; down = null; if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 30 || gizmo.dragging) return; const id = pick(e); if (!id && d[2]) return; if (!id) parent.postMessage({ gv3d: "miss" }, "*"); /* tocó la bodega horneada: no se mueve */ if (id !== picked) select(id); };
-        const pm = (e) => { if (e.buttons || gizmo.dragging) return; const id = gizmo.axis ? hov : pick(e); canvas.style.cursor = gizmo.axis ? "" : id ? "pointer" : "grab"; if (id !== hov) { hov = id; glow(); renderer.render(scene, camera); } }, pl = () => { if (hov) { hov = null; glow(); renderer.render(scene, camera); } };
-        canvas.addEventListener("pointerdown", pd); canvas.addEventListener("pointerup", pu); canvas.addEventListener("pointermove", pm); canvas.addEventListener("pointerleave", pl); canvas.style.touchAction = "none"; root.classList.add("touching");
-        touch = { orbit, gizmo, mode: "translate", scene: s, drag: null, off: () => { canvas.removeEventListener("pointerdown", pd); canvas.removeEventListener("pointerup", pu); canvas.removeEventListener("pointermove", pm); canvas.removeEventListener("pointerleave", pl); canvas.removeEventListener("pointermove", sm); canvas.removeEventListener("pointerup", su); canvas.removeEventListener("pointercancel", su); canvas.style.cursor = ""; root.classList.remove("touching"); hov = null; picked = null; glow(); gizmo.detach(); scene.remove(gizmo); gizmo.dispose(); orbit.dispose(); }, select, picked: () => picked };
+        /* Sin flechas: la cosa se agarra con el dedo. Mover la desliza sobre su piso, Subir la sube o baja, Girar la gira. Empezar en un hueco gira la cámara */
+        let grab = null; const plane = new T.Plane(), at = new T.Vector3();
+        const pd = (e) => { down = [e.clientX, e.clientY]; const id = under(e); if (!id) return; if (id !== picked) select(id); const it = items.get(id), h = it.h; plane.set(new T.Vector3(0, 1, 0), -h.position.y); rayAt(e); const on = ray.ray.intersectPlane(plane, at);
+          grab = { it, mode: touch.mode, x: e.clientX, y: e.clientY, y0: h.position.y, r0: h.rotation.y, dx: on ? h.position.x - at.x : 0, dz: on ? h.position.z - at.z : 0, per: (camera.position.distanceTo(h.position) * 2 * Math.tan((camera.fov * Math.PI) / 360)) / H, moved: false }; orbit.enabled = false; touch.drag = id; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} };
+        const gm = (e) => { if (!grab) return; const h = grab.it.h; if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 8 && !grab.moved) return; grab.moved = true;
+          if (grab.mode === "lift") h.position.y = Math.max(0, grab.y0 + (grab.y - e.clientY) * grab.per); else if (grab.mode === "rotate") h.rotation.y = grab.r0 + (e.clientX - grab.x) * 0.012; else { rayAt(e); if (ray.ray.intersectPlane(plane, at) && at.distanceTo(camera.position) < 14) { h.position.x = clamp(at.x + grab.dx, -3.2, 3.2); h.position.z = clamp(at.z + grab.dz, -3.6, 3.2); } } paint(); };
+        const gu = () => { if (!grab) return; const g = grab; grab = null; orbit.enabled = true; touch.drag = null; if (g.moved) save(g.it); };
+        /* un toque (se suelta a menos de 30 px del cuadro ≈ 9 px de pantalla en el teléfono) elige o suelta */
+        const pu = (e) => { const d = down, moved = grab && grab.moved; down = null; gu(); if (!d || moved || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 30) return; const id = pick(e); if (!id) parent.postMessage({ gv3d: "miss" }, "*"); /* tocó la bodega horneada: no se mueve */ if (id !== picked) select(id); };
+        const pm = (e) => { if (grab) return gm(e); if (e.buttons) return; const id = pick(e); canvas.style.cursor = id ? "grab" : ""; if (id !== hov) { hov = id; glow(); paint(); } }, pl = () => { if (hov) { hov = null; glow(); paint(); } };
+        const opt = { capture: true }; /* antes que la cámara: si el dedo cae en una cosa, la cámara no gira */
+        canvas.addEventListener("pointerdown", pd, opt); canvas.addEventListener("pointerup", pu); canvas.addEventListener("pointercancel", gu); canvas.addEventListener("pointermove", pm); canvas.addEventListener("pointerleave", pl); canvas.style.touchAction = "none"; root.classList.add("touching");
+        touch = { orbit, mode: "translate", scene: s, drag: null, paint, off: () => { canvas.removeEventListener("pointerdown", pd, opt); canvas.removeEventListener("pointerup", pu); canvas.removeEventListener("pointercancel", gu); canvas.removeEventListener("pointermove", pm); canvas.removeEventListener("pointerleave", pl); canvas.style.cursor = ""; root.classList.remove("touching"); hov = null; picked = null; glow(); scene.remove(ring); orbit.dispose(); }, select, picked: () => picked };
         list();
-        orbit.addEventListener("change", () => renderer.render(scene, camera)); gizmo.addEventListener("change", () => renderer.render(scene, camera));
+        orbit.addEventListener("change", () => renderer.render(scene, camera));
         frame(want); },
       off() { if (!touch) return; touch.off(); touch = null; shown = -1; go(); },
-      mode(m) { if (!touch) return; touch.mode = m === "rotate" ? "rotate" : "translate"; const g = touch.gizmo; g.setMode(touch.mode); g.showX = g.showZ = touch.mode === "translate"; g.showY = true; renderer.render(scene, camera); },
+      mode(m) { if (touch) touch.mode = m === "rotate" || m === "lift" ? m : "translate"; },
       // «Fijar toma»: la cámara de ahora se vuelve la de esta escena
       // «Fijar toma»: la cámara de ahora se vuelve la de esta escena, y se enseña el viaje desde la toma anterior hasta ésta
       fix() { if (!touch || touch.flying) return; const s = touch.scene, was = s.shotText, look = touch.orbit.target.clone(), next = { pos: camera.position.toArray(), look: look.toArray(), fov: camera.fov, fixed: true }, to = shotText(s.id, next);
