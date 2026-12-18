@@ -560,9 +560,9 @@
     }
     // Opiniones: la calificación cuenta, las estrellas se llenan y caen dos reseñas
     reviews(o = {}) {
-      const it = (o.items || []).slice(0, 2), wide = shape === "wide", W0 = wide ? 1300 : 860, H0 = wide ? 380 : 220 + it.length * 196;
+      const it = (o.items || []).slice(0, 2), wide = shape === "wide", W0 = wide ? (it.length ? 1300 : 560) : 860, H0 = wide ? 380 : 220 + it.length * 196;
       if (!o.score) fail(this, "reviews() necesita score («4.9»): sólo calificaciones reales");
-      const g = this._group("reviews()", W0, H0, this._when(o.at, this.beat(1), "reviews")), t0 = g.t, sw = wide ? 480 : W0;
+      const g = this._group("reviews()", W0, H0, this._when(o.at, this.beat(1), "reviews")), t0 = g.t, sw = wide ? (it.length ? 480 : W0) : W0;
       const sx = wide ? 30 : 30 + widthOf(String(o.score), 110, 800) + 34; let stars = ""; for (let i = 0; i < 5; i++) stars += `<svg class="st${i}" viewBox="0 0 100 100" width="58" height="58" style="position:absolute;left:${sx + i * 64}px;top:${wide ? 260 : 110}px;opacity:.18"><path d="M50 8 L62 38 L94 40 L69 60 L78 92 L50 74 L22 92 L31 60 L6 40 L38 38 Z" fill="${col("warm")}" stroke="${mix("warm", "ink", 0.25)}" stroke-width="4" stroke-linejoin="round"/></svg>`;
       const sc = this._card(g, 0, 0, sw, wide ? 380 : 200, `<div class="sv" style="position:absolute;left:30px;top:${wide ? 60 : 36}px;font-size:${wide ? 120 : 110}px;font-weight:800;line-height:1;color:${col("ink")}">${esc(o.score)}</div>` +
         `<div style="position:absolute;left:${sx}px;top:${wide ? 196 : 44}px;font-size:${this._fit(o.count || "", 28, sw - sx - 30, "count")}px;font-weight:600;color:${col("grey")};white-space:nowrap">${esc(o.count || "")}</div>` + stars);
