@@ -156,7 +156,7 @@
         if (p && items.has(p.id)) { const it = items.get(p.id); Object.assign(it.p, { x: p.x, y: p.y, z: p.z, turn: p.turn, place: String(e.to).trim() }); }
         if (s) { const sc = F.scenes.find((x) => x.id === s.id); if (sc) { sc.shot = s; sc.shotText = String(e.to).trim(); } }
         shown = -1; go(); if (touch) frame(want); return true; },
-      on(t) { if (touch || !ok) return; const R = F.scenes, i = Math.max(0, R.findIndex((s) => want < s.next)), s = R[i];
+      on(t) { if (touch) return; if (!ok) return void ready.then(() => G.__scene3d.on()); const R = F.scenes, i = Math.max(0, R.findIndex((s) => want < s.next)), s = R[i];
         const orbit = new T.OrbitControls(camera, canvas); orbit.target.copy(v3(s.shot.look)); orbit.enableDamping = false; orbit.minDistance = 0.4; orbit.maxDistance = 9; orbit.maxPolarAngle = Math.PI * 0.49; orbit.minPolarAngle = 0.15; orbit.minAzimuthAngle = -1.15; orbit.maxAzimuthAngle = 1.15; orbit.maxDistance = 7; orbit.rotateSpeed = 0.6; /* sólo se gira por el frente de la bodega: nunca se atraviesa una pared */
         const gizmo = new T.TransformControls(camera, canvas); gizmo.setSize(1.15); scene.add(gizmo);
         const ray = new T.Raycaster(), ptr = new T.Vector2(); let picked = null, before = "", down = null;
