@@ -185,6 +185,9 @@
         camera.position.copy(a.pos); requestAnimationFrame(step); },
       fixed() { return F.scenes.map((x, i) => (x.shot && x.shot.fixed ? i : -1)).filter((i) => i >= 0); },
     };
+    G.__scene3d.probe = () => { const out = []; items.forEach(({ p, h }) => { if (!h.visible) return; const b = new T.Box3().setFromObject(h.userData.body), c = b.getCenter(new T.Vector3()), pr = (x, y, z) => { const q = new T.Vector3(x, y, z).project(camera); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
+      out.push({ id: p.id, pts: [pr(c.x, c.y, c.z), pr(c.x, b.max.y * 0.25 + c.y * 0.75, c.z), pr(c.x, b.min.y * 0.25 + c.y * 0.75, c.z), pr(b.min.x * 0.25 + c.x * 0.75, c.y, c.z), pr(b.max.x * 0.25 + c.x * 0.75, c.y, c.z)] }); }); return out; };
+    G.addEventListener("message", (e) => { if (e.source === parent && e.data && e.data.gv3d === "probe") parent.postMessage({ gv3d: "probe", items: G.__scene3d.probe(), picked: G.__scene3d.picked ? G.__scene3d.picked() : null }, "*"); });
   }
   G.Film = { plan, finish, placeText, shotText, parsePlace, parseShot };
 })(typeof window !== "undefined" ? window : globalThis);
