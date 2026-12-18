@@ -19,23 +19,24 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
   // espacio mismo (zone: null), así que sale igual que siempre. Las x/y de stage y prop valen igual en los tres.
   // text: área de los renglones por clase de escena (logo = y0 cuando hay logo arriba) · safe: orillas del texto ·
   // mark: esquina de la marca de agua (x, y en adelante; la misma proporción del lienzo que en el vertical: 24 % del ancho × 12.5 % del alto) · zoom/rays: centro del acercamiento y de los rayos ·
-  // split: renglones a un lado y escena al otro (los renglones se pintan encima: lo que entra pasa por debajo)
+  // split: renglones a un lado y escena al otro (los renglones se pintan encima: lo que entra pasa por debajo) ·
+  // snug: la escena se mide con lo que de verdad lleva (cuántas opciones, dónde quedan los objetos) y crece hasta llenar su zona sin pisar la marca
   const SHAPES = {
     vertical: { w: 1080, h: 1920, safe: [60, 1020], mark: [820, 1680], zoom: 900, rays: [540, 1000], split: false,
-      logo: { y: 178, cta: 238, w: 330, h: 92, grow: 0.75 },
+      logo: { x: 540, y: 178, cta: 238, w: 330, h: 92, grow: 0.75 },
       text: { title: { y0: 420, logo: 420, y1: 1400, w: 880, kmax: 270 }, prop: { y0: 240, logo: 290, y1: 960, w: 880 }, cta: { y0: 220, logo: 370, y1: 830, w: 880 },
         stage: { y0: 180, logo: 290, y1: 600, w: 880, v: 0.35 }, side: { y0: 180, logo: 290, y1: 600, w: 880 } },
       zone: null },
-    // la misma columna con las alturas comprimidas: renglones arriba, la escena abajo
-    square: { w: 1080, h: 1080, safe: [80, 1000], mark: [820, 945], zoom: 540, rays: [540, 560], split: false,
-      logo: { y: 56, cta: 84, w: 250, h: 64, grow: 0.5 },
-      text: { title: { y0: 110, logo: 160, y1: 920, w: 900, kmax: 240 }, prop: { y0: 60, logo: 140, y1: 500, w: 900 }, cta: { y0: 50, logo: 175, y1: 420, w: 900 },
-        stage: { y0: 40, logo: 128, y1: 290, w: 900 }, side: { y0: 40, logo: 128, y1: 290, w: 900 } },
-      zone: { scene: [60, 315, 1020, 1000], prop: [240, 520, 840, 1040], cta: [40, 440, 1040, 940], pile: [100, 100, 980, 980] } },
+    // la misma columna: renglones arriba, grandes, y la escena abajo usando todo el alto libre; el logo va en la esquina de arriba a la izquierda
+    square: { w: 1080, h: 1080, safe: [80, 1000], mark: [820, 945], zoom: 540, rays: [540, 560], split: false, snug: true,
+      logo: { x: 160, y: 54, cta: 58, w: 220, h: 60, grow: 0.15 },
+      text: { title: { y0: 120, logo: 120, y1: 940, w: 900, kmax: 260 }, prop: { y0: 110, logo: 120, y1: 470, w: 900 }, cta: { y0: 40, logo: 130, y1: 440, w: 900 },
+        stage: { cx: 645, y0: 40, logo: 40, y1: 360, w: 690 }, side: { cx: 645, y0: 40, logo: 40, y1: 360, w: 690 } },
+      zone: { scene: [50, 374, 1030, 1052], prop: [200, 490, 880, 1060], cta: [40, 450, 1040, 1050], pile: [140, 50, 940, 850] } },
     // dos columnas: la escena a la izquierda y los renglones a la derecha (la esquina de la marca queda libre); portada y cierre centrados
     // (la portada con objeto: renglones arriba y el objeto abajo, como en el vertical)
     wide: { w: 1920, h: 1080, safe: [80, 1840], mark: [1460, 945], zoom: 540, rays: [960, 540], split: true,
-      logo: { y: 66, cta: 96, w: 300, h: 72, grow: 0.6 },
+      logo: { x: 960, y: 66, cta: 96, w: 300, h: 72, grow: 0.6 },
       text: { title: { y0: 130, logo: 170, y1: 960, w: 1500, kmax: 280 }, prop: { y0: 110, logo: 180, y1: 540, w: 1500 }, cta: { y0: 60, logo: 205, y1: 500, w: 1400 },
         stage: { cx: 1420, y0: 150, logo: 170, y1: 820, w: 720 }, side: { cx: 1420, y0: 150, logo: 170, y1: 820, w: 720 } },
       zone: { scene: [80, 130, 960, 1050], prop: [560, 570, 1360, 1050], cta: [160, 520, 1760, 1050], pile: [520, 100, 1400, 980] } },
@@ -56,6 +57,34 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
     return { k, ox, oy, b, E: { l: -ox / k, r: (W - ox) / k, t: -oy / k, b: (H - oy) / k } };
   }
   const EDGE0 = { l: 0, r: 1080, t: 0, b: 1920 };
+  // Con snug: lo que ocupa esta escena en su espacio (caja y, para objetos sueltos, sus círculos en reposo)
+  function extent(o) {
+    const T = o.type, n = (a) => (a ? a.length : 0);
+    if (T === "grid") { const c = o.cells.length, cols = c <= 4 ? 2 : 3, rows = Math.ceil(c / cols), cw = cols === 2 ? 400 : 272, gx = cols === 2 ? 430 : 296, gy = Math.min(218, 860 / rows), ch = Math.min(182, gy - 34), y0 = 1130 - ((rows - 1) * gy) / 2, hw = ((cols - 1) / 2) * gx + cw * 0.65;
+      return { b: [540 - hw, y0 - ch * 0.65 - 20, 540 + hw, y0 + (rows - 1) * gy + ch * 0.65 + 20] }; }
+    if (T === "checklist") { const c = n(o.items), gap = Math.min(235, 900 / c), y0 = 1130 - ((c - 1) * gap) / 2; return { b: [90, y0 - gap / 2, 950, y0 + (c - 1) * gap + gap / 2] }; }
+    if (T === "crew") { const two = o.n > 3, top = two ? 610 : 840, bot = o.seal ? 1620 : o.total ? 1670 : two ? 1400 : 1240; return { b: [60, top, 1020, bot] }; }
+    const items = T === "stage" ? o.items : o.propItem ? [o.propItem] : null;
+    if (items) { const dots = []; items.forEach((x) => { if (x.leave != null) return; [x.t + 1, o.t1 - COVER].forEach((t) => { const e = itemState({ ...x, do: "still" }, t); if (e) dots.push([e.x, e.y, x.size * 0.5 * e.s]); }); });
+      if (dots.length) return { dots, b: [Math.min(...dots.map((d) => d[0] - d[2])), Math.min(...dots.map((d) => d[1] - d[2])), Math.max(...dots.map((d) => d[0] + d[2])), Math.max(...dots.map((d) => d[1] + d[2]))] }; }
+    return { b: BOX[T] || BOX.stage };
+  }
+  // la escena crece hasta llenar su zona; si toca la esquina de la marca (con 18 px de aire por la sombra), se recorre a la izquierda,
+  // si no alcanza sube y, si tampoco, se achica poco a poco
+  function snug(o) {
+    const z = L.zone[o.type === "cta" || o.type === "pile" ? o.type : o.type === "title" ? "prop" : "scene"], { b, dots } = extent(o), mk = [L.mark[0] - 18, L.mark[1] - 18], bw = b[2] - b[0], bh = b[3] - b[1];
+    let k = Math.min((z[2] - z[0]) / bw, (z[3] - z[1]) / bh, 1), ox, oy;
+    for (let i = 0; i < 60; i++) {
+      ox = (z[0] + z[2]) / 2 - (k * (b[0] + b[2])) / 2; oy = (z[1] + z[3]) / 2 - (k * (b[1] + b[3])) / 2;
+      const X = (x) => ox + k * x, Y = (y) => oy + k * y; let up = 0, left = 0;
+      if (dots) dots.forEach(([x, y, r]) => { const cx = X(x), cy = Y(y), rr = r * k, dx = Math.max(mk[0] - cx, 0), dy = Math.max(mk[1] - cy, 0);
+        if (dx < rr) up = Math.max(up, cy + Math.sqrt(rr * rr - dx * dx) - mk[1]); if (dy < rr) left = Math.max(left, cx + Math.sqrt(rr * rr - dy * dy) - mk[0]); });
+      else if (X(b[2]) > mk[0] && Y(b[3]) > mk[1]) { up = Y(b[3]) - mk[1]; left = X(b[2]) - mk[0]; }
+      if (up <= 0) break;
+      if (left <= X(b[0]) - z[0]) { ox -= left; break; } if (up <= Y(b[1]) - z[1]) { oy -= up; break; } k *= 0.97;
+    }
+    return { k, ox, oy, b, E: { l: -ox / k, r: (W - ox) / k, t: -oy / k, b: (H - oy) / k } };
+  }
   const COLORS = { indigo: "#5158F6", yellow: "#FFD75E", lime: "#BFDD78", teal: "#64D0C5", pink: "#E85D9A", orange: "#FFAB61", lila: "#B4B3E4", cream: "#F6F1E6", ink: "#1E1D1C", white: "#FFFFFF", green: "#3FA66B", red: "#D9483B", brown: "#A9713F", tan: "#A9713F", peach: "#FFAB61", fair: "#F6F1E6", ginger: "#D9483B", blond: "#FFD75E", black: "#1E1D1C" };
   // con marca, los nombres de siempre toman SUS colores (piel y pelo no cambian)
   const BRAND = { brand: "main", indigo: "main", pink: "main", dark: "dark", ink: "dark", teal: "dark", accent: "accent", yellow: "accent", orange: "accent", soft: "soft", cream: "soft", lime: "soft", lila: "soft" }, HEX = /^#[0-9a-f]{6}$/i;
@@ -180,6 +209,7 @@ if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path
         o.g = { x: Number(g0.x ?? base.x), y: Number(g0.y ?? base.y), size: Number(g0.size) || base.size, enter: ENTERS.includes(g0.enter) ? g0.enter : o.type === "title" ? "left" : "rise", t: gt, steps, look: Array.isArray(g0.look) ? g0.look : null }; }
       // los cortes caen en la música: medio segundo a 120 golpes por minuto
       dur = Math.ceil(dur * 2 - 0.001) / 2; o.seconds = dur; o.t1 = T = t0 + dur; o.cover = last ? null : COVERS.includes(sc.out) ? sc.out : COVERS[i % 4];
+      if (SHAPES[shape].snug && o.type !== "pile") { o.map = snug(o); (o.type === "stage" ? o.items : o.propItem ? [o.propItem] : []).forEach((x) => { x.E = o.map.E; x.ceil = floorOf(lines, x.size, o.map); }); }
       // textos que se leen, con su caja y su rato en pantalla
       const end = last ? T : T - COVER + 0.06, tx = (text, x, y, w, h, t, color, on, gone = end) => texts.push({ scene: i, text, x: Math.round(x - w / 2), y: Math.round(y - h), w: Math.round(w), h: Math.round(h), t: +Math.max(t, t0).toFixed(2), end: +gone.toFixed(2), color, on, need: +hold(text).toFixed(2) });
       lines.forEach((l) => { tx(l.text, l.x, l.y, l.w, l.h, l.t + 0.25, l.color, bg); ev(l.t, "flick", { n: [...l.text].length }); });
@@ -535,12 +565,12 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
   const inBox = (s, fn) => { const m = s.map, was = E; E = m.E; try { if (m.k === 1 && !m.ox && !m.oy) return fn(); g.save(); g.translate(m.ox, m.oy); g.scale(m.k, m.k); try { return fn(); } finally { g.restore(); } } finally { E = was; } };
 
   const DRAW = {
-    pile(s, t) {
+    pile(s, t) { inBox(s, () => {
       const z = 1 + 0.06 * (t - s.t0);
       g.save(); g.translate(540, 900); g.scale(z, z);
       s.notes.forEach((n, i) => { const u = clamp((t - n.t) / 0.2); if (u <= 0) return; const big = n.text.length > 2, sz = big ? 880 : 760, r = (big ? jit(i + 3) * 0.04 : ((i * 0.9) % 1) - 0.5) + (1 - out(u)) * 0.5, nx = s.notes[i + 1], covered = nx && t > nx.t + 0.2 && nx.text.length > 2;
         at(g, jit(i) * 14, (1 - out(u)) * -260 + jit(i + 9) * 14, r, 1 + 0.7 * (1 - out(u)), (g) => { piece(g, rect(sz, sz, i + 2, 3), n.color, { seed: i, sh: 1 + 2.5 * (1 - u) }); if (covered) return; const ic = n.ink || inkOn(n.color); if (S.PROPS.includes(n.text.toLowerCase())) return at(g, 0, 0, 0, 2.6, (g) => PR.O[n.text.toLowerCase()](g, ic)); cardText(g, n.text, sz * 0.86, big ? sz * 0.72 : sz * 0.62, ic, i * 3 + 1); }); });
-      g.restore();
+      g.restore(); });
     },
     title(s, t) { lines(s, t); },
     grid(s, t) {
@@ -638,7 +668,7 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
   }
   function uncover(kind, u, c) { if (kind !== "petals" || u >= 1) return; const o = inn(u), R = 1500; [0, 1, 2, 3].forEach((i) => { g.save(); g.translate(W / 2, H / 2); g.rotate((i * Math.PI) / 2 + Math.PI / 4); g.translate(0, 6 - o * R * 1.2); piece(g, cut([[0, 14], [R, -R], [R, -R * 2], [-R, -R * 2], [-R, -R]], i + 80, 3, 140), i % 2 ? c : c + "-d", { seed: i, sh: 3 }); g.restore(); }); }
   // logo de la marca: chico y quieto arriba en todo el video; en el cierre crece
-  function logo(s, t) { const m = scene.brand && PR.IMG[scene.brand.image]; if (!m) return; const o = LY.logo, k = Math.min(o.w / m.width, o.h / m.height), w = m.width * k, h = m.height * k, u = s.type === "cta" ? spring(t - s.t0 - 0.05, 1.8, 0.6) : 0; at(g, W / 2, lerp(o.y, o.cta, u), 0, 1 + o.grow * u, (g) => { piece(g, rect(Math.round(w + 44), Math.round(h + 34), 5, 1.5), "white", { sh: 1.1 }); g.drawImage(m, -w / 2, -h / 2, w, h); }); }
+  function logo(s, t) { const m = scene.brand && PR.IMG[scene.brand.image]; if (!m) return; const o = LY.logo, k = Math.min(o.w / m.width, o.h / m.height), w = m.width * k, h = m.height * k, u = s.type === "cta" ? spring(t - s.t0 - 0.05, 1.8, 0.6) : 0; at(g, o.x, lerp(o.y, o.cta, u), 0, 1 + o.grow * u, (g) => { piece(g, rect(Math.round(w + 44), Math.round(h + 34), 5, 1.5), "white", { sh: 1.1 }); g.drawImage(m, -w / 2, -h / 2, w, h); }); }
   function frame(T) {
     const t = Math.floor(clamp(T, 0, score.seconds - 0.001) * S.DRAW + 0.001) / S.DRAW, R = score.scenes; let i = R.findIndex((s) => t < s.t1 - 1e-6); if (i < 0) i = R.length - 1; const s = R[i];
     setTime(t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; const z = 1 + 0.02 * ((t - s.t0) / s.seconds); g.setTransform(z, 0, 0, z, (W / 2) * (1 - z), LY.zoom * (1 - z)); drawScene(s, t); g.setTransform(1, 0, 0, 1, 0, 0);

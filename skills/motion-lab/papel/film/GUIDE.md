@@ -22,7 +22,7 @@ Editas **dos archivos**:
 ## Formato
 `format("vertical")` va en la primera línea del `<script>`, una sola vez, con comillas dobles. Hay tres lienzos:
 - `"vertical"` 1080×1920: renglones arriba, la escena abajo.
-- `"square"` 1080×1080: la misma columna, más compacta: renglones arriba y la escena abajo.
+- `"square"` 1080×1080: renglones grandes arriba (el logo en la esquina de arriba a la izquierda) y la escena abajo, tan grande como quepa sin pisar la marca de agua.
 - `"wide"` 1920×1080: la escena a la izquierda y los renglones a la derecha; la portada (`title` sin `prop`) y el cierre van centrados.
 Para cambiarlo, cambia sólo esa palabra: el motor vuelve a acomodar cada escena en su lienzo (nunca franjas ni el vertical encogido). Las `x`/`y` de `stage` y `prop` **no se cambian**: van en el espacio de la escena (abajo) y valen igual en los tres. Luego `--check` y míralo.
 
