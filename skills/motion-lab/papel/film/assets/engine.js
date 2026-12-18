@@ -1,3 +1,9 @@
+// Cada Path2D guarda su caja (en sus coordenadas): así, al señalar, se sabe dónde quedó lo que se rellenó con él
+if (typeof Path2D !== "undefined" && !Path2D.prototype.__boxed) { const P = Path2D.prototype; P.__boxed = 1; const add = (p, x, y) => { const b = p._b || (p._b = [Infinity, Infinity, -Infinity, -Infinity]); if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; };
+  const wrap = (k, f) => { const o = P[k]; P[k] = function (...a) { f(this, ...a); return o.apply(this, a); }; };
+  wrap("moveTo", add); wrap("lineTo", add); wrap("quadraticCurveTo", (p, a, b, x, y) => { add(p, a, b); add(p, x, y); }); wrap("bezierCurveTo", (p, a, b, c, d, x, y) => { add(p, a, b); add(p, c, d); add(p, x, y); });
+  wrap("arc", (p, x, y, r) => { add(p, x - r, y - r); add(p, x + r, y + r); }); wrap("ellipse", (p, x, y, a, b) => { add(p, x - a, y - b); add(p, x + a, y + b); }); wrap("rect", (p, x, y, w, h) => { add(p, x, y); add(p, x + w, y + h); });
+  wrap("roundRect", (p, x, y, w, h) => { add(p, x, y); add(p, x + w, y + h); }); wrap("addPath", (p, q) => { if (q && q._b) { add(p, q._b[0], q._b[1]); add(p, q._b[2], q._b[3]); } }); }
 // papel · motor de la plantilla «Papel recortado». No se edita: lo actualiza la casa (house.txt).
 // Partes: score (tiempos y candado, corre igual en node) · film (scene/video de film.html) · paint (kit, objetos y dibujo; sólo navegador).
 // Sale de la receta motion-lab/paper-cut; los letreros de papel vienen de assets/letters.js.
@@ -355,7 +361,8 @@ function word(g, str, { x = W / 2, y, w, size, lv = 1, color = "ink", seed = 1, 
 }
 // entrada y salida por letra
 const pop = (t, t0, st = 0.035, d = 0.3) => (i) => { const u = (t - t0 - i * st) / d; return u <= 0 ? null : { s: back(u, 2.2), dy: (1 - out(u)) * 90, r: (1 - out(u)) * 0.5 * (i % 2 ? 1 : -1) }; };
-function print(g, s, x, y, px, { color = C.ink, align = "center", w = 700, a = 0.94 } = {}) { g.save(); g.globalAlpha *= a; g.font = `${w} ${px}px Outfit`; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillStyle = color; g.fillText(s, x, y); g.restore(); }
+function print(g, s, x, y, px, o = {}) { const m = globalThis.__paperMark; return m ? m("texto", "texto", s, () => print0(g, s, x, y, px, o)) : print0(g, s, x, y, px, o); }
+function print0(g, s, x, y, px, { color = C.ink, align = "center", w = 700, a = 0.94 } = {}) { g.save(); g.globalAlpha *= a; g.font = `${w} ${px}px Outfit`; g.textAlign = align; g.textBaseline = "alphabetic"; g.fillStyle = color; g.fillText(s, x, y); g.restore(); }
 // hoja que se desdobla: abre por la mitad con un pliegue en el eje (0 = doblada, 1 = plana)
 function unfold(g, w, h, u, color, seed = 1) {
   const c = Math.cos(Math.PI * (1 - clamp(u)));
@@ -438,16 +445,29 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
   const IMG = {};
   /** Foto con orilla de papel crema. */
   function photo(g, name, size) { const m = IMG[name]; if (!m) return; const k = size / Math.max(m.width, m.height), w = m.width * k, h = m.height * k; piece(g, rect(Math.round(w + 26), Math.round(h + 26), 7, 2.5), "white", { sh: 1.6 }); g.drawImage(m, -w / 2, -h / 2, w, h); }
-  function draw(g, it, st) { if (!st || st.s <= 0.01) return; at(g, st.x, st.y, st.r, (it.image ? 1 : it.size / 200) * st.s, (g) => (it.image ? photo(g, it.image, it.size) : figure(g, it))); }
+  function draw(g, it, st) { if (!st || st.s <= 0.01) return; const m = globalThis.__paperMark; if (m) return m(it.image ? "foto" : "objeto", it.image ? "foto" : it.what, it.text || it.tag || it.who != null && "persona" || "", () => draw0(g, it, st)); draw0(g, it, st); }
+  function draw0(g, it, st) { at(g, st.x, st.y, st.r, (it.image ? 1 : it.size / 200) * st.s, (g) => (it.image ? photo(g, it.image, it.size) : figure(g, it))); }
   window.PaperProps = { O, IMG, draw, photo, person, tag, seal, sign }; void hash; void print; void C;
 })();
 // engine.js — dibuja lo que resolvió score.js. Todo es función de t: los cuadros pueden pedirse en cualquier orden.
 (() => {
   const S = window.PaperScore, { C, clamp, ease, out, inn, back, lerp, hash, jit, setTime, warm, cut, rect, disc, round, piece, at, ground, word, pop, print, unfold, plane } = window.Paper, { W, H, spring, asText, upper } = S;
   const scene = window.PAPER_SCENE, score = S.resolve(scene, window.PAPER_TIMING || {}), g = document.getElementById("c").getContext("2d"), PR = window.PaperProps;
+  // Señalar: el canvas no tiene elementos, así que al preguntar se vuelve a pintar el cuadro anotando la caja de cada pieza
+  let rec = null, HITS = [], SC = null;
+  const track = (x, y) => { if (!rec) return; const m = g.getTransform(), X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f; for (const b of rec) { if (X < b[0]) b[0] = X; if (Y < b[1]) b[1] = Y; if (X > b[2]) b[2] = X; if (Y > b[3]) b[3] = Y; } };
+  if (g && g.getTransform) { const P = CanvasRenderingContext2D.prototype, wrap = (k, f) => { const o = P[k]; g[k] = function (...a) { if (rec) f(...a); return o.apply(this, a); }; };
+    wrap("moveTo", track); wrap("lineTo", track); wrap("quadraticCurveTo", (a, b, x, y) => { track(a, b); track(x, y); }); wrap("bezierCurveTo", (a, b, c, d, x, y) => { track(a, b); track(c, d); track(x, y); });
+    wrap("arc", (x, y, r) => { track(x - r, y - r); track(x + r, y + r); }); wrap("ellipse", (x, y, a, b) => { const r = Math.max(a, b); track(x - r, y - r); track(x + r, y + r); });
+    wrap("rect", (x, y, w, h) => { track(x, y); track(x + w, y + h); });
+    const pathBox = (q) => { if (q && q._b && q._b[2] >= q._b[0]) { track(q._b[0], q._b[1]); track(q._b[2], q._b[1]); track(q._b[0], q._b[3]); track(q._b[2], q._b[3]); } }; wrap("fill", pathBox); wrap("stroke", pathBox); wrap("fillRect", (x, y, w, h) => { if (w < W * 0.9) { track(x, y); track(x + w, y + h); } });
+    wrap("drawImage", (m, ...a) => { const [x, y, w, h] = a.length >= 8 ? a.slice(4) : a.length >= 4 ? a : [a[0], a[1], m.width, m.height]; track(x, y); track(x + w, y + h); });
+    wrap("fillText", (t, x, y) => { const w = g.measureText(t).width, px = parseFloat(g.font) || 40, al = g.textAlign, x0 = al === "center" ? x - w / 2 : al === "right" || al === "end" ? x - w : x; track(x0, y - px * 0.8); track(x0 + w, y + px * 0.2); }); }
+  const mark = (kind, what, text, fn) => { if (!rec) return fn(); const b = [Infinity, Infinity, -Infinity, -Infinity]; rec.push(b); try { fn(); } finally { rec.splice(rec.indexOf(b), 1); } if (b[2] > b[0] && b[3] > b[1]) HITS.push({ kind, what, text: String(text || "").replace(/\s*\/\s*/g, " ").trim(), box: b, scene: SC }); };
+  globalThis.__paperMark = mark;
   const darkBg = (c) => S.contrast(C[c] || C.cream, "#FFFFFF") > 3.2, inkOn = (c) => (darkBg(c) ? "cream" : "ink");
   const fitPrint = (s, w, max) => Math.min(max, w / Math.max(0.01, S.printW(s, 1)));
-  const lines = (s, t) => s.lines.forEach((l) => word(g, l.text, { x: l.x, y: l.y, size: l.k, lv: l.lv, color: l.color, seed: l.seed, show: pop(t, l.t, 0.028, 0.28) }));
+  const lines = (s, t) => s.lines.forEach((l) => mark("texto", "renglón", l.text, () => word(g, l.text, { x: l.x, y: l.y, size: l.k, lv: l.lv, color: l.color, seed: l.seed, show: pop(t, l.t, 0.028, 0.28) })));
   // renglones de papel dentro de una tarjeta: "UNO / DOS"
   function cardText(g, text, w, h, color, seed) { const p = text.split(" / "), a = S.fitLines(p.map((x) => ({ text: x })), { y0: -h / 2, y1: h / 2, w, cx: 0, kmax: 400 }); a.forEach((l, i) => word(g, l.text, { x: 0, y: l.y, size: l.k, lv: l.lv, color, seed: seed + i, gap: 0.105, sh: 0.5 })); }
   function flecks(t, t0, x, y, n = 34, v = 1000) { const d = t - t0; if (d <= 0 || d > 2.4) return; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + jit(i + 1) * 1.5, s = v * (0.45 + 0.75 * hash(i + 40)), k = (1 - Math.exp(-2.6 * d)) / 2.6, px = x + Math.cos(a) * s * k * 1.5, py = y + Math.sin(a) * s * k * 1.5 + 560 * d * d; if (py > H + 40 || px < -40 || px > W + 40) continue; at(g, px, py, t * jit(i) * 6, 1, (g) => piece(g, i % 3 ? rect(30, 18, i % 5, 1) : disc(13, i % 5, 10), ["indigo", "yellow", "pink", "teal", "orange", "lime"][i % 6], { sh: 0.6, edge: 0.5 })); } }
@@ -539,9 +559,9 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
     const k = S.COLORS[s.bg] || C[s.bg] ? s.bg : "cream"; window.Paper.clock.bg = k; ground(g, k, s.i);
     if (s.type === "cta" || s.type === "title") { const a = t * 0.05, c = s.bg; g.save(); g.translate(W / 2, 1000); g.rotate(a); g.globalAlpha = 0.1; g.fillStyle = darkBg(c) ? "#fff" : "#2a1a06"; for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-190, -1700); g.lineTo(190, -1700); g.fill(); } g.restore(); }
     if (s.type !== "stage" && s.type !== "cta" && s.type !== "pile") lines(s, t);
-    if (s.type !== "title") DRAW[s.type](s, t);
+    if (s.type !== "title") mark("pieza", s.type, "", () => DRAW[s.type](s, t));
     if (s.propItem) PR.draw(g, s.propItem, S.itemState(s.propItem, t));
-    if (s.g) window.PaperGhosty.draw(g, s.g, t);
+    if (s.g) mark("personaje", "Ghosty", "", () => window.PaperGhosty.draw(g, s.g, t));
   }
   // cortinas: hojas de papel que tapan la escena; la última trae el color de la que sigue
   const sheets = (next) => { const a = (scene.brand ? ["accent", "brand", "dark", "soft"] : ["pink", "teal", "indigo", "yellow"]).filter((c) => C[c] !== C[next]); return [a[0], a[1] || a[0]]; };
@@ -560,7 +580,7 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
     setTime(t); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; const z = 1 + 0.02 * ((t - s.t0) / s.seconds); g.setTransform(z, 0, 0, z, (W / 2) * (1 - z), 900 * (1 - z)); drawScene(s, t); g.setTransform(1, 0, 0, 1, 0, 0);
     if (i && R[i - 1].cover === "petals") uncover("petals", (t - s.t0) / 0.5, s.bg);
     if (s.cover) cover(s.cover, (t - (s.t1 - S.COVER)) / (S.COVER - 1 / S.DRAW), R[i + 1].bg, i);
-    logo(s, t);
+    mark("logo", "logo", "", () => logo(s, t));
   }
   let want = 0, shown = -1, ok = false; const go = () => { const n = Math.floor(want * S.DRAW + 0.001); if (ok && n !== shown) { frame(want); shown = n; } };
   const ready = (async () => { warm(); const names = new Set(); JSON.stringify(scene, (k, v) => { if (k === "image" && typeof v === "string") names.add(v); return v; }); await Promise.all([document.fonts.load("700 50px Outfit"), document.fonts.load("500 50px Outfit"), ...[...names].map(async (n) => { const m = new Image(); m.src = (window.PAPER_IMAGES || {})[n] || "assets/" + n; await m.decode(); PR.IMG[n] = m; })]); ok = true; go(); })();
@@ -569,6 +589,9 @@ function plane(g, color) { // avioncito de papel, punta a la derecha
   const tl = gsap.timeline({ paused: true }), k = { t: 0 }; tl.to(k, { t: score.seconds, duration: score.seconds, ease: "none", onUpdate: () => { want = k.t; go(); } }, 0);
   // hoja de cuadros: con window.PAPER_SHEET = [segundos] la página pinta una sola imagen con todos, para revisar de un vistazo
   if (window.PAPER_SHEET) ready.then(() => { const T = window.PAPER_SHEET, cols = T.length > 12 ? 5 : 4, w = W / cols, h = (w * H) / W, o = document.createElement("canvas"), q = o.getContext("2d"); o.width = W; o.height = H; q.fillStyle = "#fff"; q.fillRect(0, 0, W, H); T.forEach((t, i) => { frame(t); const x = (i % cols) * w, y = Math.floor(i / cols) * h; q.drawImage(g.canvas, x + 3, y + 3, w - 6, h - 6); q.fillStyle = "#000"; q.fillRect(x + 3, y + 3, 74, 30); q.fillStyle = "#fff"; q.font = "600 22px Outfit"; q.fillText(t.toFixed(1) + " s", x + 10, y + 26); }); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(o, 0, 0); ok = false; });
+  // Qué hay en el cuadro de ahora, de lo más chico a lo más grande, con cajas en fracciones del cuadro (para player.js)
+  window.__hits = () => { const T = want, R = score.scenes, i = Math.max(0, R.findIndex((s) => T < s.t1 - 1e-6)), s = R[i >= 0 ? i : R.length - 1]; SC = { n: s.i + 1, type: s.type }; HITS = []; rec = []; try { frame(T); } finally { rec = null; }
+    return HITS.map((h) => ({ ...h, rect: [h.box[0] / W, h.box[1] / H, (h.box[2] - h.box[0]) / W, (h.box[3] - h.box[1]) / H] })).filter((h) => h.rect[2] > 0.01 && h.rect[3] > 0.005).sort((a, b) => a.rect[2] * a.rect[3] - b.rect[2] * b.rect[3]); };
   (window.__timelines ??= {}).main = tl; window.__paper = { score, frame };
 })();
 }
