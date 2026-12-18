@@ -1,0 +1,8 @@
+[
+  { "id": "pregunta", "text": "¿Buscas tenis cómodos para caminar todo el día?", "say": "¿Buscas tenis cómodos para caminar todo el día?" },
+  { "id": "tienda", "text": "En pasosmx.com ves todos nuestros modelos con su precio.", "say": "En pasos eme equis punto com ves todos nuestros modelos con su precio." },
+  { "id": "whatsapp", "text": "Si tienes dudas, escríbenos por WhatsApp y te mandamos la foto y el precio.", "say": "Si tienes dudas, escríbenos por WhatsApp y te mandamos la foto y el precio." },
+  { "id": "pago", "text": "Pagas con tarjeta en un minuto y tu pedido queda confirmado.", "say": "Pagas con tarjeta en un minuto y tu pedido queda confirmado." },
+  { "id": "envio", "text": "Te lo mandamos a tu casa y ves dónde va tu paquete.", "say": "Te lo mandamos a tu casa y ves dónde va tu paquete." },
+  { "id": "cierre", "text": "Pide tus tenis hoy en pasosmx.com", "say": "Pide tus tenis hoy en pasos eme equis punto com." }
+]
