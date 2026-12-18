@@ -57,3 +57,6 @@ Fotos de la persona: `assets/ref-1.jpg`, `ref-2.png`… y van con `photo`. Su lo
 
 ## Ejemplo: de la escuela de inglés a un consultorio dental en Querétaro
 `COLORS` de su logo; `BIZ` «Sonrisa Clara», `sonrisaclara.mx`; `SERVICES` limpieza, blanqueamiento y ortodoncia con sus precios; `pasos` valoración → plan → tratamiento; `agenda` con sus horarios; `opiniones` sólo si dio su calificación; `cierre` «Agenda tu valoración».
+
+## Canción
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
