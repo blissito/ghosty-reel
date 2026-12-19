@@ -52,5 +52,237 @@
   "id": "ec472b09-01a8-4d25-939a-3c89769193f7",
   "seconds": 0.26,
   "score": 0.92
+ },
+ "emerge-1": {
+  "title": "Bubble Pop",
+  "by": "Mafon2",
+  "license": "CC0",
+  "page": "https://freesound.org/people/Mafon2/sounds/253956",
+  "id": null,
+  "seconds": 0.12
+ },
+ "emerge-2": {
+  "title": "bubble pop out",
+  "by": "tsidilin",
+  "license": "CC0",
+  "page": "https://freesound.org/people/tsidilin/sounds/254892",
+  "id": null,
+  "seconds": 0.11
+ },
+ "transition-1": {
+  "title": "swoosh wind 09.flac",
+  "by": "qubodup",
+  "license": "CC0",
+  "page": "https://freesound.org/people/qubodup/sounds/59996",
+  "id": null,
+  "seconds": 0.19
+ },
+ "transition-2": {
+  "title": "Swinging staff whoosh (low) 04.wav",
+  "by": "Nightflame",
+  "license": "CC0",
+  "page": "https://freesound.org/people/Nightflame/sounds/422494",
+  "id": null,
+  "seconds": 0.22
+ },
+ "transition-3": {
+  "title": "Swinging staff whoosh (low) 03.wav",
+  "by": "Nightflame",
+  "license": "CC0",
+  "page": "https://freesound.org/people/Nightflame/sounds/422495",
+  "id": null,
+  "seconds": 0.22
+ },
+ "count-1": {
+  "title": "Metal tick 1",
+  "by": "kubawolanin",
+  "license": "CC0",
+  "page": "https://freesound.org/people/kubawolanin/sounds/185611",
+  "id": null,
+  "seconds": 0.14
+ },
+ "count-2": {
+  "title": "Click Tick.wav",
+  "by": "malle99",
+  "license": "CC0",
+  "page": "https://freesound.org/people/malle99/sounds/384187",
+  "id": null,
+  "seconds": 0.08
+ },
+ "land-1": {
+  "title": "Arrow Impact",
+  "by": "omerbhatti34",
+  "license": "CC0",
+  "page": "https://freesound.org/people/omerbhatti34/sounds/521552",
+  "id": null,
+  "seconds": 0.26
+ },
+ "land-2": {
+  "title": "Light Body thud (on clothing)",
+  "by": "JonasTisell",
+  "license": "CC0",
+  "page": "https://freesound.org/people/JonasTisell/sounds/496187",
+  "id": null,
+  "seconds": 0.3
+ },
+ "reveal-1": {
+  "title": "Transition,action,jump,pitch-shift,short,shimmer,whoosh,positive_r8bp.wav",
+  "by": "CJDeets",
+  "license": "CC0",
+  "page": "https://freesound.org/people/CJDeets/sounds/449644",
+  "id": null,
+  "seconds": 0.62
+ },
+ "confirm-1": {
+  "title": "Loading chime",
+  "by": "Raclure",
+  "license": "CC0",
+  "page": "https://freesound.org/people/Raclure/sounds/405546",
+  "id": null,
+  "seconds": 0.15
+ },
+ "confirm-2": {
+  "title": "Affirmative decision chime",
+  "by": "Raclure",
+  "license": "CC0",
+  "page": "https://freesound.org/people/Raclure/sounds/405547",
+  "id": null,
+  "seconds": 0.17
+ },
+ "touch-1": {
+  "title": "Switch 05.WAV",
+  "by": "VKProduktion",
+  "license": "CC0",
+  "page": "https://freesound.org/people/VKProduktion/sounds/217497",
+  "id": null,
+  "seconds": 0.07
+ },
+ "touch-2": {
+  "title": "Light Switch 2.wav",
+  "by": "RutgerMuller",
+  "license": "CC0",
+  "page": "https://freesound.org/people/RutgerMuller/sounds/51157",
+  "id": null,
+  "seconds": 0.17
+ },
+ "grow-1": {
+  "title": "riser 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 2.1
+ },
+ "grow-2": {
+  "title": "riser 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 2.22
+ },
+ "impact-1": {
+  "title": "impact-bass 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 1.25
+ },
+ "impact-2": {
+  "title": "impact-bass 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.76
+ },
+ "impact-3": {
+  "title": "impact-bass 3 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.73
+ },
+ "reveal-2": {
+  "title": "sparkle 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.78
+ },
+ "reveal-3": {
+  "title": "sparkle 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.56
+ },
+ "touch-3": {
+  "title": "click-soft 3 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.05
+ },
+ "close-1": {
+  "title": "sello 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.34
+ },
+ "close-2": {
+  "title": "sello 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.23
+ },
+ "page-1": {
+  "title": "hoja 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.53
+ },
+ "page-2": {
+  "title": "hoja 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.54
+ },
+ "page-3": {
+  "title": "hoja 3 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.54
+ },
+ "roar-1": {
+  "title": "Zombie Roar 4",
+  "by": "ArriGD",
+  "license": "CC0",
+  "page": "https://freesound.org/people/ArriGD/sounds/143998",
+  "id": null,
+  "seconds": 0.54
+ },
+ "roar-2": {
+  "title": "Zombie Roar 2",
+  "by": "ArriGD",
+  "license": "CC0",
+  "page": "https://freesound.org/people/ArriGD/sounds/144000",
+  "id": null,
+  "seconds": 0.61
  }
 }

@@ -19,7 +19,9 @@ def search(q, tries=3):
         try: return json.loads(get(url))["results"]
         except urllib.error.HTTPError as err:
             if err.code != 429: print("  sin respuesta:", q, err); return []
-            w = int(err.headers.get("Retry-After") or 60) + 5; print(f"  espero {w} s", flush=True); time.sleep(min(w, 1200))
+            w = int(err.headers.get("Retry-After") or 60) + 5; print(f"  espero {w} s", flush=True); 
+            if w > 1200: sys.exit(f"Openverse pide esperar {w / 3600:.0f} h: es su tope diario. Sigue mañana; lo bajado ya quedó.")
+            time.sleep(w)
         except Exception as err: print("  sin respuesta:", q, err); return []
     print("  límite alcanzado:", q); return []
 
@@ -52,29 +54,32 @@ def loud(y):
     n = int(.06 * SR); p = np.sqrt(np.convolve(y ** 2, np.ones(n) / n, "same").max() + 1e-12); y = y * (.22 / p); m = np.abs(y).max()
     return y * min(1, .89 / m)
 
-for name in (sys.argv[1:] or cat):
-    s = cat[name]; have = [f for f in credits if f.startswith(name + "-")]
-    if len(have) >= WANT and name not in sys.argv[1:]: continue
-    found, seen = [], set()
-    for q in s["q"]:
-        res = search(q)
-        for r in res:
-            d = r.get("duration") or 0
-            if r["license"] != "cc0" or r["id"] in seen | rejected or not 80 < d < 35000 or not r.get("url"): continue
-            seen.add(r["id"])
-            if sum(1 for f in found if f[3] == q) >= 5: continue
-            try: t = take(decode(get(r["url"])), s)
-            except Exception: continue
-            if t: found.append((*t, r, q))
-    found.sort(key=lambda f: -f[0]); picked, authors = [], set()
-    for f in found:                                                                # variantes de manos distintas
-        if f[2].get("creator") in authors: continue
-        authors.add(f[2].get("creator")); picked.append(f)
-        if len(picked) == WANT: break
-    for f in have: credits.pop(f)
-    for i, (sc, y, r, q) in enumerate(picked, 1):
-        f = f"{name}-{i}"; y = loud(y)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-q:a", "3", f"files/{f}.mp3"], input=y.astype("<f4").tobytes(), check=True)
-        credits[f] = dict(title=r["title"], by=r.get("creator"), license="CC0", page=r.get("foreign_landing_url"), id=r["id"], seconds=round(len(y) / SR, 2), score=round(sc, 2))
-    json.dump(credits, open("credits.json", "w"), ensure_ascii=False, indent=1)
-    print(f"{name}: " + " · ".join(f"{c[2]['title'][:30]} ({len(c[1])/SR:.2f}s, {c[0]:.2f})" for c in picked), flush=True)
+def main():
+    for name in (sys.argv[1:] or cat):
+        s = cat[name]; have = [f for f in credits if f.startswith(name + "-")]
+        if len(have) >= WANT and name not in sys.argv[1:]: continue
+        found, seen = [], set()
+        for q in s["q"]:
+            res = search(q)
+            for r in res:
+                d = r.get("duration") or 0
+                if r["license"] != "cc0" or r["id"] in seen | rejected or not 80 < d < 35000 or not r.get("url"): continue
+                seen.add(r["id"])
+                if sum(1 for f in found if f[3] == q) >= 5: continue
+                try: t = take(decode(get(r["url"])), s)
+                except Exception: continue
+                if t: found.append((*t, r, q))
+        found.sort(key=lambda f: -f[0]); picked, authors = [], set()
+        for f in found:                                                                # variantes de manos distintas
+            if f[2].get("creator") in authors: continue
+            authors.add(f[2].get("creator")); picked.append(f)
+            if len(picked) == WANT: break
+        for f in have: credits.pop(f)
+        for i, (sc, y, r, q) in enumerate(picked, 1):
+            f = f"{name}-{i}"; y = loud(y)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "libmp3lame", "-q:a", "3", f"files/{f}.mp3"], input=y.astype("<f4").tobytes(), check=True)
+            credits[f] = dict(title=r["title"], by=r.get("creator"), license="CC0", page=r.get("foreign_landing_url"), id=r["id"], seconds=round(len(y) / SR, 2), score=round(sc, 2))
+        json.dump(credits, open("credits.json", "w"), ensure_ascii=False, indent=1)
+        print(f"{name}: " + " · ".join(f"{c[2]['title'][:30]} ({len(c[1])/SR:.2f}s, {c[0]:.2f})" for c in picked), flush=True)
+
+if __name__ == "__main__": main()

@@ -20,6 +20,7 @@
     "wave":       {"means": "el mar empuja", "use": "ola, barco, viaje", "avoid": "agua pequeña", "at": "start", "gain": 0.34, "max": 2.6, "q": ["wave crash", "ocean wave crash", "wave splash"], "was": [], "synth": "whoosh"},
     "thunder":    {"means": "poder o castigo", "use": "rayo, tormenta, dios enojado", "avoid": "humor ligero", "at": "contact", "gain": 0.50, "max": 2.8, "q": ["thunder clap", "thunder strike", "lightning thunder"], "was": [], "synth": "slam"},
     "fire":       {"means": "algo arde", "use": "antorcha, incendio, ira", "avoid": "calor de hogar", "at": "start", "gain": 0.34, "max": 1.8, "q": ["fire whoosh", "fire ignite", "torch fire"], "was": [], "synth": "whoosh"},
-    "creak":      {"means": "madera que cede", "use": "barco, puerta vieja, caballo de madera", "avoid": "muebles modernos", "at": "start", "gain": 0.32, "max": 1.6, "q": ["wood creak", "creaking wood", "ship creak"], "was": [], "synth": "zip"}
+    "creak":      {"means": "madera que cede", "use": "barco, puerta vieja, caballo de madera", "avoid": "muebles modernos", "at": "start", "gain": 0.32, "max": 1.6, "q": ["wood creak", "creaking wood", "ship creak"], "was": [], "synth": "zip"},
+    "roar":       {"means": "una bestia se enoja", "use": "monstruo, dragón, gigante", "avoid": "enojo de personas", "at": "start", "gain": 0.40, "max": 1.4, "q": ["monster roar", "creature growl", "beast roar"], "was": [], "synth": "thud"}
   }
 }
