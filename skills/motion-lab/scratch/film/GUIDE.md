@@ -67,7 +67,7 @@ Siempre lleva la cámara o un objeto. `via` dice cómo se llega a la escena (`du
 - `{by: "back", x, y, w, round}`: se aleja, y lo anterior era algo dentro de ésta.
 - `{by: "carry", piece: "llave", x, y, w}`: la pieza viaja y sigue viva en la que llega.
 - `{by: "pass", draw: "<svg…>", w, h, to}`: un objeto de ese mundo cruza y deja la escena nueva. Debe medir el alto del cuadro.
-- `{by: "own", dur, run: (c) => {…}}`: la tuya, con `c.from`, `c.to`, `c.make(css, html)`, `c.tl`, `c.t`, `c.dur`, `c.W`, `c.H`.
+- `{by: "own", dur, run: (c) => {…}}`: la tuya, con `c.from`, `c.to`, `c.make(css, html)`, `c.tl`, `c.t`, `c.dur`, `c.W`, `c.H`. `c.to` sale encima de `c.from` en cuanto la mueves.
 
 Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen más que todas. La voz termina antes del cambio, para que ningún subtítulo quede a medias.
 

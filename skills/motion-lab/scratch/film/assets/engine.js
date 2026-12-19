@@ -88,9 +88,11 @@
       for (const q of [n.stage.node, ...clipOf(n)]) tween(q, { clipPath: n0 }, { clipPath: n1, ...o }, t); for (const q of [p.stage.node, ...clipOf(p)]) tween(q, { clipPath: p0 }, { clipPath: p1, ...o }, t); p.dropRiders(t + d * 0.45, 0.15); } },
     // la propia del video: run({ from, to, layer, t, dur, tl, make, W, H }) mueve los dos escenarios
     own: { dur: 1, run(p, n, t, d, v) {
-      if (typeof v.run !== "function") { fail(n, "via own necesita run: (c) => { … } que mueva c.from y c.to"); return; } let used = 0;
-      const own = {}; for (const [k, i] of [["to", 1], ["from", 1], ["fromTo", 2], ["set", 1]]) own[k] = (...a) => { const at = a[i + 1]; if (!a[0] || typeof at !== "number" || at < t - 0.01 || at + (k === "set" ? 0 : a[i].duration ?? 0.5) > t + d + 0.02) fail(n, `via own: c.tl.${k}() necesita una pieza y un tiempo entre c.t y c.t + c.dur`); else { used++; if (k === "fromTo" && a[2].immediateRender === undefined) a[2] = { ...a[2], immediateRender: false }; tl[k](...a); } return own; };
-      const layer = make(carried, "left:0;top:0;width:100%;height:100%;opacity:0"); tl.set(layer, { opacity: 1 }, t); v.run({ from: p.stage.node, to: n.stage.node, layer, t, dur: d, tl: own, make: (css, html) => make(layer, css, tint(html || "")), W, H }); tl.set(layer, { opacity: 0 }, t + d); if (!used) fail(n, "via own no movió nada: sería un corte seco"); p.dropRiders(t); } },
+      if (typeof v.run !== "function") { fail(n, "via own necesita run: (c) => { … } que mueva c.from y c.to"); return; } let used = 0, seen = Infinity;
+      const own = {}; for (const [k, i] of [["to", 1], ["from", 1], ["fromTo", 2], ["set", 1]]) own[k] = (...a) => { const at = a[i + 1]; if (!a[0] || typeof at !== "number" || at < t - 0.01 || at + (k === "set" ? 0 : a[i].duration ?? 0.5) > t + d + 0.02) fail(n, `via own: c.tl.${k}() necesita una pieza y un tiempo entre c.t y c.t + c.dur`); else { used++; if (a[0] === n.stage.node) seen = Math.min(seen, at); if (k === "fromTo" && a[2].immediateRender === undefined) a[2] = { ...a[2], immediateRender: false }; tl[k](...a); } return own; };
+      const layer = make(carried, "left:0;top:0;width:100%;height:100%;opacity:0"); tl.set(layer, { opacity: 1 }, t); v.run({ from: p.stage.node, to: n.stage.node, layer, t, dur: d, tl: own, make: (css, html) => make(layer, css, tint(html || "")), W, H }); tl.set(layer, { opacity: 0 }, t + d); if (seen === Infinity) fail(n, "via own no mueve c.to: la escena nueva entraría de golpe, en corte seco");
+      else if (seen > t + 0.02) { tl.set(n.stage.node, { opacity: 0 }, t); tl.set(n.stage.node, { opacity: 1 }, r3(seen - 0.002)); } // no asoma antes de que le toque
+      p.dropRiders(t); } },
   };
 
   // ---------- escenario: uno por toma. Capas por profundidad (la cámara las mueve distinto) y una fija para textos
