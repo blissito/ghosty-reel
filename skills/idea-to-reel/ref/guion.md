@@ -23,6 +23,11 @@ completa; no es un demo de efectos.
 
 ## Reglas de guion
 
+- **Las transiciones se aprueban con el guion.** Cada beat dice qué objeto o movimiento de cámara lleva al siguiente;
+  nada de cortes secos. Si no se te ocurre, falta una idea en la historia.
+- **El tono de la música se aprueba con el guion**: qué debe sentirse. Un relato con trampa o misterio no lleva música juguetona.
+- **La escena más difícil va primero** (manos, recipientes, el objeto raro): una imagen fija de ésa decide el estilo antes
+  de dibujar las demás.
 - **Abre con una pregunta directa al espectador sobre su situación real** (o con un objeto concreto en
   pantalla). Prohibido «Tu X ya hace Y. Ahora Z» y «¿Y si tu X…?».
 - **El primer cuadro es la portada:** el gancho completo, grande y solo texto, visible desde el segundo 0 (nada de

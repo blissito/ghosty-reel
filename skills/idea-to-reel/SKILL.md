@@ -69,6 +69,9 @@ reel**. Cada paso tiene dos carriles: **En tu Mac** (todo local) y **En caja** (
   entra; **nunca Ghosty** si Ghosty ya sale en las escenas.
 - **Ninguna escena casi vacía**: cada una tiene su objeto concreto protagonista, grande.
 - **Ghosty sin boca**: habla con gestos del rig; nunca prometas que «mueve la boca».
+- **La acción termina y se sostiene** 0.6–0.9 s antes de la transición (con texto que leer, 2.5 s).
+- **Hoja de contactos revisada**: cada momento en que algo toca, sostiene, contiene o tapa a otra cosa, visto en grande
+  (`ref/estilo.md`).
 - Cuadro 0 completo (es la miniatura), cada escena con un objeto concreto, nada tapado ni en las zonas de TikTok.
 
 ## 0. Preparar
