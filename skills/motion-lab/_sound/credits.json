@@ -284,5 +284,53 @@
   "page": "https://freesound.org/people/ArriGD/sounds/144000",
   "id": null,
   "seconds": 0.61
+ },
+ "wave-1": {
+  "title": "ola 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 2.28
+ },
+ "thunder-1": {
+  "title": "trueno 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 2.0
+ },
+ "creak-1": {
+  "title": "madera 1 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.77
+ },
+ "wave-2": {
+  "title": "ola 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 2.28
+ },
+ "thunder-2": {
+  "title": "trueno 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 2.43
+ },
+ "creak-2": {
+  "title": "madera 2 (casa)",
+  "by": "Ghosty Studio",
+  "license": "own",
+  "page": null,
+  "id": null,
+  "seconds": 0.76
  }
 }
