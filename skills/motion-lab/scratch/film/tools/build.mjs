@@ -1,10 +1,11 @@
-// pulse · construye el video. No se edita. Uso: node tools/build.mjs [--check] (--check: sólo revisa, sin audio)
-// Entra: film.html, lines.json, assets/, voice/<id>.wav [voice/words.json]. Sale: index.html, audio.m4a, film.json.
+// desde cero · construye el video. No se edita. Uso: node tools/build.mjs [--check] (--check: sólo revisa, sin audio)
+// Entra: film.html, lines.json, assets/, voice/<id>.wav [voice/words.json]. Sale: index.html, audio.m4a, film.json
+// (con --check, check.json: cuánto durará con la voz estimada).
 import { readFileSync, writeFileSync, existsSync, readdirSync, rmSync } from "node:fs"; import { spawnSync } from "node:child_process"; import { dirname, join } from "node:path"; import { fileURLToPath } from "node:url"; import vm from "node:vm";
 process.chdir(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const die = (...m) => { const l = [...new Set(m.flat())]; console.error(`NO SE CONSTRUYÓ (${l.length} por arreglar)\n` + l.slice(0, 12).map((x) => "- " + x).join("\n")); process.exit(1); };
 const read = (f) => (existsSync(f) ? readFileSync(f, "utf8") : die(`falta ${f}`)), only = process.argv.includes("--check");
-for (const f of only ? [] : ["index.html", "audio.m4a", "film.json"]) rmSync(f, { force: true });
+for (const f of only ? ["check.json"] : ["index.html", "audio.m4a", "film.json"]) rmSync(f, { force: true });
 
 // ---------- 1 · renglones
 let lines; try { lines = JSON.parse(read("lines.json")); } catch (e) { die(`lines.json no es JSON válido: ${e.message}`); }
@@ -30,17 +31,16 @@ const advance = (file) => { const b = readFileSync(`assets/${file}`), u16 = (o) 
   const upm = u16(T.head + 18), nh = u16(T.hhea + 34), adv = (g) => u16(T.hmtx + 4 * Math.min(g, nh - 1)); let sub = 0; for (let i = 0; i < u16(T.cmap + 2); i++) { const o = T.cmap + u32(T.cmap + 4 + i * 8 + 4); if (u16(o) === 4) sub = o; }
   const sc = u16(sub + 6) / 2, gid = (c) => { for (let i = 0; i < sc; i++) if (u16(sub + 14 + i * 2) >= c) { const st = u16(sub + 16 + sc * 2 + i * 2); if (st > c) return 0; const dl = u16(sub + 16 + sc * 4 + i * 2), ro = sub + 16 + sc * 6 + i * 2, r = u16(ro); return r ? u16(ro + r + (c - st) * 2) : (c + dl) & 65535; } return 0; }, out = {};
   for (let c = 32; c < 383; c++) { const g = gid(c); if (g) out[String.fromCharCode(c)] = Math.round((adv(g) * 1000) / upm); } for (const ch of "–—‘’“”…•€™") { const g = gid(ch.charCodeAt(0)); if (g) out[ch] = Math.round((adv(g) * 1000) / upm); } return out; };
-const ghosty = /\.ghosty\s*\(/.test(bare), gsvg = ghosty && files.includes("ghosty.svg") ? readFileSync("assets/ghosty.svg", "utf8") : "";
-// Look del video: letras y subtítulo que elige film.html con look("…") (assets/looks.json). Sin look, el de siempre
-const LOOKS = existsSync("assets/looks.json") ? JSON.parse(read("assets/looks.json")) : {}, lookName = (bare.match(/\blook\(\s*["']([a-z]+)["']/) || [])[1];
-const look = LOOKS[lookName] && files.includes(LOOKS[lookName].title) && files.includes(LOOKS[lookName].body) ? { name: lookName, ...LOOKS[lookName] } : { name: "clasica", title: "Poppins-ExtraBold.ttf", body: "Poppins-SemiBold.ttf", caption: "pill" };
+// Letras: las elige film.html con fonts({ title, body }); se mide cada una para que nada se corte
+const fontCall = (bare.match(/^fonts\(([\s\S]*?)\)/m) || [])[1] || "", fontOf = (k, d) => { const f = (fontCall.match(new RegExp(`\\b${k}\\s*:\\s*["']([^"']+\\.(?:ttf|otf))["']`)) || [])[1]; return f && files.includes(f) ? f : d; };
+const fonts = { title: fontOf("title", "Poppins-ExtraBold.ttf"), body: fontOf("body", "Poppins-SemiBold.ttf") }, MOODS = ["warm", "pulse", "calm", "tense", "playful", "none"];
 // Cuánto dura cada clip de assets/ (s.clip): el motor no deja pedirle más video del que trae
 const probe = (f) => Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `assets/${f}`], { encoding: "utf8" }).stdout) || 0;
 const clipLong = Object.fromEntries(files.filter((f) => /\.mp4$/i.test(f) && new RegExp(`["']${f.replace(/[.]/g, "\\.")}["']`).test(bare)).map((f) => [f, Math.round(probe(f) * 100) / 100]));
-const data = { voice, files, beats: {}, clips: clipLong, look: look.name, looks: Object.keys(LOOKS), advance: { 600: advance(look.body), 800: advance(look.title) }, ghosty: gsvg && gsvg.slice(gsvg.indexOf('<g id="gHop">'), gsvg.lastIndexOf("</svg>")) };
+const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body) } };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
-const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" }), curves = new vm.Script(read("assets/spring-curves.js")), RIG = existsSync("assets/rig.js") ? new Set([...read("assets/rig.js").matchAll(/^ {6}([a-zA-Z]+)\(.*\{/gm)].map((m) => m[1])) : new Set();
+const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" });
 function rehearse() {
   class El { constructor(tag) { this.tag = tag; this.style = {}; this.childNodes = []; this._q = {}; this.classList = { add() {}, remove() {}, toggle() {} }; this.dataset = {}; this.html = ""; }
     get children() { return this.childNodes; } get firstChild() { return this.childNodes[0] || null; } get firstElementChild() { return this.childNodes[0] || (this._f ??= new El("div")); } set innerHTML(v) { this.html = String(v); } get innerHTML() { return this.html; }
@@ -48,35 +48,35 @@ function rehearse() {
     querySelector(q) { const c = q.match(/^[.#]([\w-]+)$/); if (c && this.html && !this.html.includes(c[1])) return null; return (this._q[q] ??= new El(q)); } querySelectorAll(q) { const e = this.querySelector(q); return e ? [e] : []; }
     getContext() { return new Proxy({}, { get: (o, k) => (k in o ? o[k] : () => ({ addColorStop() {}, width: 0 })), set: (o, k, v) => ((o[k] = v), true) }); } getBoundingClientRect() { return { x: 0, y: 0, width: 0, height: 0, top: 0, left: 0 }; } getTotalLength() { return 100; } getPointAtLength() { return { x: 0, y: 0 }; } }
   const els = { root: new El("div") }, document = { createElement: (t) => new El(t), createElementNS: (n, t) => new El(t), createTextNode: () => new El("#"), getElementById: (i) => (els[i] ??= new El(i)), querySelector: (q) => (els[q] ??= new El(q)), querySelectorAll: () => [], body: new El("body") };
-  const tw = []; const tl = {}; for (const [k, n] of [["to", 1], ["from", 1], ["fromTo", 2], ["set", 1]]) tl[k] = (...a) => { if (!a[0]) throw new Error(`${k}() recibió una pieza que no existe`); if (typeof a[n + 1] !== "number" || !isFinite(a[n + 1])) throw new Error(`${k}() necesita un tiempo en número`); tw.push({ t: a[n + 1], v: a[n] }); return tl; }; tl.call = tl.add = () => tl;
+  const tw = []; const tl = {}; for (const [k, n] of [["to", 1], ["from", 1], ["fromTo", 2], ["set", 1]]) tl[k] = (...a) => { if (!a[0]) throw new Error(`${k}() recibió una pieza que no existe`); if (a[0] instanceof El === false && !Array.isArray(a[0]) && (typeof a[0] !== "object")) throw new Error(`${k}() recibió algo que no es una pieza`); if (typeof a[n + 1] !== "number" || !isFinite(a[n + 1])) throw new Error(`${k}() necesita un tiempo en número`); tw.push({ t: a[n + 1], v: a[n] }); return tl; }; tl.call = tl.add = () => tl;
   const gsap = { timeline: () => tl, set() {}, utils: { toArray: (x) => [].concat(x) }, to() { throw new Error("usa s.tl.to(...), no gsap.to(...)"); } }; gsap.from = gsap.fromTo = gsap.to;
-  const rig = new Proxy({}, { get: (o, k) => (...a) => { if (!RIG.has(k)) throw new Error(`Ghosty no sabe hacer "${String(k)}"`); if (!["place", "idle", "finalize"].includes(k) && typeof a[0] !== "number") throw new Error(`el gesto ${String(k)} necesita un tiempo: s.beat(n)`); return rig; } });
-  const box = { FILM_DATA: JSON.parse(JSON.stringify(data)), document, gsap, GhostyRig: { create: () => rig }, console }; box.window = box; vm.createContext(box);
-  try { curves.runInContext(box); engine.runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); box.Film.finish(); const f = box.__film; for (const x of f.frames) for (let t = x.s.start; t < x.s.next; t += 0.4) x.fn(t); f.tweens = tw; return f; }
+  const box = { FILM_DATA: JSON.parse(JSON.stringify(data)), document, gsap, console }; box.window = box; vm.createContext(box);
+  try { engine.runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); box.Film.finish(); const f = box.__film; for (const x of f.frames) for (let t = x.s.start; t < x.s.next; t += 0.4) x.fn(t); f.tweens = tw; return f; }
   catch (e) { die(`${where(e)}: ${e.message}${/is not a function/.test(e.message) ? " (mira los nombres en GUIDE.md)" : ""}`); }
 }
-// el largo de cada escena sale de su voz y de 2.5 s quieta; se repite hasta que ya no cambia
-let f; for (let i = 0; i < 8; i++) { f = rehearse(); if (f.problems.length) die(f.problems); let moved = false;
-  f.scenes.forEach((s, k) => { const n = f.scenes[k + 1], want = Math.max(s.voice ? s.voiceEnd - s.start + (n ? 0.3 : 1.1) : 0, Math.max(0.8, s.settled) + s.hold + (n ? n.pre : 0.3)), b = Math.ceil(want / 0.5 - 0.01); if (data.beats[s.id] !== b) { data.beats[s.id] = b; moved = true; } }); if (!moved) break; if (i === 7) die("el largo de las escenas no se estabiliza: no amarres una entrada a s.end"); }
+// El largo de cada escena sale de su voz, de su última acción y de dejar leer su último texto (2.5 s quieto). La
+// salida a la escena que sigue se cuenta aparte: el subtítulo ya se fue cuando empieza. Se repite hasta que ya no cambia
+const HOLD = 2.5; let f; for (let i = 0; i < 10; i++) { f = rehearse(); if (f.problems.length) die(f.problems); let moved = false;
+  f.scenes.forEach((s, k) => { const n = f.scenes[k + 1], want = Math.max(s.voice ? s.voiceEnd - s.start + (n ? 0.15 : 0.9) : 0, s.read ? s.read + HOLD : 0, s.done + 0.5, 1.2) + (n ? n.pre : 0), b = Math.ceil(want / f.beat - 0.01); if (data.beats[s.id] !== b) { data.beats[s.id] = b; moved = true; } }); if (!moved) break; if (i === 9) die("el largo de las escenas no se estabiliza: no amarres una entrada a s.end"); }
 // el formato lo elige format("…") en film.html; viaja en FILM_DATA para que el motor del navegador lo sepa desde el inicio
 data.shape = f.shape || "vertical"; const SW = f.width || 1080, SH = f.height || 1920, RES = { vertical: "portrait", square: "square", wide: "landscape" }[data.shape];
 const notes = [...new Set(f.warnings)], guessed = Object.keys(voice).filter((k) => voice[k].guess); if (guessed.length) notes.push(`todavía sin voz (duración estimada): ${guessed.join(", ")}`); for (const s of f.scenes) if (s.next - s.start > 14) notes.push(`escena "${s.id}" dura ${s.next - s.start} s; pártela en dos`);
-for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`el renglón "${l.id}" no lo usa ninguna escena`); if (f.seconds > 90) notes.push(`dura ${f.seconds} s; un reel va mejor en 25 a 45 s`);
-for (const s of f.scenes) if (!s.voice && s.next - s.start < 3) notes.push(`escena "${s.id}" es muy corta`);
+for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`el renglón "${l.id}" no lo usa ninguna escena`);
+// Silencio de más: casi siempre es un texto que entra tarde y la escena se alarga para dejarlo leer
+for (const s of f.scenes) { const quiet = s.end - s.voiceEnd; if (s.voice && quiet > 1.5) { const last = [...s.late].sort((a, b) => b[1] - a[1])[0]; notes.push(`escena "${s.id}": ${quiet.toFixed(1)} s después de la voz${last && s.read + HOLD > s.voiceEnd - s.start + 1.4 ? `, porque ${last[0]} entra en el segundo ${last[1].toFixed(1)}; mételo antes` : "; termina antes la última acción"}`); } }
 
-// Las letras del look: mismo nombre de familia con dos pesos (600 = texto, 800 = títulos), sin negritas falsas
-const lookCss = (l) => `\n@font-face { font-family: "Look"; font-weight: 600; font-display: block; src: url("assets/${l.body}") format("truetype"); }\n@font-face { font-family: "Look"; font-weight: 800; font-display: block; src: url("assets/${l.title}") format("truetype"); }\nhtml, body { font-family: "Look", sans-serif; font-synthesis: none; }\n`;
+const fontCss = `@font-face { font-family: "Title"; font-display: block; src: url("assets/${fonts.title}") format("truetype"); }\n@font-face { font-family: "Body"; font-display: block; src: url("assets/${fonts.body}") format("truetype"); }\nhtml, body, #root { width: ${SW}px; height: ${SH}px; font-family: "Body", sans-serif; }\nhtml, body { background: ${f.scenes.length ? "#000" : "#fff"}; }\n`;
 // Los clips (s.clip) van como <video> fijo ANTES de #root: debajo de la escena (que se vuelve transparente) y sin un padre con
 // data-start, como pide HyperFrames. El motor los prende y apaga con su escena; la nube los pinta cuadro por cuadro.
 const clipTags = (cs) => cs.map((c) => `<div id="gvclip-${c.k}" style="position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;overflow:hidden;opacity:0;background:${c.bg}"><video id="gvclip-${c.k}-v" class="clip" src="assets/${c.file}" data-start="${c.start}" data-duration="${Math.round((c.end - c.start) * 1000) / 1000}" data-media-start="${c.from}" data-track-index="${20 + c.k}" muted playsinline preload="auto" style="position:absolute;left:${c.box.x}px;top:${c.box.y}px;width:${c.box.w}px;height:${c.box.h}px;object-fit:cover;border-radius:${c.round}px"></video></div>\n`).join("");
 // ---------- 6 · index.html. Un solo <script> en el cuerpo: el HyperFrames de la nube (0.7.x) junta los scripts en línea al final
 // y, si el motor fuera un archivo aparte, correría antes que sus datos y el video saldría vacío
 const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype html>
-<html lang="es" data-resolution="${RES}" data-look="${look.name}" data-caption="${look.caption}">
+<html lang="es" data-resolution="${RES}">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=${SW}, height=${SH}" />
-<script src="assets/gsap.min.js"></script><script src="assets/spring-curves.js"></script>${ghosty ? '<script src="assets/rig.js"></script>' : ""}
-<style>${read("assets/base.css")}${look.name === "clasica" ? "" : lookCss(look)}${SW === 1080 && SH === 1920 ? "" : `\nhtml, body, #root, .s { width: ${SW}px; height: ${SH}px; }\n`}${css}</style>
+<script src="assets/gsap.min.js"></script>
+<style>${read("assets/base.css")}${fontCss}${css}</style>
 </head>
 <body>
 ${clipTags(f.clips || [])}<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>
@@ -89,11 +89,14 @@ Film.finish();
 </body>
 </html>
 `;
-const resume = `  formato ${data.shape} (${SW}×${SH})\n` + f.scenes.map((s) => `  ${String(s.start).padStart(5)} s  ${s.id} (${s.next - s.start} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
-if (only) { console.log("Todo en orden. " + tail); process.exit(0); }
+const resume = `  formato ${data.shape} (${SW}×${SH})\n` + f.scenes.map((s) => `  ${String(s.start).padStart(5)} s  ${s.id} (${(s.next - s.start).toFixed(1)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
+if (only) { writeFileSync("check.json", JSON.stringify({ seconds: f.seconds, voice: Math.round(Object.values(voice).reduce((n, v) => n + v.seconds, 0) * 10) / 10, guessed, scenes: f.scenes.map((s) => ({ id: s.id, seconds: Math.round((s.next - s.start) * 10) / 10 })) })); console.log("Todo en orden. " + tail); process.exit(0); }
 
+// Ratos en que no se oye voz ni se mueve nada (los subtítulos y los vaivenes no cuentan): con esto la mesa los detiene
+const busy = [...f.moves, ...f.scenes.filter((s) => s.voice).map((s) => [s.voiceAt, s.voiceEnd])].sort((a, b) => a[0] - b[0]), still = []; let seen = 0;
+for (const [a, b] of [...busy, [f.seconds, f.seconds]]) { if (a - seen > 1) { const s = f.scenes.find((x) => seen < x.next) || f.scenes.at(-1); still.push({ scene: s.id, from: Math.round(seen * 10) / 10, to: Math.round(a * 10) / 10 }); } seen = Math.max(seen, b); }
 // ---------- 7 · audio y ficha
-writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, cues: f.cues.filter((c) => c.t >= 0 && c.t < f.seconds), scenes: f.scenes.map((s) => ({ ...s, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
+writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, music: f.music, cues: f.cues.filter((c) => c.t >= 0 && c.t < f.seconds), scenes: f.scenes.map((s) => ({ ...s, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
 py("mix", ".mix.json"); rmSync(".mix.json"); writeFileSync("index.html", html);
-writeFileSync("film.json", JSON.stringify({ shape: data.shape, seconds: f.seconds, width: SW, height: SH, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
+writeFileSync("film.json", JSON.stringify({ shape: data.shape, shapes: ["vertical", "square", "wide"], seconds: f.seconds, width: SW, height: SH, review: { still, cuts: f.scenes.filter((s) => s.pre).map((s) => Math.round((s.start - s.pre / 2) * 100) / 100) }, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
 console.log("Listo. " + tail);

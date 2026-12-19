@@ -1,7 +1,7 @@
-# pulse · audio. No se edita. Lo llama build.mjs:
+# desde cero · audio. No se edita. Lo llama build.mjs:
 #   audio.py analyze   lee voice/<id>.wav y dice cuánto dura y en qué segundo cae cada palabra del subtítulo
 #   audio.py mix       arma música + efectos según las escenas, mezcla con la voz y escribe audio.m4a
-# Música propia a 120 pulsos hecha con numpy: sin derechos de nadie.
+# Música propia hecha con numpy, sin derechos de nadie: el tono y los pulsos los elige music({ mood, bpm }).
 import difflib, json, os, re, subprocess, sys, unicodedata
 import numpy as np
 
@@ -95,9 +95,9 @@ def analyze():
     given = json.load(open("voice/words.json")) if os.path.exists("voice/words.json") else {}; res = {}
     for l in json.load(open("lines.json")):
         f = f"voice/{l['id']}.wav"
-        if not os.path.exists(f):                                                             # --check sin voz todavía: duración estimada
+        if not os.path.exists(f):                                                             # --check sin voz todavía: medido contra 21 frases de la voz de casa (±8 %)
             if "--guess" in sys.argv:
-                toks = (l.get("say") or l["text"]).split(); c = np.cumsum([0, *[max(.4, syllables(t)) * .165 + (.22 if re.search(r"[.,:;?!…]$", t) else 0) for t in toks]])
+                toks = (l.get("say") or l["text"]).split(); c = np.cumsum([0, *[max(.4, syllables(t)) * .134 + (.178 if re.search(r"[.,:;?!…]$", t) else 0) for t in toks]])
                 res[l["id"]] = {"from": 0, "seconds": round(float(c[-1]), 3), "guess": True, "words": align(l["text"], toks, list(zip(c, c[1:])))}
             continue
         x = decode(f); e = envelope(x); loud = np.nonzero(e > max(.003, .015 * np.abs(x).max()))[0]
@@ -110,7 +110,7 @@ def analyze():
 
 # ---------- música, efectos y mezcla
 def mix():
-    F = json.load(open(sys.argv[2])); DUR = F["seconds"]; B = .5; N = int(SR * DUR); rng = np.random.default_rng(7); Sn = F["scenes"]
+    F = json.load(open(sys.argv[2])); DUR = F["seconds"]; MU = F["music"]; B = 60 / MU["bpm"]; MOOD = MU["mood"]; N = int(SR * DUR); rng = np.random.default_rng(7); Sn = F["scenes"]
     X = np.zeros((N, 2)); V = np.zeros(N); T = np.zeros((N, 2)); P = np.zeros((N, 2)); Dk = np.ones(N)
     tt = lambda d: np.arange(int(SR * d)) / SR; mf = lambda m: 440 * 2 ** ((m - 69) / 12)
     def add(buf, t0, x, g=1, p=.5):
@@ -125,33 +125,39 @@ def mix():
     def bass(m, d): t = tt(d); f = mf(m); return fin(np.tanh(2 * (np.sin(2 * np.pi * f * t) + .35 * np.sin(4 * np.pi * f * t) + .12 * np.sin(6 * np.pi * f * t))) * np.exp(-t * 2.2))
     def pluck(m, d=.45): t = tt(d); f = mf(m); return fin(sum(np.sin(2 * np.pi * f * k * t + 1.3 * np.exp(-t * 9) * np.sin(2 * np.pi * f * 2 * t)) / k ** 1.3 * np.exp(-t * (5 + 2.5 * k)) for k in (1, 2, 3)))
     def stab(ns, d=.3): t = tt(d); return fin(sum(band(2 * ((mf(n) * (1 + dt) * t) % 1) - 1, 150, 3800) for n in ns for dt in (-.004, .004)) / len(ns) * np.exp(-t * 8))
-    def riser(d): t = tt(d); return band(rng.standard_normal(len(t)), 900, 9000) * (t / d) ** 2.5
-    CH = [(45, (69, 72, 76)), (41, (69, 72, 77)), (48, (67, 72, 76)), (43, (67, 71, 74))]; LEAD = [0, 2, 1, 2, 0, 2, 1, 1]        # Am · F · C · G
+    def pad(ns, d): t = tt(d); return fin(sum(np.sin(2 * np.pi * mf(n - 12) * (1 + dt) * t) + .3 * np.sin(4 * np.pi * mf(n - 12) * (1 + dt) * t) for n in ns for dt in (-.002, .0025)) / len(ns), d * .3, d * .35)
+    def shaker(): t = tt(.07); return band(rng.standard_normal(len(t)), 5000, 12000) * np.sin(np.pi * t / .07) ** 2
+    # cada tono trae sus acordes, su melodía y qué instrumentos lleva
+    MOODS = {
+        "pulse": dict(ch=[(45, (69, 72, 76)), (41, (69, 72, 77)), (48, (67, 72, 76)), (43, (67, 71, 74))], lead=[0, 2, 1, 2, 0, 2, 1, 1], drums=1, bass=1, pluck=1, stab=1, pad=0, shake=0),
+        "warm": dict(ch=[(48, (64, 67, 71)), (45, (64, 67, 72)), (41, (65, 69, 72)), (43, (62, 67, 71))], lead=[0, 1, 2, 1, 0, 2, 1, 2], drums=.35, bass=.7, pluck=.9, stab=0, pad=.7, shake=1),
+        "calm": dict(ch=[(41, (65, 69, 76)), (48, (64, 67, 74)), (43, (62, 67, 69)), (45, (64, 69, 71))], lead=[0, None, 2, None, 1, None, 2, None], drums=0, bass=.35, pluck=.7, stab=0, pad=1, shake=0),
+        "tense": dict(ch=[(38, (62, 65, 69)), (38, (62, 65, 70)), (34, (62, 65, 70)), (33, (61, 64, 69))], lead=[0, None, None, 2, None, None, 1, None], drums=.25, bass=1, pluck=.5, stab=0, pad=.9, shake=0),
+        "playful": dict(ch=[(43, (67, 71, 74)), (48, (67, 72, 76)), (50, (66, 69, 74)), (43, (67, 71, 74))], lead=[0, 2, None, 1, 2, None, 0, 1], drums=.6, bass=.8, pluck=1.2, stab=0, pad=0, shake=1),
+        "none": dict(ch=[(45, (69, 72, 76))], lead=[None], drums=0, bass=0, pluck=0, stab=0, pad=0, shake=0)}
+    Q = MOODS[MOOD]; CH = Q["ch"]; LEAD = Q["lead"]
     def duck(t0): i = int(t0 * SR); k = np.arange(int(.22 * SR)) / SR; n = min(len(k), N - i); Dk[i:i + n] = np.minimum(Dk[i:i + n], .45 + .55 * (k[:n] / .22))
-    # cada escena trae su tramo: el acorde cambia en el corte y la música calla justo antes del golpe
-    coda = DUR - 1.5; bar = 0
-    for q, s in enumerate(Sn):
-        nxt = Sn[q + 1] if q + 1 < len(Sn) else None; rest = nxt["rest"] if nxt else 0; stop = (s["next"] - rest) if nxt else coda; beats = int(round((s["next"] - s["start"]) / B))
-        for b in range(beats):
-            t = s["start"] + b * B
-            if t >= coda: break
-            root, ns = CH[(bar + b // 4) % 4]; intro = q == 0; quiet = t >= stop - .01; full = not intro and not s["soft"] and not quiet; mid = s["soft"] and not intro and not quiet
-            if full: add(P, t, kick(), .95); duck(t)
-            if mid and b % 4 in (0, 3): add(P, t, kick(), .85); duck(t)
-            if (full or mid) and b % 2 == 1: add(P, t, clap(), .5)
-            if full or (intro and not quiet and t >= 1): add(P, t + B / 2, hat(), .28, .6)
-            if full: add(P, t + B * .75, hat(140), .12, .35)
-            if t >= 1 and not quiet:
-                for o, l in (((0, .45),) if mid else ((0, .22), (.75, .2))): add(T, t + B * o, bass(root - 12 if root > 44 else root, l), .42)
-                add(T, t, pluck(ns[LEAD[b % 8]] + (12 if full and b % 4 == 3 else 0)), .2, .35); add(T, t + B / 2, pluck(ns[LEAD[(b + 3) % 8]]), .14, .65)
-            if full and b % 4 in (0, 3): add(T, t + (B / 2 if b % 4 else 0), stab(ns), .15, .5)
-        bar += -(-beats // 4)
-        if nxt:
-            if rest: add(T, s["next"] - rest, riser(max(.5, rest - .05)), .1); add(P, s["next"], kick(), 1.1)
-            add(P, s["next"], hat(9), .3)
-    add(T, 0, stab(CH[0][1], .9), .3); add(T, 0, bass(33, .9), .5)
-    for i, n in enumerate((60, 64, 67, 72, 76)): add(T, coda + i * .03, pluck(n, 1.4), .24, .2 + i * .15)
-    add(T, coda, bass(36, 1.3), .5); M = T * Dk[:, None] + P
+    # la música sigue derecho de una escena a otra; sólo cambia de acorde con el compás y cierra con un acorde largo
+    coda = DUR - 1.5; b = 0
+    while b * B < coda and MOOD != "none":
+        t = b * B; root, ns = CH[(b // 4) % len(CH)]; k = LEAD[b % len(LEAD)]; k2 = LEAD[(b + 3) % len(LEAD)]; on = b >= 2
+        if Q["drums"] and on:
+            if b % 2 == 0 or Q["drums"] == 1: add(P, t, kick(), .95 * Q["drums"]); duck(t)
+            if b % 2: add(P, t, clap(), .5 * Q["drums"])
+            if Q["drums"] >= .6: add(P, t + B / 2, hat(), .26 * Q["drums"], .6)
+        if Q["shake"]:
+            for q in (0, .5): add(P, t + B * q, shaker(), .16 + .1 * (q == .5), .62)
+        if Q["bass"] and on and (MOOD in ("pulse", "playful") or b % 2 == 0): add(T, t, bass(root - 12 if root > 44 else root, B * (.5 if MOOD == "pulse" else 1.6)), .42 * Q["bass"])
+        if Q["pluck"] and k is not None: add(T, t, pluck(ns[k], .5 if MOOD != "calm" else 1.1), .2 * Q["pluck"], .35)
+        if Q["pluck"] and k2 is not None and MOOD != "calm": add(T, t + B / 2, pluck(ns[k2]), .12 * Q["pluck"], .65)
+        if Q["stab"] and on and b % 4 in (0, 3): add(T, t + (B / 2 if b % 4 else 0), stab(ns), .15, .5)
+        if Q["pad"] and b % 4 == 0: add(T, t, pad(ns, B * 4.6), .16 * Q["pad"], .5)
+        b += 1
+    if MOOD != "none":
+        root, ns = CH[0]
+        for i, n in enumerate((root + 12, *ns)): add(T, coda + i * .03, pluck(n, 1.4), .22, .2 + i * .15)
+        add(T, coda, bass(root if root < 45 else root - 12, 1.3), .4 * Q["bass"])
+    M = T * Dk[:, None] + P
     def pop(f): t = tt(.12); return np.sin(2 * np.pi * (f * t + f * 4.8 * t * t)) * np.exp(-t * 32)
     def whoosh(d=.5): t = tt(d); n = np.cumsum(rng.standard_normal(len(t))); n = band(n - n.mean(), 200, 2200); return n / np.abs(n).max() * np.sin(np.pi * t / d) ** 2
     def ding(m, d=.8): t = tt(d); f = mf(m); return fin((np.sin(2 * np.pi * f * t) + .35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 11)) * np.exp(-t * 6))
@@ -168,14 +174,16 @@ def mix():
                 "zip": lambda: (zip_(), .13), "bloop": lambda: (pop(250 + 45 * k), .24), "tick": lambda: (tick(i), .3), "rise": lambda: (rise(), .16)}[s](); add(X, t, x, g, p)
     a, b = (int(v * SR) for v in (Sn[1]["start"], Sn[-1]["next"] - 1.5)) if len(Sn) > 1 else (0, N)
     S = song(N); M = S if S is not None else M
-    rms = lambda x: np.sqrt((x ** 2).mean() + 1e-12); M *= .16 / rms(M[a:b]); Y = np.tanh((M + X * .55) * 1.2); Y *= np.minimum(1, (N - np.arange(N)) / (SR * .3))[:, None]; Y *= .84 / np.abs(Y).max()
+    rms = lambda x: np.sqrt((x ** 2).mean() + 1e-12); bare = MOOD == "none" and S is None
+    if not bare: M *= .16 / rms(M[a:b])
+    Y = np.tanh((M + X * .55) * 1.2); Y *= np.minimum(1, (N - np.arange(N)) / (SR * .3))[:, None]; Y *= .84 / max(1e-6, np.abs(Y).max())
     for s in Sn:                                                                              # cada frase entra al mismo volumen
         if not s["voice"]: continue
         v = decode(f"voice/{s['voice']}.wav")[int(s["from"] * SR):int((s["from"] + s["speech"]) * SR)].copy(); r = int(.01 * SR); v[:r] *= np.linspace(0, 1, r); v[-r:] *= np.linspace(1, 0, r)
         e = envelope(v, .05); v *= .12 / rms(v[e > .08 * e.max()]); i = int(s["voiceAt"] * SR); v = v[:N - i]; V[i:i + len(v)] += v
     VOICE, ALONE, UNDER = -16.8, -18.3, -25.8                                                 # dB RMS: voz, música sola, música bajo la voz
     on = np.zeros(N); w = int(SR * .05); e = np.sqrt(np.convolve(V ** 2, np.ones(w) / w, "same")); on = (e > .015).astype(float); h = int(SR * .18); c = np.cumsum(np.pad(on, (h + 1, h))); on = np.clip((c[2 * h:2 * h + N] - c[:N]) / (2 * h) * 2, 0, 1)
-    y = Y * (10 ** ((ALONE + (UNDER - ALONE) * on) / 20) / rms(Y[a:b]))[:, None]
+    y = Y * .12 if bare else Y * (10 ** ((ALONE + (UNDER - ALONE) * on) / 20) / rms(Y[a:b]))[:, None]   # sin música quedan sólo los efectos
     if V.any(): y = y + (V * 10 ** (VOICE / 20) / rms(V[e > .015]))[:, None]
     y = np.tanh(y * 1.05) / np.tanh(1.05); y *= min(1, .89 / np.abs(y).max()) * .87
     r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "audio.m4a"], input=y.astype("<f4").tobytes(), capture_output=True)
