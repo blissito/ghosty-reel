@@ -1,0 +1,11 @@
+{
+  "calls": {
+    "direction": { "say": "Ajusté la dirección del video" },
+    "fonts": { "say": "Cambié las letras" },
+    "captions": { "say": "Cambié los subtítulos" },
+    "music": { "say": "Cambié la música" },
+    "scene": { "settings": ["captions", "via", "lead"], "fields": {
+      "bg": { "say": "Cambié el fondo de {label}" }
+    } }
+  }
+}

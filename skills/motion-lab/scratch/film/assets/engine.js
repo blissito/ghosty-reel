@@ -1,0 +1,340 @@
+// desde cero · motor. NO SE EDITA: el video vive en film.html.
+// Da tiempo, voz, subtítulos, cámara y piezas sueltas. No trae portada, colores, botón ni acomodo propios: eso lo decide
+// la dirección de cada video. Corre igual en el navegador y en tools/build.mjs (DOM y gsap simulados): sin reloj ni azar.
+(function (G) {
+  "use strict";
+  const D = G.FILM_DATA, doc = G.document, root = doc.getElementById("root"), tl = G.gsap.timeline({ paused: true });
+  // Lienzo y zona donde un texto se lee en cualquier red. En vertical, arriba, abajo y a la derecha van los botones de la app.
+  const SHAPES = {
+    vertical: { w: 1080, h: 1920, top: 240, bottom: 1400, cap: 1270, side: 60 },
+    square: { w: 1080, h: 1080, top: 56, bottom: 1024, cap: 920, side: 76 },
+    wide: { w: 1920, h: 1080, top: 56, bottom: 1024, cap: 920, side: 76 },
+  };
+  let shape = SHAPES[D.shape] ? D.shape : "vertical", Z = SHAPES[shape], W = Z.w, H = Z.h, BEAT = 0.5;
+  const scenes = [], stages = [], problems = [], warnings = [], cues = [], frames = [], clips = [], moves = [], touches = [];
+  const fail = (s, m) => problems.push(s ? `escena "${s.id}": ${m}` : m), warn = (s, m) => warnings.push(s ? `escena "${s.id}": ${m}` : m);
+  const r3 = (v) => +(+v).toFixed(3), short = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  // ---------- colores: los nombres los pone cada video
+  const C = {}, col = (c) => C[c] || c, isHex = (c) => /^#[0-9a-f]{6}$/i.test(c);
+  const tint = (svg) => String(svg).replace(/(fill|stroke|stop-color)="([a-zA-Z]\w*)"/g, (m, k, n) => (C[n] ? `${k}="${C[n]}"` : m));
+  const lum = (c) => { const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  const contrast = (a, b) => { a = col(a); b = col(b); if (!isHex(a) || !isHex(b)) return 21; const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const color = (s, c, what) => { const v = col(c); if (!isHex(v) && !/^(rgba?|transparent)/.test(String(v))) fail(s, `${what}: "${c}" no es un color; usa "#rrggbb" o un nombre de colors({…})`); return v; };
+
+  // ---------- letra: ancho real de cada fuente (lo mide build.mjs)
+  const widthOf = (str, size, font = "title", track = 0) => { const T = D.advance[font]; let w = 0; for (const ch of String(str)) w += (T[ch] ?? T.M ?? 600) / 1000 + track; return w * size; };
+  const balance = (str, n, font, track) => {
+    const w = str.split(/\s+/).filter(Boolean); n = Math.min(n, w.length); let best = null;
+    const go = (i, left, acc, worst) => {
+      if (best && worst >= best.worst) return;
+      if (left === 1) { const l = w.slice(i).join(" "), m = Math.max(worst, widthOf(l, 100, font, track)); if (!best || m < best.worst) best = { worst: m, lines: [...acc, l] }; return; }
+      for (let j = i + 1; j <= w.length - left + 1; j++) { const l = w.slice(i, j).join(" "); go(j, left - 1, [...acc, l], Math.max(worst, widthOf(l, 100, font, track))); }
+    };
+    go(0, n, [], 0); return best || { worst: 1, lines: [" "] };
+  };
+  const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9.%$ ]/g, "").replace(/\.+(?= |$)/g, "").trim();
+  const WEAK = new Set("a al con de del el en la las lo los mi o para por que se si sin su sus tu tus un una y".split(" "));
+
+  // ---------- línea de tiempo
+  const make = (host, css, html = "", cls = "") => { const e = doc.createElement("div"); if (cls) e.className = cls; e.style.cssText = "position:absolute;" + css; e.innerHTML = html; host.appendChild(e); return e; };
+  const cue = (t, name, pan = 0.5) => cues.push({ t: r3(t), s: name, p: r3(pan) });
+  const tween = (el, a, b, t, first = false) => tl.fromTo(el, a, { ...b, immediateRender: first }, t);
+  const carried = make(root, "left:0;top:0;width:100%;height:100%;z-index:400;pointer-events:none");
+  const capLayer = make(root, "left:0;top:0;width:100%;height:100%;z-index:500;pointer-events:none"); capLayer.setAttribute("data-role", "captions");
+
+  // ---------- lo que declara el video
+  let dir = null, scored = false, score = { mood: "warm", bpm: 120 };
+  const CAP = { y: null, size: 60, font: "body", color: "#ffffff", active: "#ffffff", bg: "#111111", edge: null, round: 16, words: 5, upper: false };
+  const DIRECTION = { idea: "qué entiende quien lo ve y cómo se cuenta con imágenes", world: "dónde ocurre, de qué está hecho y qué luz tiene", camera: "qué hace la cámara a lo largo del video", sound: "qué debe sentir quien lo oye y qué música lo da" };
+
+  // ---------- transiciones: siempre lleva la cámara o un objeto. Empiezan `dur` antes de la escena y terminan en su inicio
+  const clipOf = (s) => (s.clipped ? [doc.getElementById(`gvclip-${s.clipped.k}`)] : []);
+  const VIA = {
+    // misma toma: no cambia el escenario; la cámara sigue y se suman piezas
+    stay: { dur: 0, run() {} },
+    // la cámara se recorre hacia un lado: la escena que sigue está pegada a la anterior
+    pan: { dur: 0.8, run(p, n, t, d, v) {
+      const D4 = { right: [1, 0], left: [-1, 0], down: [0, 1], up: [0, -1] }, [x, y] = D4[v.to || "right"] || (fail(n, `via pan: to "${v.to}" no existe; usa right, left, up o down`), D4.right), o = { duration: d, ease: v.ease || "power3.inOut" };
+      for (const e of [p.stage.node, ...clipOf(p)]) tween(e, { x: 0, y: 0 }, { x: -x * W, y: -y * H, ...o }, t);
+      const g = p.taken; if (g && p.rider !== g) tween(g, { x: g.at.x, y: g.at.y }, { x: g.at.x - x * W, y: g.at.y - y * H, ...o }, t);
+      for (const e of [n.stage.node, ...clipOf(n)]) tween(e, { x: x * W, y: y * H }, { x: 0, y: 0, ...o }, t); } },
+    // la cámara se mete en un punto o en una pieza, y adentro está la escena que sigue
+    into: { dur: 1, run(p, n, t, d, v) {
+      const c = p.spot(v, n), far = Math.hypot(Math.max(c.x, W - c.x), Math.max(c.y, H - c.y)), at = `${r3(c.x)}px ${r3(c.y)}px`, o = { duration: d, ease: v.ease || "power2.inOut" }, k = v.zoom || Math.min(9, (far * 1.15) / c.r);
+      tween(p.stage.node, { scale: 1 }, { scale: k, transformOrigin: at, ...o }, t);
+      tween(n.stage.node, { clipPath: `circle(0px at ${at})` }, { clipPath: `circle(${r3(far * 1.06)}px at ${at})`, ...o }, t);
+      tween(n.stage.world, { scale: v.from || 0.55 }, { scale: 1, transformOrigin: at, ...o }, t); p.dropRiders(t, d * 0.5); } },
+    // la cámara se aleja: la escena anterior se hace chica y resulta ser algo dentro de la que sigue
+    back: { dur: 1, run(p, n, t, d, v) {
+      const x = v.x ?? W / 2, y = v.y ?? H / 2, k = (v.w || W * 0.4) / W, o = { duration: d, ease: v.ease || "power2.inOut" };
+      tl.set(p.stage.node, { zIndex: 300 }, t); tween(p.stage.node, { x: 0, y: 0, scale: 1, borderRadius: "0px" }, { x: x - W / 2, y: y - H / 2, scale: k, borderRadius: `${r3((v.round || 0) / k)}px`, transformOrigin: "50% 50%", ...o }, t);
+      tween(n.stage.world, { scale: v.zoom || 2.2 }, { scale: 1, transformOrigin: `${r3(x)}px ${r3(y)}px`, ...o }, t); p.fadeAfter = 0.3;
+      const e = p.taken; if (e && p.rider !== e) { tween(e, { ...e.at }, { ...e.at, x: x + (e.c.x - W / 2) * k - e.home.x, y: y + (e.c.y - H / 2) * k - e.home.y, scale: e.at.scale * k, ...o }, t); tl.to(e, { opacity: 0, duration: 0.3 }, n.start); } } },
+    // una pieza de la escena anterior viaja, llega a su lugar en la que sigue y trae consigo el escenario nuevo
+    carry: { dur: 1, run(p, n, t, d, v) {
+      const e = p.rider; if (!e) { fail(n, `via carry: la escena "${p.id}" no tiene una pieza con name: "${v.piece}"`); return; }
+      const a = { ...e.c }, to = { x: v.x ?? a.x, y: v.y ?? a.y }, far = Math.hypot(W, H), o = { duration: d, ease: v.ease || "power2.inOut" }, k = v.w ? v.w / e.size.w : e.at.scale;
+      tween(n.stage.node, { clipPath: `circle(0px at ${r3(a.x)}px ${r3(a.y)}px)` }, { clipPath: `circle(${r3(far)}px at ${r3(to.x)}px ${r3(to.y)}px)`, ...o }, t);
+      p.place(e, t, { ...to, scale: k, dur: d, ease: o.ease }); p.stage.pieces.pop(); n.take(e); } },
+    // un objeto cruza el cuadro y detrás de él ya está la escena que sigue
+    pass: { dur: 1, run(p, n, t, d, v) {
+      const w = v.w || W * 0.5, h = v.h || w, left = (v.to || "left") === "left", y = v.y ?? H / 2; if (!v.draw) fail(n, 'via pass necesita draw: "<svg…>" con el objeto que cruza'); if (h < H * 0.95) fail(n, `via pass: el objeto mide ${Math.round(h)} de alto y se vería la raya del cambio arriba y abajo de él; dale h: ${H} o más`);
+      const e = make(carried, `left:${r3(-w / 2)}px;top:${r3(y - h / 2)}px;width:${r3(w)}px;height:${r3(h)}px;opacity:0`, tint(v.draw || "")), A = left ? W + w / 2 : -w / 2, B = left ? -w / 2 : W + w / 2, o = { duration: d, ease: v.ease || "power1.inOut" };
+      tl.set(e, { opacity: 1 }, t); tween(e, { x: A }, { x: B, ...o }, t); tl.set(e, { opacity: 0 }, t + d);
+      const hide = (x) => (left ? [`inset(0px 0px 0px ${r3(x)}px)`, `inset(0px ${r3(W - x)}px 0px 0px)`] : [`inset(0px ${r3(W - x)}px 0px 0px)`, `inset(0px 0px 0px ${r3(x)}px)`]);
+      const [n0, p0] = hide(A), [n1, p1] = hide(B);
+      for (const q of [n.stage.node, ...clipOf(n)]) tween(q, { clipPath: n0 }, { clipPath: n1, ...o }, t); for (const q of [p.stage.node, ...clipOf(p)]) tween(q, { clipPath: p0 }, { clipPath: p1, ...o }, t); p.dropRiders(t + d * 0.45, 0.15); } },
+    // la propia del video: run({ from, to, layer, t, dur, tl, make, W, H }) mueve los dos escenarios
+    own: { dur: 1, run(p, n, t, d, v) {
+      if (typeof v.run !== "function") { fail(n, "via own necesita run: (c) => { … } que mueva c.from y c.to"); return; } let used = 0, seen = Infinity;
+      const own = {}; for (const [k, i] of [["to", 1], ["from", 1], ["fromTo", 2], ["set", 1]]) own[k] = (...a) => { const at = a[i + 1]; if (!a[0] || typeof at !== "number" || at < t - 0.01 || at + (k === "set" ? 0 : a[i].duration ?? 0.5) > t + d + 0.02) fail(n, `via own: c.tl.${k}() necesita una pieza y un tiempo entre c.t y c.t + c.dur`); else { used++; if (a[0] === n.stage.node) seen = Math.min(seen, at); if (k === "fromTo" && a[2].immediateRender === undefined) a[2] = { ...a[2], immediateRender: false }; tl[k](...a); } return own; };
+      const layer = make(carried, "left:0;top:0;width:100%;height:100%;opacity:0"); tl.set(layer, { opacity: 1 }, t); v.run({ from: p.stage.node, to: n.stage.node, layer, t, dur: d, tl: own, make: (css, html) => make(layer, css, tint(html || "")), W, H }); tl.set(layer, { opacity: 0 }, t + d); if (seen === Infinity) fail(n, "via own no mueve c.to: la escena nueva entraría de golpe, en corte seco");
+      else if (seen > t + 0.02) { tl.set(n.stage.node, { opacity: 0 }, t); tl.set(n.stage.node, { opacity: 1 }, r3(seen - 0.002)); } // no asoma antes de que le toque
+      p.dropRiders(t); } },
+  };
+
+  // ---------- escenario: uno por toma. Capas por profundidad (la cámara las mueve distinto) y una fija para textos
+  class Stage {
+    constructor(s) {
+      this.scenes = [s]; this.pieces = []; this.cams = []; this.layers = new Map(); const [a, b] = [].concat(s.bg);
+      this.node = make(root, `left:0;top:0;width:${W}px;height:${H}px;overflow:hidden;z-index:${10 + stages.length};background:${b ? `linear-gradient(${a}, ${b})` : a}`, "", stages.length ? "s" : "s on");
+      this.world = make(this.node, "left:0;top:0;width:100%;height:100%"); stages.push(this);
+    }
+    layer(depth) {
+      if (!this.layers.has(depth)) this.layers.set(depth, depth === 0 ? make(this.node, "left:0;top:0;width:100%;height:100%;z-index:100") : make(this.world, `left:0;top:0;width:100%;height:100%;z-index:${Math.round(depth * 10)};transform-origin:0 0`));
+      return this.layers.get(depth);
+    }
+    film() { // la cámara, ya con todas las capas creadas
+      if (!this.cams.length) return; const view = (c, d) => { const k = 1 + (c.zoom - 1) * d; return { scale: k, x: W / 2 - k * (W / 2 + (c.x - W / 2) * d), y: H / 2 - k * (H / 2 + (c.y - H / 2) * d) }; };
+      for (const [d, el] of this.layers) { if (!d) continue; let last = view({ x: W / 2, y: H / 2, zoom: 1 }, d), first = true; for (const c of this.cams) { const to = view(c, d); if (!c.dur) { tl.set(el, to, c.t); if (first) G.gsap.set(el, to); } else tween(el, last, { ...to, duration: c.dur, ease: c.ease }, c.t, first); last = to; first = false; } }
+      let turn = 0; if (!this.cams[0].dur && this.cams[0].rotate) G.gsap.set(this.world, { rotation: (turn = this.cams[0].rotate) }); for (const c of this.cams) if (c.rotate !== turn) { tween(this.world, { rotation: turn }, { rotation: c.rotate, duration: c.dur || 0.01, ease: c.ease, transformOrigin: "50% 50%" }, c.t); turn = c.rotate; }
+    }
+  }
+
+  // ---------- una escena: un renglón de voz
+  class Scene {
+    constructor(id, o, build) { Object.assign(this, { id, o, build, els: [], done: 0, read: 0 }); }
+    // --- tiempo
+    beat(n = 0) { return r3(this.start + n * BEAT); }
+    at(sec = 0) { return r3(this.start + sec); }
+    word(text, nth = 1) {
+      const ws = this.words; if (!ws) { fail(this, `no tiene voz, así que word("${text}") no existe; usa s.beat(n)`); return this.start + 1; }
+      const want = norm(text).split(/\s+/), all = ws.map((w) => norm(w[0])); let seen = 0;
+      for (let i = 0; i + want.length <= all.length; i++) if (want.every((w, j) => all[i + j] === w) && ++seen === nth) return this.voiceAt + ws[i][1];
+      fail(this, `la voz no dice "${text}"${nth > 1 ? ` ${nth} veces` : ""}. Palabras: ${ws.map((w) => w[0]).join(" ")}`); return this.start + 1;
+    }
+    _time(t, what) { if (typeof t !== "number" || !isFinite(t)) { fail(this, `${what} necesita un tiempo: s.beat(n), s.at(segundos) o s.word("palabra"). Llegó: ${String(t)}`); return this.start + 1; } if (t < this.start - 0.01) fail(this, `${what} empieza antes que la escena; usa s.beat(n) o s.word("palabra")`); return t; }
+    _busy(t, d) { this.done = Math.max(this.done, t + d); if (d > 0) moves.push([r3(t), r3(t + d)]); }
+
+    // --- piezas. x, y = centro; en text, y = borde de arriba y x según align
+    _put(kind, b, css, html, o) {
+      const name = o.name || kind, ride = this.ride && o.name === this.ride, depth = ride ? 0 : o.depth ?? (kind === "text" ? 0 : 1);
+      const e = make(ride ? carried : this.stage.layer(depth), `left:${r3(b.x)}px;top:${r3(b.y)}px;width:${r3(b.w)}px;height:${r3(b.h)}px;${o.z ? `z-index:${Math.round(o.z)};` : ""}`, `<div class="w"><div class="n" style="${css}${o.css ? ";" + o.css : ""}">${html}</div></div>`, `o piece--${this.id}`);
+      // el protagonista sale marcado como data-role="hero": con eso la revisión de cuadros mide si se ve
+      if (o.hero) e.setAttribute("data-role", "hero"); e.setAttribute("data-kind", kind);
+      e.inner = e.querySelector(".n"); e.kind = kind; e.name = name; e.depth = depth; e.size = { w: b.w, h: b.h }; e.home = { x: b.x + b.w / 2, y: b.y + b.h / 2 }; e.c = { ...e.home, r: Math.min(b.w, b.h) / 2 }; e.at = { x: 0, y: 0, scale: 1, rotation: o.turn || 0 }; e.q = (sel) => e.querySelector(sel); e.owner = this; e.o = o;
+      if (o.turn) G.gsap.set(e, { rotation: o.turn }); if (ride) { this.rider = e; tl.set(e, { opacity: 0 }, 0); tl.set(e, { opacity: 1 }, this.start); }
+      if (o.veil) { G.gsap.set(e.inner, { filter: `blur(${o.veil}px)` }); tween(e.inner, { filter: `blur(${o.veil}px)` }, { filter: "blur(0px)", duration: 0.7, ease: "power2.inOut" }, 0.9); }
+      e.box = { el: e, ...b, kind, name, o, t0: this.start, t1: Infinity }; this.stage.pieces.push(e.box); this.els.push(e); return e;
+    }
+    text(str, o = {}) {
+      const font = o.font === "body" ? "body" : "title", track = o.track || 0, lead = o.lead || 1.12, align = o.align || "left", x = o.x ?? (align === "center" ? W / 2 : align === "right" ? W - Z.side - 20 : Z.side + 20), max = o.w || (align === "center" ? 2 * Math.min(x - Z.side, W - Z.side - x) : align === "right" ? x - Z.side : W - Z.side - x);
+      if (str == null || String(str).trim() === "") { fail(this, "un texto llegó vacío"); str = "—"; } str = String(o.upper ? String(str).toUpperCase() : str); let size = o.size || 72;
+      let lines = /\n/.test(str) ? str.split("\n").map((l) => l.trim()).filter(Boolean) : null; if (!lines) for (let n = 1; n <= (o.lines || 3); n++) { const b = balance(str, n, font, track); lines = b.lines; if ((b.worst * size) / 100 <= max) break; }
+      const wide = Math.max(...lines.map((l) => widthOf(l, size, font, track))); if (wide > max) { const fit = Math.floor((size * max) / wide); if (fit < size * 0.6 || fit < 40) fail(this, `el texto «${short(str)}» no cabe en ${Math.round(max)} px; acórtalo, súbele lines o bájale size`); size = fit; }
+      if (size < 40) fail(this, `el texto «${short(str)}» sale de ${size} px; en el celular se lee desde 40`);
+      const w = Math.max(...lines.map((l) => widthOf(l, size, font, track))) + 4, h = size * lead * lines.length, bg = [].concat(o.on || this.bg), ink = color(this, o.color || (Math.min(...bg.map((b) => contrast("#ffffff", b))) >= 3 ? "#ffffff" : "#111111"), `el color del texto «${short(str)}»`);
+      if (Math.min(...bg.map((b) => contrast(ink, b))) < 3) fail(this, `el texto «${short(str)}» casi no se lee sobre ${bg.join(" y ")}; cambia color, o di con on: "#rrggbb" qué color tiene detrás`);
+      const e = this._put("text", { x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: o.y ?? Z.top + 20, w, h }, "", lines.map((l) => `<div class="m"><span class="up">${esc(l)}</span></div>`).join(""), { ...o, name: o.name || `«${short(lines.join(" "))}»` });
+      e.inner.style.cssText += `;font-family:${font === "body" ? "Body" : "Title"},sans-serif;font-size:${size}px;line-height:${lead};letter-spacing:${track}em;color:${ink};text-align:${align};white-space:nowrap`; e.words = str.split(/\s+/).length; return e;
+    }
+    _frame(o, w, h) { w = o.w || w; h = o.h || (o.w && !h ? o.w : h || w); return { x: (o.x ?? W / 2) - w / 2, y: (o.y ?? H / 2) - h / 2, w, h }; }
+    svg(markup, o = {}) { const b = this._frame(o, 600), raw = /^\s*<svg/i.test(markup); return this._put("svg", b, "", raw ? tint(markup).replace(/<svg/i, '<svg width="100%" height="100%"') : `<svg viewBox="${o.view || `0 0 ${r3(b.w)} ${r3(b.h)}`}" width="100%" height="100%" style="display:block;overflow:visible">${tint(markup)}</svg>`, o); }
+    html(markup, o = {}) { return this._put("html", this._frame(o, 600), "", tint(markup), o); }
+    rect(o = {}) { return this._put("rect", this._frame(o, 400, 200), `background:${o.color ? color(this, o.color, "rect") : "transparent"};border-radius:${o.round || 0}px`, "", o); }
+    photo(file, o = {}) { this._file(file); return this._put("photo", this._frame(o, 640), `overflow:hidden;border-radius:${o.round || 0}px`, `<img src="assets/${file}" style="display:block;width:100%;height:100%;object-fit:${o.fit || "cover"};object-position:${o.focus || "50% 50%"}">`, { ...o, name: o.name || file }); }
+    // lienzo propio: draw(ctx, segundos desde el inicio de la escena, { W, H }) se llama en cada cuadro
+    paint(draw, o = {}) { const b = this._frame(o, W, H), e = this._put("paint", b, "", `<canvas width="${Math.round(b.w)}" height="${Math.round(b.h)}" style="display:block;width:100%;height:100%"></canvas>`, o), cv = e.querySelector("canvas"), x = cv && cv.getContext("2d"); if (x) this.frame((t) => { x.clearRect(0, 0, b.w, b.h); draw(x, Math.max(0, t - this.start), { W: b.w, H: b.h }); }); return e; }
+    // video del cliente: va debajo de la escena; build.mjs lo escribe como <video> fijo
+    clip(file, o = {}) {
+      this._file(file); if (!/\.mp4$/i.test(file)) { fail(this, `s.clip("${file}"): sólo videos .mp4 de assets/`); return null; } if (this.clipped || this.stage.scenes.length > 1) { fail(this, "cada clip va solo en su propia escena, sin via stay"); return null; }
+      const full = !(o.w || o.h), w = full ? W : o.w || Math.round(W * 0.78), h = full ? H : o.h || Math.round(w * 1.25), from = Math.max(0, Number(o.from) || 0), box = full ? { x: 0, y: 0, w, h } : { x: Math.round((o.x ?? W / 2) - w / 2), y: Math.round((o.y ?? H / 2) - h / 2), w, h };
+      const start = r3(Math.max(0, this.start - this.pre)), end = r3(this.next + 0.04), long = (D.clips || {})[file]; if (long && from + (end - start) > long + 0.05) fail(this, `el clip "${file}" dura ${long} s y esta escena pide ${r3(end - start)} s desde el segundo ${from}: baja from o escribe menos voz`);
+      this.stage.node.style.background = "transparent"; const c = { k: clips.length, file, start, end, from, box, round: full ? 0 : o.round || 0, bg: [].concat(this.bg)[0], scene: this.id }; clips.push(c); moves.push([start, end]); this.clipped = c; this.hero = true; return c;
+    }
+    _file(f) { if (!D.files.includes(f)) fail(this, `falta assets/${f}`); }
+    get(name) { const e = this.stage.pieces.map((b) => b.el).find((x) => x.name === name) || (this.taken?.name === name ? this.taken : null); if (!e) fail(this, `s.get("${name}"): no hay una pieza con ese name en esta toma`); return e; }
+
+    // --- cuadro 0: sólo el gancho, completo y grande. Es la miniatura del video
+    hook(str, o = {}) {
+      if (this.index) { fail(this, "s.hook() sólo va en la primera escena"); return null; } if (this.hooked) { fail(this, "un solo s.hook()"); return this.hooked; }
+      const font = o.font === "body" ? "body" : "title", track = o.track || 0, lead = o.lead || 1.06, align = o.align || "left", max = o.w || W - 2 * (Z.side + 20), tall = Math.min(o.h || 900, (this.words && this.cap ? this.cap.y - 30 : Z.bottom) - Z.top); str = String(str || " "); if (o.upper) str = str.toUpperCase();
+      const own = str.split("\n").map((l) => l.trim()).filter(Boolean); let best = null;
+      for (let n = 1; n <= (own.length > 1 ? 1 : 7); n++) { const L = own.length > 1 ? own : balance(str, n, font, track).lines, size = Math.min(o.size || 260, (max * 100) / Math.max(...L.map((l) => widthOf(l, 100, font, track))), tall / (L.length * lead)), hang = L.slice(0, -1).filter((l) => WEAK.has(norm(l.split(" ").pop()))).length; if (!best || size - hang * 8 > best.mark) best = { mark: size - hang * 8, size: Math.floor(size), lines: L }; }
+      if (best.size < 84) fail(this, `el gancho sale de ${best.size} px y en la miniatura no se lee; déjalo en 10 palabras o menos`);
+      const size = best.size, w = Math.max(...best.lines.map((l) => widthOf(l, size, font, track))) + 4, h = size * lead * best.lines.length, x = o.x ?? (align === "center" ? (W - w) / 2 : align === "right" ? W - Z.side - 20 - w : Z.side + 20), y = o.y ?? Math.round(Z.top + (tall - h) * 0.42);
+      const bg = [].concat(o.on || this.bg), ink = color(this, o.color || (contrast("#ffffff", bg[0]) >= 4 ? "#ffffff" : "#111111"), "el color del gancho"), hot = color(this, o.accentColor || ink, "accentColor"); for (const c of [ink, hot]) if (Math.min(...bg.map((b) => contrast(c, b))) < 3) fail(this, "el gancho casi no se lee sobre su fondo; cambia color o accentColor");
+      const acc = norm(o.accent || "").split(" ").filter(Boolean), all = str.split(/\s+/).filter(Boolean).map(norm); let a0 = -1, k = 0; for (let i = 0; acc.length && i + acc.length <= all.length; i++) if (a0 < 0 && acc.every((q, j) => all[i + j] === q)) a0 = i; if (acc.length && a0 < 0) fail(this, `accent "${o.accent}" no está en el gancho`);
+      const html = best.lines.map((l) => `<div>${l.split(" ").map((q) => { const on = a0 >= 0 && k >= a0 && k < a0 + acc.length; k++; return on ? `<span style="color:${hot}">${esc(q)}</span>` : esc(q); }).join(" ")}</div>`).join("");
+      const e = this._put("text", { x, y, w, h }, "", html, { hero: true, ...o, z: 5, name: "gancho" }); e.inner.style.cssText += `;font-family:${font === "body" ? "Body" : "Title"},sans-serif;font-size:${size}px;line-height:${lead};letter-spacing:${track}em;color:${ink};text-align:${align};white-space:nowrap`;
+      e.words = all.length; this.hooked = e; this.hero = true; this.read = Math.max(this.read, 0.01); const then = o.then ?? "stay", t = o.until ?? 0.95; if (t < 0.9) fail(this, "until no puede ser menor a 0.9: el gancho se tiene que alcanzar a ver");
+      if (then === "leave") this.hide(e, Math.max(t, 1.4), { how: o.how || "up" }); else if (then && typeof then === "object") { const q = then.scale ?? 0.5; this.move(e, t, { x: then.x != null ? then.x + (w * q) / 2 : x + (w * q) / 2, y: (then.y ?? Z.top + 10) + (h * q) / 2, scale: q, dur: then.dur || 0.7 }); } return e;
+    }
+
+    // globo de diálogo: se hace a la medida de su palabra, con el mismo aire arriba, abajo y a los lados. x, y = centro del globo
+    bubble(str, o = {}) {
+      str = String(str ?? "").trim(); if (!str) { fail(this, "s.bubble() llegó vacío"); str = "—"; } if (o.upper) str = str.toUpperCase();
+      const font = o.font === "body" ? "body" : "title", tail = o.tail === undefined ? "down" : o.tail, cap = (D.capital || {})[font] || 0.7, AIR = 0.36, SIDE = 0.45, x = o.x ?? W / 2, max = Math.min(o.w || Infinity, 2 * Math.min(x - Z.side, W - Z.side - x)), one = widthOf(str, 1, font);
+      if (tail && !["down", "up", "left", "right"].includes(tail)) fail(this, `bubble: tail "${tail}" no existe; usa down, up, left, right o null`);
+      const tip = tail ? (o.tip || 70) : 0, flat = tail === "left" || tail === "right", size = Math.floor(Math.min(o.size || 120, (max - (flat ? 2 * tip : 0)) / (one + 2 * SIDE))); if (size < 44) fail(this, `el globo «${short(str)}» sale de ${size} px y no se lee; acorta el texto o dale más lugar`);
+      const bg = color(this, o.bg || "#ffffff", "bg del globo"), ink = color(this, o.color || (contrast("#111111", bg) >= 4 ? "#111111" : "#ffffff"), "el color del globo"); if (contrast(ink, bg) < 3) fail(this, `el globo «${short(str)}» casi no se lee; cambia color o bg`);
+      const bw = (one + 2 * SIDE) * size, bh = (cap + 2 * AIR) * size, y = o.y ?? H / 2, L = tail === "left" ? tip : 0, T = tail === "up" ? tip : 0, w = bw + (flat ? tip : 0), h = bh + (tail && !flat ? tip : 0), cx = L + bw / 2, cy = T + bh / 2, k = Math.min(44, (flat ? bh : bw) * 0.2);
+      const beak = { down: `M${cx - k} ${bh - 2}L${cx + k} ${bh - 2}L${cx} ${h}Z`, up: `M${cx - k} ${T + 2}L${cx + k} ${T + 2}L${cx} 0Z`, left: `M${L + 2} ${cy - k}L${L + 2} ${cy + k}L0 ${cy}Z`, right: `M${bw - 2} ${cy - k}L${bw - 2} ${cy + k}L${w} ${cy}Z` }[tail];
+      const e = this._put("text", { x: x - bw / 2 - L, y: y - bh / 2 - T, w, h }, "", `<svg viewBox="0 0 ${r3(w)} ${r3(h)}" width="100%" height="100%" style="display:block;overflow:visible"><rect x="${r3(L)}" y="${r3(T)}" width="${r3(bw)}" height="${r3(bh)}" rx="${r3(Math.min(o.round ?? 46, bh / 2))}" fill="${bg}"/>${beak ? `<path d="${beak}" fill="${bg}"/>` : ""}<text x="${r3(cx)}" y="${r3(cy + (cap * size) / 2)}" text-anchor="middle" font-family="${font === "body" ? "Body" : "Title"}" font-size="${size}" fill="${ink}">${esc(str)}</text></svg>`, { ...o, name: o.name || `«${short(str)}»` });
+      e.words = str.split(/\s+/).length; return e;
+    }
+
+    // --- movimiento
+    _ok(e, what) { if (e && e.style && e.at) return true; fail(this, `${what} recibió algo que no es una pieza`); return false; }
+    // entra: fade, pop, rise, drop, left, right, up, down, grow, wipe, draw; o un objeto con su punto de partida ({ x, y, scale, rotation, opacity })
+    show(e, t, how = "fade", o = {}) {
+      if (!this._ok(e, "show")) return e; t = this._time(t, "show"); const IN = { fade: [{ opacity: 0 }, 0.4, "power1.out"], pop: [{ scale: 0 }, 0.5, "back.out(1.7)"], drop: [{ y: -(e.c.y + e.size.h) }, 0.55, "bounce.out"], left: [{ x: -(e.c.x + e.size.w) }, 0.6, "power3.out"], right: [{ x: W - e.c.x + e.size.w }, 0.6, "power3.out"], up: [{ y: 90, opacity: 0 }, 0.5, "power3.out"], down: [{ y: -90, opacity: 0 }, 0.5, "power3.out"], grow: [{ scaleY: 0 }, 0.6, "power3.out"] };
+      if (typeof how === "string" && !IN[how] && !["rise", "wipe", "draw"].includes(how)) { fail(this, `show: "${how}" no existe; usa ${Object.keys(IN).join(", ")}, rise, wipe, draw o un objeto { x, y, scale, opacity }`); how = "fade"; }
+      const [a, d0, ease] = typeof how === "object" ? [how, 0.6, "power3.out"] : IN[how] || [{}, 0.7, "power3.out"], d = o.dur || d0, E = o.ease || ease, end = { x: 0, y: 0, scale: 1, scaleY: 1, opacity: 1, rotation: 0 };
+      if (how === "rise" && e.kind === "text") { const up = e.querySelectorAll(".up"); tl.fromTo(up, { yPercent: 125 }, { yPercent: 0, duration: d, ease: E, stagger: 0.09, immediateRender: true }, t); }
+      else if (how === "draw") { const ps = e.querySelectorAll("path, line, circle, rect, ellipse, polyline, polygon"); for (const p of ps) p.setAttribute("pathLength", "1"); tl.fromTo(ps, { strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: o.ease || "power1.inOut", immediateRender: true }, t); }
+      else if (how === "wipe") tween(e.inner, { clipPath: "inset(-5% 105% -5% -5%)" }, { clipPath: "inset(-5% -5% -5% -5%)", duration: d, ease: E }, t, true);
+      else { const b = typeof how === "string" && how === "rise" ? IN.up[0] : a, to = {}; for (const k in b) to[k] = end[k] ?? 0; tween(e.inner, b, { ...to, duration: d, ease: E, transformOrigin: o.origin || (how === "grow" ? "50% 100%" : "50% 50%") }, t, true); }
+      if (!e.shown) { e.box.t0 = t; e.shown = true; } this._busy(t, d); if (e.kind === "text") this.read = Math.max(this.read, t + Math.min(d, 0.5)); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
+    }
+    place(e, t, o) { // mueve la pieza y deja anotado dónde quedó
+      const k = o.scale ?? e.at.scale, turn = o.rotate ?? e.at.rotation, c = { x: o.x ?? e.c.x, y: o.y ?? e.c.y }, to = { x: c.x - e.home.x, y: c.y - e.home.y, scale: k, rotation: turn }; if (Math.abs(turn - e.at.rotation) > 90) fail(this, `${e.name} gira más de 90° de un jalón; pártelo`);
+      tween(e, { ...e.at }, { ...to, duration: o.dur, ease: o.ease || "power3.inOut" }, t); e.at = to; const b = e.box; b.t1 = t; const w = e.size.w * k, h = e.size.h * k; e.c = { ...c, r: Math.min(w, h) / 2 }; e.box = { ...b, x: c.x - w / 2, y: c.y - h / 2, w, h, t0: t + o.dur, t1: Infinity }; this.stage.pieces.push(e.box); return e;
+    }
+    move(e, t, o = {}) { if (!this._ok(e, "move")) return e; t = this._time(t, "move"); const d = o.dur || 0.7; this.place(e, t, { ...o, dur: d }); this._busy(t, d); if (o.sound) cue(t, o.sound, e.c.x / W); return e; }
+    hide(e, t, o = {}) { if (!this._ok(e, "hide")) return e; t = this._time(t, "hide"); const d = o.dur || 0.35, how = o.how || "fade", to = { fade: { opacity: 0 }, pop: { scale: 0 }, up: { y: -140, opacity: 0 }, down: { y: 140, opacity: 0 }, left: { x: -(e.c.x + e.size.w) }, right: { x: W - e.c.x + e.size.w } }[how] || { opacity: 0 }, from = {}; for (const k in to) from[k] = { opacity: 1, scale: 1 }[k] ?? 0; tween(e.inner, from, { ...to, duration: d, ease: o.ease || "power2.in" }, t); e.box.t1 = t + d * 0.6; this._busy(t, d);
+      if (e.kind === "text" && e !== this.hooked && t - e.box.t0 < Math.max(1.2, 0.3 * e.words + 0.5)) fail(this, `el texto ${e.name} se va en ${r3(t - e.box.t0)} s y no se alcanza a leer; déjalo al menos ${r3(Math.max(1.2, 0.3 * e.words + 0.5))} s`); return e; }
+    // vida: vaivén corto que dura toda la escena y no cuenta como acción
+    sway(e, by = { y: -10 }, every = 2) { if (!this._ok(e, "sway")) return e; const t = Math.max(this.start, e.box.t0 + 0.6), n = Math.max(1, Math.floor((this.next - t) / (every / 2))), from = {}; for (const k in by) from[k] = k.startsWith("scale") ? 1 : 0; const w = e.querySelector(".w"); tl.fromTo(w, from, { ...by, duration: every / 2, ease: "sine.inOut", yoyo: true, repeat: n % 2 ? n : n - 1, immediateRender: false, overwrite: false }, t); return e; }
+    // cámara: mira al punto x, y con ese zoom. Las capas con depth menor a 1 se mueven menos; las de depth 0, nada
+    camera(t, o = {}) { t = this._time(t, "camera"); const last = this.stage.cams[this.stage.cams.length - 1] || { x: W / 2, y: H / 2, zoom: 1, rotate: 0, t: -1, dur: 0 }, c = { x: last.x, y: last.y, zoom: last.zoom, rotate: last.rotate, dur: 1.5, ease: "power2.inOut", ...o, t }; if (Math.abs(c.rotate - last.rotate) > 90) fail(this, "la cámara gira más de 90° de un jalón; pártelo"); if (t < last.t + last.dur - 0.01) fail(this, "dos movimientos de cámara se encimaron; empieza el segundo cuando acabe el primero"); if (!(c.zoom > 0.05 && c.zoom <= 12)) fail(this, "zoom de cámara entre 0.05 y 12"); this.stage.cams.push(c); this._busy(t, c.dur); return this; }
+    // dónde termina una acción que el motor no ve (s.paint, s.frame): desde ahí cuenta la pausa antes de cambiar de escena
+    lands(t) { t = this._time(t, "lands"); this.done = Math.max(this.done, t); return this; }
+    // un momento en que algo toca, sostiene, contiene o tapa a otra cosa: la revisión lo enseña de cerca
+    touch(t, at, what) {
+      t = this._time(t, "touch"); if (t >= this.next) fail(this, "touch cae después de que acaba la escena"); if (String(what || "").trim().split(/\s+/).length < 3) fail(this, 'touch necesita decir qué debe verse: s.touch(t, pieza, "el grano dentro del plato, con su sombra")');
+      const e = at && at.style && at.at ? at : null; if (!e && !(at && [at.x, at.y].every((v) => typeof v === "number" && isFinite(v)))) { fail(this, "touch necesita una pieza o { x, y, w } en pixeles de la pantalla"); return this; }
+      touches.push({ s: this, t: r3(t), e, o: at, what: String(what || "").trim() }); return this;
+    }
+    frame(fn) { frames.push({ s: this, fn }); moves.push([this.start, this.next]); }
+    cue(t, name, pan) { if (!["pop", "whoosh", "swish", "ding", "thud", "coin", "zip", "bloop", "tick", "rise", "slam"].includes(name)) { fail(this, `el sonido "${name}" no existe`); return; } cue(this._time(t, "cue"), name, pan); }
+    get tl() { const s = this, w = (k, n) => (...a) => { const v = a[n]; let t = a[n + 1]; if (!a[0]) { fail(s, `s.tl.${k}() recibió una pieza que no existe`); return s.tl; } if (v && v.repeat < 0) { fail(s, "un bucle sin fin está prohibido; pon cuántas veces en repeat"); v.repeat = 1; } t = s._time(t, `s.tl.${k}`); if (k === "fromTo" && v.immediateRender === undefined) v.immediateRender = false; if (k !== "set" && !v.repeat) s._busy(t, v.duration ?? 0.5); tl[k](...a); return s.tl; }; return { to: w("to", 1), from: w("from", 1), fromTo: w("fromTo", 2), set: w("set", 1) }; }
+
+    // --- piezas que viajan entre escenas (via carry)
+    spot(v, n) { if (!v.piece) return { x: v.x ?? W / 2, y: v.y ?? H / 2, r: v.r || 60 }; const e = this.stage.pieces.map((b) => b.el).find((x) => x.name === v.piece); if (!e) { fail(n, `via into: la escena "${this.id}" no tiene una pieza con name: "${v.piece}"`); return { x: W / 2, y: H / 2, r: 60 }; } return { x: v.x ?? e.c.x, y: v.y ?? e.c.y, r: v.r || Math.max(20, e.c.r * 0.6) }; }
+    take(e) { this.taken = e; e.box.t0 = this.start; this.stage.pieces.push(e.box); if (this.ride === e.name) this.rider = e; if (e.o.hero) this.hero = true; }
+    dropRiders(t, d = 0.3) { const e = this.taken; if (e && this.rider !== e) tl.to(e, { opacity: 0, duration: d }, t); }
+  }
+
+  // ---------- subtítulos: renglones cortos, con la palabra que se dice marcada
+  function captionLines(words, c) {
+    const n = words.length, best = Array(n + 1).fill(null), say = (w) => (c.upper ? w.toUpperCase() : w); best[n] = { cost: 0, cuts: [] };
+    for (let i = n - 1; i >= 0; i--) for (let j = i + 1; j <= Math.min(n, i + c.words); j++) {
+      const l = words.slice(i, j).map((w) => say(w[0])), inner = words.slice(i, j - 1).some((w, k) => /[.,:;?!…]$/.test(w[0]) || words[i + k + 1][1] - w[2] > 0.6), wide = widthOf(l.join(" "), c.size, c.font); if (j > i + 1 && (wide > c.max || inner)) break;
+      const end = /[.,:;?!…]$/.test(l[l.length - 1]), cost = (j - i - Math.min(3, c.words)) ** 2 * 0.6 + (!end && WEAK.has(norm(l[l.length - 1])) ? 6 : 0) + best[j].cost; if (!best[i] || cost < best[i].cost) best[i] = { cost, cuts: [j, ...best[j].cuts] };
+    }
+    let i = 0; return best[0].cuts.map((j) => { const r = words.slice(i, j); i = j; return r; });
+  }
+  function captions(s) {
+    const c = s.cap; if (!s.words || !c) return; const L = captionLines(s.words, c), at = (t) => s.voiceAt + t;
+    L.forEach((ws, i) => { const str = ws.map((w) => (c.upper ? w[0].toUpperCase() : w[0])), size = Math.min(c.size, Math.floor((c.size * c.max) / widthOf(str.join(" "), c.size, c.font))), a = Math.max(s.start + 0.02, at(ws[0][1]) - 0.06), b = Math.min(L[i + 1] ? at(L[i + 1][0][1]) - 0.06 : at(ws[ws.length - 1][2]) + 0.35, s.end);
+      const from = s.hooked && a < 1.6 ? 1.6 : a; if (from >= b - 0.1) return; // mientras el gancho es la portada, no hay otro texto
+      const e = doc.createElement("div"); e.className = "k"; const pad = c.bg ? 0.42 : 0, edge = c.edge ? `;text-shadow:${[[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2]].map(([x, y]) => `${x}px ${y}px 0 ${c.edge}`).join(",")},0 4px 18px ${c.edge}` : "";
+      e.style.cssText = `position:absolute;left:${W / 2}px;top:${c.y}px;opacity:0;white-space:nowrap;font-family:${c.font === "title" ? "Title" : "Body"},sans-serif;font-size:${size}px;line-height:1.5;padding:0 ${pad}em;border-radius:${c.round}px;background:${c.bg || "transparent"};color:${c.color}${edge}`;
+      str.forEach((w, j) => { if (j) e.appendChild(doc.createTextNode(" ")); const sp = doc.createElement("span"); sp.textContent = w; e.appendChild(sp); if (c.active !== c.color) { tl.set(sp, { color: c.active }, at(ws[j][1])); tl.set(sp, { color: c.color }, Math.max(at(ws[j][2]), at(ws[j][1]) + 0.06)); } });
+      capLayer.appendChild(e); G.gsap.set(e, { xPercent: -50 }); tl.set(e, { opacity: 1 }, from); tl.set(e, { opacity: 0 }, b); });
+  }
+
+  // ---------- contactos: dónde queda en pantalla cada uno, con la cámara como está en ese momento
+  function closeup({ s, t, e, o, what }) {
+    let x = o.x, y = o.y, w = o.w || 500;
+    if (e) {
+      const all = s.stage.pieces.filter((b) => b.el === e), b = [...all].reverse().find((q) => q.t0 <= t + 0.01) || all[0], g = s.stage, c = [...g.cams].reverse().find((q) => q.t <= t + 0.001), d = e.depth;
+      if (d && c && t < c.t + c.dur - 0.01) fail(s, `touch en ${r3(t - s.start)} s: la cámara todavía se mueve; mídelo cuando se detenga (${r3(c.t + c.dur - s.start)} s) o da { x, y, w } de la pantalla`);
+      x = b.x + b.w / 2; y = b.y + b.h / 2; w = Math.max(b.w, b.h) * 1.25;
+      if (d && c) { const k = 1 + (c.zoom - 1) * d, a = (c.rotate * Math.PI) / 180, X = k * (x - W / 2 - (c.x - W / 2) * d), Y = k * (y - H / 2 - (c.y - H / 2) * d); x = W / 2 + X * Math.cos(a) - Y * Math.sin(a); y = H / 2 + X * Math.sin(a) + Y * Math.cos(a); w *= k; }
+      if (x < 0 || x > W || y < 0 || y > H) fail(s, `touch en ${r3(t - s.start)} s: ${e.name} está fuera de la pantalla en ese momento`);
+    }
+    w = Math.round(Math.min(Math.max(w, 360), W, H)); const inside = (v, m) => Math.round(Math.min(Math.max(v, w / 2), m - w / 2));
+    return { scene: s.o.label || s.id, t, x: inside(x, W), y: inside(y, H), w, what };
+  }
+  // dos dibujos encimados sin decir qué debe verse: ahí es donde algo sale detrás de lo que debía tapar
+  function crossed(g) {
+    const told = new Set(touches.filter((x) => x.e).map((x) => x.e)), loose = new Set(touches.filter((x) => !x.e).map((x) => x.s)), B = g.pieces.filter((b) => b.kind !== "text" && !b.o.over && b.w < W * 0.9 && b.h < H * 0.9), seen = new Set();
+    for (let i = 0; i < B.length; i++) for (let j = 0; j < i; j++) { const a = B[i], b = B[j], s = a.el.owner; if (a.el === b.el || a.el.depth !== b.el.depth || told.has(a.el) || told.has(b.el) || loose.has(s) || seen.has(s) || Math.min(a.t1, b.t1) - Math.max(a.t0, b.t0) < 0.25) continue; const x = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), y = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y); if (x > 0 && y > 0 && x * y > 0.15 * Math.min(a.w * a.h, b.w * b.h)) { seen.add(s); warn(s, `${a.name} y ${b.name} se enciman: di con s.touch(tiempo, pieza, "qué debe verse") cuál va delante, o pon over: true si no importa`); } }
+  }
+
+  // ---------- revisión: nada cortado, nada encimado, todo se lee. No opina de estilo ni de acomodo
+  function review(g) {
+    const still = !g.cams.length, B = g.pieces; for (const b of B) {
+      const o = b.o, s = b.el.owner; if (b.t1 - b.t0 < 0.25) continue; const L = b.x, R = b.x + b.w, T = b.y, U = b.y + b.h;
+      if (b.kind !== "text") { if (still && !o.bleed && b.w < W * 0.94 && b.h < H * 0.94 && (L < -2 || R > W + 2 || T < -2 || U > H + 2)) fail(s, `${b.name} sale cortado por la orilla (x ${Math.round(L)} a ${Math.round(R)}, y ${Math.round(T)} a ${Math.round(U)}); muévelo, o pon bleed: true si se corta a propósito`); continue; }
+      if (b.el.depth) { if (!o.over) warn(s, `${b.name} se mueve con la cámara: revisa en los cuadros que no se corte`); continue; }
+      if (L < 20 || R > W - 20 || T < 20 || U > H - 20) fail(s, `${b.name} se sale de la pantalla (x ${Math.round(L)} a ${Math.round(R)}, y ${Math.round(T)} a ${Math.round(U)})`);
+      else if (T < Z.top - 4 || U > Z.bottom + 4) fail(s, `${b.name} queda donde la app pone sus botones; ponlo entre y ${Z.top} y ${Z.bottom}`);
+      else if (shape === "vertical" && b.el !== s.hooked && R > 935 && U > 890) fail(s, `${b.name} queda debajo de los botones de la derecha; abajo de y 880 no pases de x 930`);
+      for (const q of g.scenes) if (q.words && q.cap && b.t0 < q.end && b.t1 > q.start && U > q.cap.y - 6 && T < q.cap.y + q.cap.size * 1.5 + 6) fail(q, `${b.name} se encima con los subtítulos (y ${q.cap.y} a ${Math.round(q.cap.y + q.cap.size * 1.5)}); muévelo o cambia captions: { y }`);
+      if (!o.over) for (const c of B) { if (c.el === b.el || c.o.over || c.o.veil || c.t0 >= b.t1 || b.t0 >= c.t1 || c.t1 - c.t0 < 0.25 || (c.kind !== "text" && (c.w >= W * 0.9 || !still || c.el.depth < 1))) continue; if (c.kind === "text" && (c.el.depth || B.indexOf(c) > B.indexOf(b))) continue; const x = Math.min(R, c.x + c.w) - Math.max(L, c.x), y = Math.min(U, c.y + c.h) - Math.max(T, c.y); if (x > 10 && y > 10) fail(s, `${b.name} se encima con ${c.name}; sepáralos, o pon over: true si va encima a propósito`); }
+    }
+    for (const s of g.scenes) { const own = s.els.filter((e) => e.o.hero); if (!own.length && !s.hero && !(s.o.via?.by === "stay")) fail(s, "no dice cuál es su protagonista; pon hero: true en la pieza que se tiene que ver"); }
+    const first = g.scenes[0], hook = first.hooked; if (hook) { // mientras el gancho está en su lugar, nada le pasa por detrás
+      const b0 = B.find((b) => b.el === hook), c0 = g.cams[0] && !g.cams[0].dur ? g.cams[0] : null; for (const b of B) { if (b.el === hook || b.o.over || b.o.veil || b.t0 > b0.t1 - 0.3) continue; const d = c0 ? b.el.depth : 0, k = c0 ? 1 + (c0.zoom - 1) * d : 1, X = c0 && d ? W / 2 + k * (b.x - W / 2 - (c0.x - W / 2) * d) : b.x, Y = c0 && d ? H / 2 + k * (b.y - H / 2 - (c0.y - H / 2) * d) : b.y; if (Math.min(b0.x + b0.w, X + b.w * k) - Math.max(b0.x, X) > 10 && Math.min(b0.y + b0.h, Y + b.h * k) - Math.max(b0.y, Y) > 10) fail(first, `${b.name} entra encima del gancho, que sigue ahí hasta el segundo ${b0.t1.toFixed(1)}; mete la pieza después o quita antes el gancho (until)`); } }
+    if (!first.index) { if (!first.hooked) fail(first, 'es la primera y no trae gancho; empieza con s.hook("…")'); for (const e of first.els) if (e !== first.hooked && !e.o.veil && (!e.shown || first.entry.get(e) < 0.8)) fail(first, `${e.name} saldría en el cuadro 0, que es sólo el gancho; dale entrada con s.show(pieza, s.at(0.9))`); }
+  }
+
+  // ---------- armado
+  let done = false;
+  const early = (name) => { if (scenes.length) fail(null, `${name}(…) va arriba de film.html, antes de las escenas`); };
+  const Film = {
+    direction(o = {}) { early("direction"); dir = o; },
+    colors(o = {}) { for (const k in o) if (!isHex(o[k])) fail(null, `colors: ${k} debe ser un color como "#3a5f7d"`); Object.assign(C, o); return C; },
+    fonts(o = {}) { for (const k of ["title", "body"]) if (o[k] && !D.files.includes(o[k])) fail(null, `fonts: falta assets/${o[k]}`); early("fonts"); },
+    captions(o = {}) { early("captions"); Object.assign(CAP, o); },
+    music(o = {}) { early("music"); scored = true; const M = D.moods || []; score = { ...score, ...o }; if (M.length && !M.includes(score.mood)) { fail(null, `music: mood "${score.mood}" no existe; usa ${M.join(", ")}`); score.mood = "warm"; } if (!(score.bpm >= 60 && score.bpm <= 150)) { fail(null, "music: bpm entre 60 y 150"); score.bpm = 120; } BEAT = 60 / score.bpm; },
+    format(name) { if (!SHAPES[name]) { fail(null, `format("${name}") no existe; usa "vertical", "square" o "wide"`); return; } early("format"); shape = name; Z = SHAPES[name]; W = Z.w; H = Z.h; },
+    scene(id, o, build) { if (typeof build !== "function") throw new Error(`scene("${id}", { … }, (s) => { … }): falta algo`); if (scenes.some((s) => s.id === id)) fail(null, `hay dos escenas "${id}"`); scenes.push(new Scene(id, o || {}, build)); },
+    finish() {
+      if (done) return; done = true; if (!scenes.length) throw new Error("film.html no tiene escenas todavía");
+      if (!dir) fail(null, "falta direction({ idea, world, camera, transitions }): la dirección de ESTE video se escribe antes que las escenas"); else { for (const k in DIRECTION) if (String(dir[k] || "").trim().split(/\s+/).length < 6) fail(null, `direction: falta ${k} (${DIRECTION[k]}), en una frase completa`); for (const s of scenes.slice(1)) if (!String((dir.transitions || {})[s.id] || "").trim()) fail(null, `direction.transitions: falta "${s.id}": qué objeto o movimiento de cámara lleva a esa escena`); }
+      if (!scored && !D.files.some((f) => /^musica\.(mp3|m4a|wav|ogg)$/i.test(f))) fail(null, "falta music({ mood, bpm }): elige la música por lo que dice direction.sound; no hay una de entrada");
+      let at = 0; scenes.forEach((s, i) => {
+        const v = s.o.voice === false ? null : D.voice[s.o.voice || s.id]; if (!v && s.o.voice !== false) fail(s, `no tiene voz: falta el renglón "${s.o.voice || s.id}" en lines.json (o pon voice: false)`);
+        s.index = i; s.via = i ? s.o.via || {} : {}; let T = VIA[s.via.by]; if (i && !T) { fail(s, `via: { by } dice cómo se llega a esta escena: ${Object.keys(VIA).join(", ")}${s.via.by ? `. "${s.via.by}" no existe` : ""}`); T = VIA.pan; s.via = { by: "pan" }; }
+        s.pre = i ? r3(s.via.dur ?? T.dur) : 0; if (i && s.via.by !== "stay" && !(s.pre >= 0.4 && s.pre <= 2)) { fail(s, "via.dur entre 0.4 y 2 segundos"); s.pre = 0.8; }
+        s.start = r3(at); s.length = (D.beats[s.id] || Math.ceil(8 / BEAT)) * BEAT; at += s.length; s.next = r3(at); s.voice = v; s.words = v ? v.words : null; s.voiceAt = r3(s.start + (s.o.lead ?? 0.2)); s.voiceEnd = v ? s.voiceAt + v.seconds : s.start; s.read = s.done = 0;
+        if (s.o.bg == null && s.via.by !== "stay") fail(s, 'falta bg: "#rrggbb" o ["#arriba", "#abajo"]'); s.bg = s.via.by === "stay" ? scenes[i - 1].bg : [].concat(s.o.bg || "#808080").map((c) => color(s, c, "bg"));
+        const c = s.o.captions === false ? null : { ...CAP, ...(typeof s.o.captions === "object" ? s.o.captions : {}) }; if (c) { c.y ??= Z.cap; c.max = Math.min(W - 300 - (c.bg ? c.size * 0.84 : 0), 1200); for (const k of ["color", "active", "bg", "edge"]) if (c[k]) c[k] = color(s, c[k], `captions.${k}`); if (!c.bg && !c.edge) c.edge = contrast(c.color, "#000000") > 5 ? "#000000" : "#ffffff"; const back = c.bg || c.edge; for (const k of ["color", "active"]) if (contrast(c[k], back) < 3.5) fail(s, `captions.${k} no se lee sobre ${back}`); if (c.size < 44) fail(s, "captions.size desde 44"); if (c.y < Z.top || c.y + c.size * 1.5 > Z.bottom + 10) fail(s, `captions.y entre ${Z.top} y ${Math.round(Z.bottom + 10 - c.size * 1.5)}`); } s.cap = c;
+      });
+      const total = r3(at); scenes.forEach((s, i) => { const n = scenes[i + 1]; s.end = n ? r3(n.start - n.pre) : total; if (n && n.via.by === "carry") s.ride = n.via.piece; });
+      for (let i = scenes.length - 1; i > 0; i--) if (scenes[i].via.by === "stay") scenes[i - 1].ride ??= scenes[i].ride;
+      scenes.forEach((s, i) => {
+        const p = scenes[i - 1]; s.entry = new Map();
+        if (s.via.by === "stay") { s.stage = p.stage; s.stage.scenes.push(s); for (const e of p.els) if (e.kind === "text" && e.box.t1 === Infinity && !e.o.stay) { tween(e.inner, { opacity: 1 }, { opacity: 0, duration: 0.3 }, s.start); e.box.t1 = s.start + 0.2; } if (p.taken) s.taken = p.taken; if (p.rider) s.rider = p.rider; if (s.taken && s.ride === s.taken.name) s.rider = s.taken; }
+        else { s.stage = new Stage(s); if (i) { tl.set(s.stage.node, { opacity: 1 }, s.start - s.pre); VIA[s.via.by].run(p, s, r3(s.start - s.pre), s.pre, s.via); cue(s.start - s.pre, s.via.sound || "whoosh"); moves.push([r3(s.start - s.pre), s.start]); if ((p.clipped || s.o.clip) && !["pan", "pass"].includes(s.via.by)) fail(s, "junto a un clip sólo van via pan o pass"); } }
+        s.carried = s.taken || null; s.build(s); if (s.clipped && i && !["pan", "pass"].includes(s.via.by)) fail(s, "a un clip se llega con via pan o pass"); for (const e of s.els) s.entry.set(e, Math.min(...s.stage.pieces.filter((b) => b.el === e).map((b) => b.t0)));
+        if (s.ride && !s.rider && scenes[i + 1].via.by === "carry") fail(scenes[i + 1], `via carry: en "${s.id}" ninguna pieza tiene name: "${s.ride}"`); else if (s.rider && s.rider !== s.taken && !s.rider.shown) fail(s, `"${s.ride}" viaja a la escena que sigue: dale entrada con s.show(…)`); captions(s);
+      });
+      stages.forEach((g) => { g.film(); review(g); crossed(g); const last = g.scenes[g.scenes.length - 1], n = scenes[last.index + 1]; if (n) { if (last.fadeAfter) tl.to(g.node, { opacity: 0, duration: last.fadeAfter }, n.start); else tl.set(g.node, { opacity: 0 }, n.start + 0.02); const e = last.taken; if (e && last.rider !== e) tl.set(e, { opacity: 0 }, n.start + 0.02); } });
+      // los clips se ven sólo en su escena. En la nube los pinta HyperFrames; en la vista previa los mueve este reloj
+      const live = clips.map((c) => { const wrap = doc.getElementById(`gvclip-${c.k}`); tl.set(wrap, { opacity: 1 }, c.start); tl.set(wrap, { opacity: 0 }, c.end); return { c, v: doc.getElementById(`gvclip-${c.k}-v`) }; }), robot = !!(G.navigator && G.navigator.webdriver); let lastT = -1;
+      const roll = (t) => { const step = t - lastT; lastT = t; if (robot) return; for (const { c, v } of live) { if (!v || typeof v.pause !== "function") continue; const on = t >= c.start && t < c.end, want = c.from + t - c.start; if (!on) { if (!v.paused) v.pause(); continue; } if (Math.abs((v.currentTime || 0) - want) > 0.3) v.currentTime = want; if (step > 0 && step < 0.25) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } };
+      const clock = { t: 0 }; tl.fromTo(clock, { t: 0 }, { t: total, duration: total, ease: "none", onUpdate() { for (const f of frames) if (clock.t >= f.s.start - f.s.pre - 0.05 && clock.t <= f.s.stage.scenes[f.s.stage.scenes.length - 1].next + 1) f.fn(clock.t); if (live.length) roll(clock.t); } }, 0); for (const f of frames) f.fn(f.s.start);
+      if (touches.length > 8) fail(null, `hay ${touches.length} touch y caben 8; deja los que más importan`); const near = touches.map(closeup).sort((a, b) => a.t - b.t);
+      G.__timelines = G.__timelines || {}; G.__timelines.main = tl;
+      G.__film = { shape, width: W, height: H, seconds: total, beat: BEAT, music: score, problems, warnings, cues, frames, clips, moves, touches: near, scenes: scenes.map((s) => ({ id: s.id, label: s.o.label || s.id, start: s.start, end: s.end, next: s.next, pre: s.pre, via: s.via.by || null, voice: s.voice ? s.o.voice || s.id : null, voiceAt: s.voiceAt, voiceEnd: r3(s.voiceEnd), read: r3(Math.max(0, s.read - s.start)), done: r3(Math.max(0, s.done - s.start)), late: s.els.filter((e) => e.kind === "text").map((e) => [e.name, r3(e.box.t0 - s.start)]) })) };
+    },
+  };
+  G.Film = Film; for (const k of ["direction", "colors", "fonts", "captions", "music", "format", "scene"]) G[k] = Film[k];
+})(typeof window !== "undefined" ? window : globalThis);
