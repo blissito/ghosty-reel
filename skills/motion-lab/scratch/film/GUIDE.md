@@ -1,132 +1,93 @@
 # Desde cero: cómo hacer el video
 
-Aquí no hay plantilla: `film.html` llega **vacío** y tú escribes la historia y todas las escenas. El motor ya trae la voz (Santa), la música, los subtítulos que se encienden palabra por palabra, las cortinillas, los sonidos, los tres formatos y las revisiones. Editas **dos archivos**: `lines.json` (lo que se dice) y `film.html` (lo que se ve). Todo cae solo en el pulso de la música.
+Aquí no hay plantilla ni estilo de la casa. `film.html` llega **vacío** y tú decides cómo se ve, cómo se mueve y cómo se cuenta. El motor sólo pone la voz, los tiempos, los subtítulos, la cámara, las transiciones y las revisiones. Editas `lines.json` (lo que se dice) y `film.html` (lo que se ve).
 
-## 1. Primero la historia, en tres renglones
-Antes de escribir una sola escena, escribe esto como comentario arriba de las escenas en `film.html` y respétalo:
+## 1. Primero la dirección
+Antes de dibujar, escribe la de **este** video. Sin ella no se arma.
 ```js
-// ABRE:  ¿Pregunta directa al espectador sobre su situación real? (10 palabras o menos)
-// CIERRA: acción concreta con verbo y cómo hacerla («Escríbenos por WhatsApp y aparta tu lugar»)
-// SE LLEVA: lo que el espectador recuerda del negocio, en una frase
-```
-- **Prohibido** abrir con «Tu X ya hace Y. Ahora Z.» o «¿Y si tu X…?». Abre con su situación: «¿Se te acabó el café a media mañana?».
-- Circular: el objeto de la portada **vuelve transformado** en el cierre (la taza vacía regresa llena).
-- Un solo hilo: pregunta → el problema que vive → lo que hace el negocio → la prueba o el cómo → la acción. 4 a 6 escenas, 25 a 45 s.
-- Frases completas y concretas que se entienden solas, sin «esto», «la suya» ni pronombres que apunten a otra frase. Habla a los clientes del negocio, de tú.
-- **Nunca inventes** precios, cifras, fechas, direcciones, teléfonos, páginas ni promesas. Si no te lo dijeron, no va. Sin cifras reales no hay gráfica.
-
-## El look: cada video se ve distinto
-Desde cero **no es una plantilla**: cada video tiene su propia cara. Arriba de `film.html`, junto a `format`, elige con `look("…")` las letras y el subtítulo que van con el negocio:
-- `clasica`: tecnología, servicios, apps (la de pulse: úsala sólo si la piden).
-- `elegante`: joyería, bodas, florerías, spa, restaurantes finos, despachos.
-- `divertida`: juguetes, dulces, fiestas, fans, mascotas, niños.
-- `fuerte`: gimnasios, talleres, ferreterías, deportes, ofertas de impacto.
-- `suave`: salud, bebés, limpieza, panaderías, cuidado personal.
-- `moderna`: tiendas en línea, diseño, música, moda urbana.
-- `editorial`: librerías, cafés de especialidad, revistas, galerías, cursos.
-- `manuscrita`: repostería, cafeterías de barrio, artesanías, regalos hechos a mano.
-
-- Elige por el negocio y sus fotos, no por costumbre. **No uses `clasica`** salvo que la persona la pida: es la cara de otra plantilla.
-- `COLORS` también sale del negocio: de su logo, sus fotos o su producto (las libretas rosas → rosa y lila; el taller → azul y amarillo). Nunca dejes los colores de ejemplo.
-- Varía también la composición: no todas las escenas con el mismo fondo de puntos (`waves`) ni la misma cortinilla. Usa `split`, fondos de color lleno, fotos grandes y `marquee` cuando ayuden a contar.
-- Si la persona pide otra letra («más elegante», «más divertida»), cambia el `look` y revisa que todo siga cabiendo.
-
-## 2. Cada escena: un objeto concreto que se mueve
-- **Ninguna escena de puro texto.** Cada una tiene un objeto que se reconoce (una taza, una llave, una bicicleta, un frasco, una caja), dibujado en SVG. Nada de diagramas ni flechas sueltas.
-- **Grande y llenando el cuadro:** el objeto principal mide en vertical al menos 605 de ancho (~60 %; mejor 620–700) y en cuadrado y horizontal al menos 486 (el motor lo exige). Nunca un ícono chico perdido en el fondo.
-- **El dibujo llena su caja:** el `viewBox` es justo el tamaño del dibujo, sin margen grande alrededor (si la bota ocupa la mitad del lienzo, se ve de la mitad del tamaño que pediste). Y **contrasta con el fondo**: nunca del mismo tono que el `bg` de su escena; si el fondo es café, el objeto va claro.
-- **Apila y el motor centra:** título, objeto justo debajo y lo demás (etiqueta o botón) justo debajo del objeto, en una sola columna sin huecos grandes (en cuadrado y horizontal puede ir texto a la izquierda y objeto a la derecha). El motor centra ese bloque en el área segura, arriba del subtítulo; no lo empujes tú hacia arriba ni hacia abajo.
-- **Con vida, no quieto:** cada objeto hace **2 o 3 acciones** que siguen la frase (entra con peso, luego una parte se mueve —la rueda gira, la tapa se abre, el líquido sube, la cola se mueve— y al final un remate: brillo, rebote o sello). Dale `id` a sus partes y muévelas (ver «Mover partes de un dibujo»). Un ícono que sólo aparece no cuenta.
-- **El cierre:** el objeto de la portada regresa transformado y grande, y la acción va en un `s.button` grande (deja su tamaño por defecto o más) justo debajo, con el verbo al frente.
-- El objeto cuenta lo que dice la frase en ese momento: entra o cambia con `s.word("palabra")`.
-- **Quieta y completa al menos 2.5 s** ya armada antes de la cortinilla (el motor lo exige; no le pongas `hold` menor). Si no cabe, recorta texto, nunca el tiempo de lectura.
-- Cortinillas: cada escena con su `enter`, sin repetir dos seguidas. Duran lo que trae el motor (0.6 a 0.9 s).
-- La portada (`s.cover`) es sólo la pregunta, completa desde el primer cuadro: es la miniatura. Ahí no sale subtítulo (el motor lo deja entrar cuando la pregunta sube a su lugar). El objeto entra después del golpe 2.
-- El subtítulo vive en su franja de abajo (y ≈ 1284 en vertical, 930 en cuadrado y horizontal): ningún texto ni objeto se mete ahí.
-- Movimiento con peso y sin bucles infinitos (`repeat` siempre con número). `dance` deja vivas las piezas al ritmo.
-- Estilo plano: rellenos sólidos, formas redondeadas. Sin degradados, grano, contorno negro grueso ni sombra dura.
-
-## Pasos
-1. Historia en tres renglones (arriba). Luego el guion en `lines.json`: `[{"id","text","say"}]`, un renglón por escena. `text` = subtítulo literal. `say` = lo mismo escrito para la voz: números y siglas con letras («39» → «treinta y nueve»).
-2. En `film.html`: `COLORS` del negocio, `icons` propios, el dibujo grande del objeto en una constante, y las escenas (`scene("id", …)` usa el renglón con su mismo id). Escríbelo completo con `write`.
-3. `node tools/build.mjs --check` revisa en un segundo. Si falla, dice qué y en qué línea: arréglalo y repite.
-4. `look` y mira la hoja como cliente: ¿se lee todo?, ¿nada cortado, encimado ni vacío?, ¿cada escena tiene su objeto y se mueve?, ¿el cierre trae la acción? Corrige y vuelve a mirar.
-
-## Mover partes de un dibujo
-Dale `id` a las partes del SVG y anímalas en la línea de tiempo de la escena (GSAP dentro de un `<svg>`: siempre `svgOrigin`, nunca `transformOrigin`):
-```js
-const mug = s.drop(s.svg(MUG, { x: 540, y: 760, w: 520, view: "0 0 200 200" }), s.beat(2));
-s.tl.set(mug.querySelector("#cafe"), { scaleY: 0, svgOrigin: "100 170" }, s.beat(0));
-s.tl.to(mug.querySelector("#cafe"), { scaleY: 1, svgOrigin: "100 170", duration: 1.2, ease: "power2.out" }, s.word("lleno"));
-s.tl.to(mug.querySelector("#vapor"), { y: -12, opacity: 0.9, duration: 0.8, yoyo: true, repeat: 3 }, s.word("lleno") + 0.6);
-```
-Lo que deba empezar oculto, ponlo con `s.tl.set(pieza, {…}, s.beat(0))`. Para algo que depende del tiempo cuadro a cuadro: `s.frame((t) => { … })` (`t` en segundos del video; la escena empieza en `s.start`). Todo sale de `t`: nada de azar ni relojes.
-
-## Una escena
-```js
-scene("oferta", { bg: "main", enter: "ball", label: "Oferta" }, (s) => {
-  s.waves();                                                    // fondo de puntos
-  const badge = s.fall(s.icon("cake", { x: 540, y: 510, r: 200, color: "white" }), s.beat(0));
-  s.rise(s.text(TEXT.offer, { y: 770, size: 92, align: "center" }), s.beat(0.5));
-  s.dance(badge, { nod: 7 });                                   // sigue el pulso
+direction({
+  idea: "qué entiende quien lo ve y con qué imagen se cuenta",
+  world: "dónde ocurre, de qué está hecho, qué luz y qué trazo tiene",
+  camera: "qué hace la cámara de principio a fin",
+  transitions: { precio: "qué objeto o movimiento lleva a esta escena" },   // una por cada escena, menos la primera
 });
 ```
-Crear pieza → darle entrada con un tiempo → `dance`. Quita, mueve, duplica o agrega bloques completos: los tiempos, la música y los efectos se acomodan solos. Para duplicar: id nuevo y renglón nuevo. La escena dura lo que su voz, y al menos 2.5 s quieta ya armada.
+- Sale del tema, no de la costumbre: una ferretería no se cuenta como una florería. Piensa tres mundos distintos (material, época, escala, punto de vista) y quédate con el que explica mejor. Si tu idea sirve igual para otro negocio, todavía no es una idea.
+- **No repitas la misma receta**: título arriba, objeto al centro y botón abajo en cada escena es una plantilla. Cambia de escena a escena la escala, el lugar del texto, la distancia y el vacío.
+- Después elige `colors`, `fonts`, `captions` y `music` para ese mundo. Los colores salen de su logo, sus fotos o su producto.
 
-**Opciones:** `bg` un color, o dos `["mist","soft"]` partidos en `split` (760) · `enter`: `ball`, `halves`, `columns`, `disc`, `burst` (no repitas dos seguidas) · `colors` de la cortinilla · `soft: true` música tranquila · `captions: false` si el texto ya está en pantalla · `voice: false` sin voz · `label`.
+## 2. El guion: lo que se oye no es lo que se ve
+Cada renglón de `lines.json` es una escena: `{id, text, say, see, point}`.
+- `say`: lo que dice la voz, con números y siglas en letras. `text`: lo mismo, como subtítulo.
+- `see`: qué se ve en ese momento, con objetos concretos.
+- `point`: qué aprende quien lo ve o qué razón le da para comprar. Uno distinto por escena.
 
-**Cortinillas (`enter`):** tapan el cambio de escena y van **encima** de las dos: no son parte de ningún dibujo. Empiezan hasta 1 s antes de su escena, así que se ven sobre la escena anterior. Si piden quitar o cambiar algo que cae, cruza o tapa justo antes de un cambio de escena, es el `enter` de la escena **que sigue**: cambia eso y no toques el dibujo.
-- `ball`: cae una bola del color de la escena nueva y crece hasta taparlo todo · `halves`: dos mitades se cierran · `columns`: tres columnas suben y bajan · `disc`: un círculo enorme pasa de arriba abajo · `burst`: cuatro círculos salen del centro y caen.
-- `enter: "ball", from: { x, y, r }`: **no cae nada**; un círculo que ya está en pantalla (un día del calendario, un botón, una rueda) crece hasta ser la escena que sigue. `x`,`y`,`r` = centro y radio de ese círculo en el lienzo, y `bg` de la escena nueva = su mismo color. En un `s.svg` de ancho `w` y lienzo 200: x del círculo = x del dibujo + (cx − 100) × w/200; igual en y.
+La voz dice lo que el dibujo no puede: el dato, la causa, la consecuencia, la razón. Nunca describas la imagen ni la cámara («entramos», «aquí vemos», «se enciende»). Si quitas una frase y no se pierde nada, sobra.
+- Un solo hilo: algo que le pasa a quien lo ve, por qué pasa, qué cambia, qué hacer. Cada escena empuja a la siguiente.
+- El arranque puede ser pregunta, dato, contradicción o reto; el cierre, una acción, una respuesta o la imagen del inicio transformada. No hay fórmula obligatoria.
+- Nunca inventes precios, cifras, fechas, direcciones, teléfonos ni promesas. Frases completas que se entienden solas, de tú.
 
-**Tiempos, nunca segundos sueltos:** `s.beat(n)` = n golpes de medio segundo desde que abre la escena · `s.word("pedidos")` = cuando la voz dice esa palabra de `text` · `s.word("tienda", 2)` = la segunda vez · se les puede sumar: `s.word("hoy") + 0.2`.
+## 3. El gancho: el primer cuadro es la portada
+La primera escena lleva `s.hook("…")`: el gancho completo, grande y **solo**. Es la miniatura en WhatsApp y en las redes. Diez palabras o menos. La escena entra después (desde `s.at(0.95)`), y el motor detiene lo que se asome antes. Un fondo hecho con `s.paint` puede ir detrás con `veil: 14` (desenfocado).
+`s.hook(texto, {size, align, x, y, w, h, color, accent, accentColor, font, upper, lead, then, until})`. `then`: `"stay"` se queda, `"leave"` se va, `{x, y, scale}` se acomoda como título. `until` (mínimo 0.9) es cuándo.
 
-**Piezas** (lienzo del formato, ver «Formato»; `x`,`y` = centro; en `text`, `button` y `bubble`, `y` = borde de arriba):
-`s.text(txt,{x,y,size,color,align,lines,bold})` · `s.icon(nombre,{x,y,r,color,check})` · `s.svg(dibujo,{x,y,w,h,view})` · `s.photo("foto.jpg",{x,y,w,h})` · `s.person({x,y,r,who,color,shirt,hair,skin,check})` (una persona dentro de su círculo) · `s.logo("logo.png",{x,y,r})` · `s.button(txt,{y,color})` · `s.bubble(txt,{y,mine})` · `s.coin({x,y,r})` (moneda con $; sólo si se habla de dinero, nunca de fondo de un logo) · `s.rect({x,y,w,h,color})` · `s.floor(y)` · `s.stopwatch({x,y})` · `s.html(html,{x,y,w,h})`
+## 4. Escenas
+```js
+scene("marea", { bg: "noche", label: "La marea", via: { by: "pan", to: "down" } }, (s) => {
+  const red = s.svg(RED, { x: 540, y: 820, w: 900, h: 640, view: "0 0 900 640", name: "red", hero: true });
+  s.show(red, s.at(0.1), "down");
+  s.tl.to(red.q("#nudo"), { scale: 1.3, svgOrigin: "450 320", duration: 0.8 }, s.word("aguanta"));
+  s.show(s.text("Aguanta 40 kilos", { x: 90, y: 300, size: 96, align: "left" }), s.word("cuarenta"), "wipe");
+});
+```
+`scene(id, {bg, via, label, captions, lead, voice}, (s) => …)`. `bg`: un color o `["#arriba", "#abajo"]`. `captions: false` si el texto ya está en pantalla, o `{y}`. `voice: false`: sin voz.
 
-**Entradas** `(pieza, tiempo)`: `pop` aparece · `rise` texto que sube · `drop` cae con peso · `fall` cae y rebota · `fly` sale de `{from:[x,y]}` · `slide` de lado `{from:"left"}`. **Después:** `s.move(p,t,{x,y,scale})` · `s.check(p,t)` · `s.hide(p,t)` · `s.kick(p,t,{y,rotation})` · `s.pulse(p,t)` · `s.scatter([p])` salen volando al cortar.
+**Tiempos.** `s.word("palabra")` = cuando la voz la dice (`s.word("pan", 2)`, la segunda vez) · `s.at(seg)` desde que abre la escena · `s.beat(n)` pulsos de la música. Nunca segundos sueltos.
 
-**Conjuntos:** `s.cover(pregunta,{accent})` sólo en la primera (parte los renglones sola; si la persona pide un salto, ponlo con `\n`: en `cover` y en `text` manda el tuyo) · `s.waves()` · `s.marquee("NAVIDAD")` · `s.columns([{label,value,at}])` · `s.pile(n,t,{x,y,cols,make})` · `s.send(a,b,t)` pelotita que va y vuelve · `s.steps({x,y},[[t,"1"],[t,"2"]])`.
+**Piezas** (`x`, `y` = centro; en `text`, `y` es el borde de arriba y `x` el lado de `align`, que de entrada es la izquierda):
+- `s.text(txt, {x, y, size, w, lines, align, color, font: "title"|"body", on, upper})`. `on` = color real que tiene detrás, si no es el fondo.
+- `s.svg(dibujo, {x, y, w, h, view})`: `view` es el viewBox **justo del tamaño del dibujo**. Un `fill="noche"` toma el color de `colors`.
+- `s.html(html, {x, y, w, h})` · `s.rect({x, y, w, h, color, round})` · `s.photo("ref-1.jpg", {x, y, w, h, fit, focus, round})`
+- `s.paint((c, t, b) => …, {x, y, w, h})`: lienzo que dibujas cuadro a cuadro con `t` (agua, humo, partículas, texturas).
+- `s.clip("clip-1.mp4", {from})`: el video de la persona, en movimiento y sin taparle el producto. Uno por escena; va primero.
+- `pieza.q("#parte")` da una parte para moverla con `s.tl`. `s.get("nombre")` recupera una pieza de la misma toma; `s.carried`, la que llegó viajando.
 
-Cada entrada ya trae su efecto. Otro: `{sound:"ding"}` (pop, swish, whoosh, ding, thud, slam, coin, zip, bloop, tick, rise).
+Opciones de todas: `name` · `hero: true` (el protagonista; uno por escena) · `depth` (1 se mueve con la cámara, 0 queda pegada al cuadro, entre 0 y 1 da profundidad) · `over: true` (encimar a propósito) · `bleed: true` (cortar a propósito) · `turn` (giro) · `z`.
 
-En `scenes.html` hay más escenas para copiar: gráfica, foto, conversación, lista.
+**Moverlas.** `s.show(p, t, modo, {dur, sound})`: `fade pop drop left right up down grow`; textos también `rise wipe`; trazos `draw`; o `{x, y, scale, opacity}` de donde sale. `s.move(p, t, {x, y, scale, rotate, dur})` · `s.hide(p, t)` · `s.sway(p, {y: -10}, 2)` vaivén · `s.frame((t) => …)` · `s.tl.to/fromTo/set(…)` GSAP normal (dentro de un svg, `svgOrigin`).
+Sonidos, con `sound:` o `s.cue(t, nombre)`: pop whoosh swish ding thud coin zip bloop tick rise slam. Sólo cuando algo los provoca.
 
-## Formato
-Arriba de `film.html` va `format("vertical")`. Hay tres, y cada uno es su propio lienzo:
-- `vertical` 1080×1920: el de siempre. Zonas en «Espacio».
-- `square` 1080×1080: contenido entre y 70 y 900, subtítulos en y 930–1040. Título a 64–80; nada menor de 34.
-- `wide` 1920×1080: contenido entre y 70 y 900 y entre x 80 y 1840, subtítulos en y 930–1040. Título a 72–90.
-- En `square` y `wide` ningún texto empieza antes de x 80: la orilla izquierda es de la plataforma.
-Si piden otro formato, cambia esa línea y **vuelve a acomodar todas las escenas** para ese lienzo: nunca franjas, ni el vertical encogido o recortado. Lo que dice la voz y el guion no cambian.
-- `wide`: aprovecha lo ancho. Texto a la izquierda (x 100–900) y el objeto grande a la derecha (x 1300–1500), o el objeto al centro con textos a los lados. Columnas, pilas y listas van en renglón, no en torre.
-- `square`: como el vertical pero más compacto: título arriba (y 80–200), objeto al centro (y 300–700), una línea o botón abajo (y 740–880). Piezas y letras ~25 % más chicas.
-- La portada (`s.cover`), las cortinillas, `waves`, `marquee`, `columns` y los valores por omisión (`floor`, `button`) ya se acomodan solos al formato; las `x`/`y` que tú pones, no: cámbialas todas.
+**Cámara.** `s.camera(t, {x, y, zoom, rotate, dur})`: el punto del mundo que queda al centro. El mundo puede ser más grande que el cuadro. Giros de 90° como máximo. Los textos quedan pegados al cuadro: cuida que, al llegar la cámara, caigan sobre aire y no sobre líneas.
 
-## Espacio (vertical)
-Contenido entre y 240 y 1260; los subtítulos viven en y 1284–1396. De y 880 a 1400 deja libre x > 930. Una idea grande por escena, con aire. Título a 80–90; nada menor de 34.
+## 5. Transiciones: nunca un corte seco
+Siempre lleva la cámara o un objeto. `via` dice cómo se llega a la escena (`dur` de 0.4 a 2 s):
+- `{by: "stay"}`: la misma toma sigue; sólo se mueve la cámara y entran piezas. Un video entero puede ser una sola toma.
+- `{by: "pan", to: "right|left|up|down"}`: la escena está junto a la anterior.
+- `{by: "into", piece: "puerta"}` (o `x, y, r`): la cámara se mete en esa pieza.
+- `{by: "back", x, y, w, round}`: se aleja, y lo anterior era algo dentro de ésta.
+- `{by: "carry", piece: "llave", x, y, w}`: la pieza viaja y sigue viva en la que llega.
+- `{by: "pass", draw: "<svg…>", w, h, to}`: un objeto de ese mundo cruza y deja la escena nueva. Debe medir el alto del cuadro.
+- `{by: "own", dur, run: (c) => {…}}`: la tuya, con `c.from`, `c.to`, `c.make(css, html)`, `c.tl`, `c.t`, `c.dur`, `c.W`, `c.H`.
 
-## Clips: el video de la persona, en movimiento
-Cuando la persona sube SU video (su producto, su local, su gente), la mesa lo deja en `assets/clip-<n>.mp4` (sin audio) y te dice cuánto dura. Va DENTRO del reel, en movimiento; nunca una foto fija sacada de él.
-- `s.clip("clip-1.mp4", { from: 3 })` llena la escena con el video desde su segundo 3; corre mientras dura la escena. Va primero en la escena: todo lo demás se pinta encima.
-- Ventana en vez de pantalla completa: `s.clip("clip-2.mp4", { from: 0, w: 820, h: 1100, y: 900, round: 40 })`; fuera de la ventana se ve el `bg` de la escena.
-- Un clip por escena. Si tienes 3 videos, repártelos: un tramo distinto (`from`) en cada escena, siguiendo lo que dice la voz.
-- Encima, poco y en las orillas: título arriba o un botón abajo. El producto del clip nunca queda tapado.
-- Si el build dice que el clip no alcanza, usa un `from` más chico o escribe menos voz en esa escena.
+Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen más que todas. La voz termina antes del cambio, para que ningún subtítulo quede a medias.
 
-## Fotos de la persona
-Son `assets/ref-1.jpg`, `ref-2.png`… Si muestran su producto o su local, van grandes: copia la escena FOTO de `scenes.html` y pon `s.photo("ref-1.jpg", {x:540, y:690, w, h})` con `w` y `h` en la **misma proporción** de la foto (máximo 860 de ancho y 900 de alto), para no recortarla. El logo va con `s.logo("ref-2.png", {x,y,r})`: no se recorta ni se repinta. Con foto del producto ya no dibujes ese producto: repite la foto, más chica, en la portada o en el cierre.
+## 6. Que se vea grande y vivo
+- El protagonista ocupa de veras el cuadro. Si sale chico, acerca la cámara o recorta el `view`. Se rechaza una franja vacía de casi media pantalla.
+- Cada escena cambia mientras la voz habla: reparte las acciones con `s.word`. Más de 2 s sin voz ni movimiento no sale.
+- Dibuja lo que cuenta la frase, reconocible y con partes que se mueven; no un ícono que aparece. Nada atraviesa a otra cosa por accidente.
+- No hace falta texto en todas las escenas. Cuando vaya, que aporte algo que el subtítulo no dice.
 
-## Iconos y dibujos
-Hay: search doc calendar clock cake gift tree heart star chat phone camera store truck cart money pin scissors cup bag house people.
-Otro icono, en `icons({...})`, lienzo 100×100, sólo líneas: `taza: '<path d="M16 34H70V84H16Z"/><path d="M70 44Q90 50 70 66"/>'`.
-Dibujo grande: formas sólidas en 200×200 con `fill="main"` (nombres de COLORS), guardado en una constante arriba (`const CUP = \`…\``). Dibuja un objeto que se reconozca: el producto del negocio. Sin degradados, sin contorno grueso, sin sombra dura.
+## 7. Letras, subtítulos, música y formato
+Van arriba, antes de las escenas:
+- `fonts({title, body})`, archivos de `assets/`: Poppins-ExtraBold, Poppins-SemiBold, Onest-SemiBold, Unbounded-ExtraBold (ancha, técnica), Anton (condensada, fuerte), AbrilFatface y Gloock (con remates), Fredoka-SemiBold (redonda), LuckiestGuy (cómic), Nunito-ExtraBold (suave), Pacifico (manuscrita). Todas `.ttf`.
+- `captions({y, size, font, color, active, bg, edge, round, words, upper})`. `bg: null` quita la caja; entonces pon `edge`, el contorno.
+- `music({mood, bpm})`: `warm pulse calm tense playful none`, de 60 a 150. Para una canción propia, guárdala como `assets/musica.mp3`.
+- `format("vertical")` 1080×1920: textos entre y 240 y 1230, subtítulos en y 1270; abajo de y 880 no pases de x 930. `"square"` 1080×1080 y `"wide"` 1920×1080: textos entre y 56 y 890, x desde 80, subtítulos en y 920. Al cambiar de formato, vuelve a acomodar cada escena para ese lienzo.
 
-## Personas
-Clientes, pacientes o empleados van con `s.person({x, y, r, who})`: busto plano recortado limpio dentro de su círculo. `who`: 0 mujer de pelo largo · 1 hombre de pelo corto · 2 mujer de chongo · 3 hombre rizado con barba · 4 mujer de cola de caballo · 5 hombre con lentes. `color` es el fondo del círculo; la playera cambia sola si se confunde con él (o pon `shirt`). **Nunca dibujes personas en `icons` ni en `s.svg`**: el pelo sale como velo y la figura se sale del círculo.
+## 8. Pasos
+1. Dirección. 2. Guion con `see` y `point`. 3. Escenas.
+4. `node tools/build.mjs --check`: dice en un segundo qué falla y en qué escena, y cuánto durará.
+5. `look` y mira la hoja como quien no sabe nada del tema: ¿se entiende sin sonido?, ¿se lee?, ¿algo chico, vacío, cortado o encimado?, ¿se parece a cualquier otro video? Corrige y vuelve a mirar.
 
-## No toques
-`assets/engine.js`, `base.css`, `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes ni `!important`. Ghosty y otras marcas sólo si te los piden.
-
-## Canción
-Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Suena ésa en todo el video, en bucle si es corta y más bajita bajo la voz; los efectos siguen. Para volver a la música del estilo, bórrala.
+Fotos de la persona: `assets/ref-1.jpg`…, grandes y en su proporción; el logo no se recorta ni se repinta.
+**No toques** `assets/engine.js`, `base.css` ni `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes, bucles sin fin ni `!important`. Ghosty y otras marcas, sólo si las piden.
