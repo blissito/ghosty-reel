@@ -1,0 +1,5 @@
+@font-face { font-family: "Outfit"; font-weight: 100 900; font-display: block; src: url("assets/Outfit.woff2") format("woff2"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #1e1d1c; font-family: "Outfit", sans-serif; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+#c { position: absolute; inset: 0; width: 1080px; height: 1920px; }

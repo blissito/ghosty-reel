@@ -1,0 +1,8 @@
+[
+ { "id": "portada", "text": "¿A tu perro ya le toca su vacuna y no sabes cuándo?", "say": "¿A tu perro ya le toca su vacuna y no sabes cuándo?" },
+ { "id": "olvido", "text": "La fecha se queda en la cartilla y nadie se acuerda.", "say": "La fecha se queda en la cartilla y nadie se acuerda." },
+ { "id": "agenda", "text": "Con nosotros escoges tu hora en la agenda, sin llamar.", "say": "Con nosotros escoges tu hora en la agenda, sin llamar." },
+ { "id": "aviso", "text": "Un día antes te llega un recordatorio por mensaje.", "say": "Un día antes te llega un recordatorio por mensaje." },
+ { "id": "consulta", "text": "Y Max sale vacunado, revisado y feliz.", "say": "Y Max sale vacunado, revisado y feliz." },
+ { "id": "cierre", "text": "Agenda su cita en vetsanroque.mx", "say": "Agenda su cita en vet san roque punto eme equis." }
+]

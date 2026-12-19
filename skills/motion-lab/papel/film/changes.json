@@ -1,0 +1,12 @@
+{
+  "calls": {
+    "scene": { "settings": ["type", "pressOn", "landOn", "row", "people", "items"], "fields": {
+      "bg": { "say": "Cambié el fondo de {label}" }
+    } },
+    "video": { "fields": {
+      "url": { "say": "Cambié la dirección a «{value}»" },
+      "mood": { "say": "Cambié la música" },
+      "colors": { "say": "Cambié los colores" }
+    } }
+  }
+}
