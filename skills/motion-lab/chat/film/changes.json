@@ -1,0 +1,6 @@
+{
+  "calls": {
+    "scene": { "settings": ["type", "logo", "busy"] },
+    "cast": { "fields": { "ghosty": { "on": "Puse a Ghosty en el video", "off": "Quité a Ghosty del video" } } }
+  }
+}

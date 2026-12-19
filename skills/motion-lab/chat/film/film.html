@@ -1,0 +1,47 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: un estudio de belleza cuya asistente contesta el WhatsApp y agenda. -->
+<style>
+/* CSS propio, sólo para escenas "libre". Sin !important. */
+</style>
+<script>
+const COLORS = colors({
+  bg: "#f7f4f1",     // fondo, casi blanco
+  ink: "#1b1716",    // letras, casi negro
+  main: "#b0476a",   // color del negocio (fuerte: lleva texto blanco encima)
+  accent: "#ffd6a0", // acento claro (lleva texto negro encima)
+});
+cast({ ghosty: false }); // true: Ghosty aparece abajo y actúa en cada escena
+
+scene("portada", { type: "portada", label: "Portada", lines: ["¿Tus clientas", "te escriben", "para *pedir *cita?"] });
+
+scene("presenta", { type: "presenta", label: "La asistente", top: "Te presentamos a", name: "Luna", sub: "la asistente de *Estudio *Brisa" });
+
+scene("pide", { type: "chat", label: "Pide cita", contact: { name: "Mariana", note: "WhatsApp de Estudio Brisa" }, msgs: [
+  { client: "Hola, ¿tienes lugar el viernes?" },
+  { reply: "¡Hola, Mariana! Claro. ¿Qué servicio quieres?" },
+  { client: "Un facial" },
+] });
+
+scene("horarios", { type: "horarios", label: "Horarios", lines: ["Busca tus", "*horarios *libres"], slots: ["10:00", "12:30", "2:00", "5:30"], busy: ["10:00", "2:00"] });
+
+scene("elige", { type: "chat", label: "Elige horario", msgs: [
+  { status: "Buscando horarios…" },
+  { reply: "El viernes tengo:", options: ["12:30", "5:30"], end: "¿Cuál te aparto?" },
+  { client: "A las 12:30", pick: "12:30" },
+] });
+
+scene("aparta", { type: "aparta", label: "Aparta", lines: ["*Aparta *el *lugar", "en tu agenda"], card: { title: "Mariana", detail: "Facial", time: "12:30" } });
+
+scene("agenda", { type: "agenda", label: "Agenda", day: "Viernes", count: ["2 citas", "3 citas"], events: [
+  { time: "10:00", title: "Andrea", detail: "Masaje" },
+  { time: "12:30", title: "Mariana", detail: "Facial", added: true },
+  { time: "2:00", title: "Paola", detail: "Depilación" },
+] });
+
+scene("confirma", { type: "titulo", label: "Confirma", lines: ["Y le *confirma", "a tu *clienta"] });
+
+scene("listo", { type: "chat", label: "Confirmación", msgs: [
+  { reply: "¡Listo, Mariana! Te espero el viernes a las 12:30 para tu facial.", react: "❤️" },
+] });
+
+scene("cierre", { type: "cierre", label: "Cierre", lines: ["Tú *atiendes.", "!Luna *agenda."], logo: "leaf", url: "Escríbenos por WhatsApp", note: "Estudio Brisa" });
+</script>

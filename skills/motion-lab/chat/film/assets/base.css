@@ -1,0 +1,56 @@
+@font-face { font-family: Inter; font-weight: 100 900; font-display: block; src: url("assets/inter.woff2") format("woff2"); }
+/* chat · estilo plano: rellenos sólidos, bordes finos y sombra suave. Sin degradados. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); font-family: Inter, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#root, .o, .e { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#root { overflow: hidden; background: var(--bg); } .o { display: none; overflow: hidden; } .e { transform-origin: 540px 1180px; }
+.blob { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; opacity: .55; }
+.ring { position: absolute; border-radius: 50%; border: 7px solid var(--main); pointer-events: none; visibility: hidden; }
+.hl { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; letter-spacing: -.035em; line-height: 1.14; font-weight: 500; }
+.hl .m { display: inline-block; overflow: hidden; padding: .1em .06em .18em; margin: -.1em -.06em -.18em; vertical-align: top; }
+.hl .wd { display: inline-block; } .wd.k1, .wd.k2 { font-weight: 700; } .wd.k2 { color: var(--main); }
+.big { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; font-weight: 700; letter-spacing: -.035em; line-height: 1; }
+.bub { position: absolute; border-radius: 40px; font-size: 44px; line-height: 58px; padding: 22px 32px; white-space: nowrap; font-weight: 500; letter-spacing: -.01em; }
+.bub.in { background: var(--paper); border: 1.5px solid var(--line); border-bottom-left-radius: 12px; box-shadow: 0 10px 28px var(--shade); transform-origin: 0 100%; }
+.bub.out { background: var(--main); color: #fff; border-bottom-right-radius: 12px; box-shadow: 0 12px 30px var(--shade2); transform-origin: 50% 50%; }
+.bub.dots { padding: 0; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.bub.dots i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--mute); }
+.chips { display: flex; gap: 16px; margin-top: 18px; height: 86px; }
+.chip { display: block; height: 86px; border-radius: 43px; background: rgba(255,255,255,.2); border: 1.5px solid rgba(255,255,255,.35); font-weight: 700; text-align: center; line-height: 82px; }
+.chip.on { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.end { margin-top: 0; }
+.react { position: absolute; width: 78px; height: 78px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 8px 22px var(--shade); font-size: 46px; line-height: 74px; text-align: center; }
+.stat { position: absolute; background: var(--paper); border: 1.5px solid var(--line); border-radius: 40px; line-height: 76px; padding: 0 34px 0 84px; font-size: 38px; font-weight: 600; color: var(--main); white-space: nowrap; transform-origin: 100% 100%; }
+.spin { position: absolute; left: 30px; top: 21px; width: 36px; height: 36px; border-radius: 50%; border: 6px solid var(--tint); border-top-color: var(--main); }
+.panel { position: absolute; border-radius: 56px; background: var(--panelbg); border: 1.5px solid var(--line); box-shadow: 0 30px 80px var(--shade); overflow: hidden; transform-origin: 50% 100%; }
+.bar { position: absolute; left: 0; top: 0; width: 100%; height: 128px; background: var(--paper); border-bottom: 1.5px solid var(--line); }
+.av { position: absolute; left: 34px; top: 22px; width: 84px; height: 84px; border-radius: 50%; background: var(--accent); font-weight: 700; font-size: 44px; line-height: 84px; text-align: center; overflow: hidden; }
+.av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nm { position: absolute; left: 146px; top: 18px; font-weight: 700; font-size: 46px; letter-spacing: -.02em; white-space: nowrap; }
+.nt { position: absolute; left: 146px; top: 74px; font-size: 32px; color: var(--mute); white-space: nowrap; }
+.area { position: absolute; left: 0; top: 128px; width: 100%; overflow: hidden; }
+.list { position: absolute; left: 0; top: 0; width: 100%; height: 4000px; }
+.hr { position: absolute; height: 112px; border-radius: 56px; background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 10px 26px var(--shade); font-weight: 700; line-height: 108px; text-align: center; letter-spacing: -.02em; }
+.hr u { position: absolute; left: 24px; right: 24px; top: 52px; height: 8px; border-radius: 4px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); }
+.hr.free { background: var(--main); color: #fff; border-color: var(--main); }
+.ev { position: absolute; border-radius: 34px; padding: .62em .84em; font-size: 44px; }
+.ev b { display: block; font-size: 1em; line-height: 1.25; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.ev span { display: block; font-size: .82em; line-height: 1.3; white-space: nowrap; }
+.ev em { position: absolute; right: .8em; top: .72em; font-style: normal; font-size: .82em; font-weight: 700; }
+.ev.other { background: var(--tint); color: var(--ink); } .ev.other span { color: var(--mute); } .ev.other em { color: var(--main); }
+.ev.mine { background: var(--ink); color: #fff; box-shadow: 0 20px 48px var(--shade2); transform-origin: 50% 100%; } .ev.mine span { color: var(--soft2); } .ev.mine em { color: var(--accent); }
+.ev.thrown { transform-origin: 0 0; }
+.ev.slot { border: 4px dashed var(--main); background: var(--paper); }
+.ok { position: absolute; right: 26px; bottom: 22px; width: 76px; height: 76px; border-radius: 50%; background: var(--accent); transform: scale(0); }
+.ok svg { display: block; }
+.day { position: absolute; left: 50px; top: 40px; font-weight: 700; font-size: 58px; letter-spacing: -.02em; }
+.cnt { position: absolute; right: 50px; top: 50px; font-size: 42px; font-weight: 700; color: var(--mute); white-space: nowrap; }
+.cnt .c1 { position: absolute; right: 0; top: 0; color: var(--main); transform-origin: 100% 50%; }
+.tm { position: absolute; left: 18px; width: 112px; text-align: right; font-size: 34px; color: var(--mute); font-weight: 600; }
+.conf i { position: absolute; left: 0; top: 0; width: 26px; height: 26px; opacity: 0; }
+.logo { position: absolute; left: 190px; width: 700px; height: 340px; display: grid; place-items: center; }
+.logo.f img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 10px 22px var(--shade)); }
+.logo.i { left: 370px; width: 340px; height: 340px; border-radius: 88px; background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 20px 50px var(--shade); }
+.logo.i svg { width: 62%; height: 62%; }
+.url { position: absolute; left: 540px; height: 132px; border-radius: 66px; background: var(--main); color: #fff; font-weight: 700; line-height: 128px; padding: 0 56px; white-space: nowrap; box-shadow: 0 18px 44px var(--shade2); letter-spacing: -.02em; }
+.note { position: absolute; left: 0; width: 1080px; text-align: center; font-size: 42px; font-weight: 500; color: var(--mute); white-space: nowrap; }
