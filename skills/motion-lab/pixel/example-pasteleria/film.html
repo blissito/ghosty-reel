@@ -1,0 +1,29 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: una app de pedidos para pastelerías; el héroe es un rodillo. -->
+<script>
+format("vertical"); // el lienzo: "vertical" (1080×1920), "square" (1080×1080) o "wide" (1920×1080). Todo se acomoda solo
+const COLORS = colors({
+  night: "#1d1626", // pared de noche (casi negra): el problema
+  day: "#fbe6d4",   // pared de día (clara): cuando todo ya sirve
+  main: "#c4507a",  // color del negocio: la barra de la pantalla (lleva letras blancas)
+  desk: "#c98849",  // el escritorio
+  ink: "#3a2230",   // letras de día
+  link: "#a3355c",  // la acción del cierre
+});
+cast({ ghosty: false, hero: "rollingpin" }); // ghosty: true pone a Ghosty con su herramienta (tool)
+
+place({ title: "PASTELERÍA LUNA", left: "cake", right: "cupcakes" });
+
+cards([
+  { icon: "cake", label: "PEDIDO 8", good: "$640", bad: "-$640" },
+  { icon: "clock", label: "ENTREGA", good: "4:00 PM", bad: "25:99" },
+  { icon: "calendar", label: "PEDIDOS HOY", good: "12", bad: "ERROR" }, // la grande
+]);
+
+scene("portada", { type: "portada", label: "Portada", lines: ["¿Tus pedidos", "se descomponen?"] });
+
+scene("arregla", { type: "arregla", label: "Lo arregla", lines: ["Horno los arregla", "uno por uno."] });
+
+scene("dia", { type: "dia", label: "Todo sirve", lines: ["Cada pastel sale", "a tiempo."] });
+
+scene("cierre", { type: "cierre", label: "Cierre", lines: ["Pide tu demo de Horno"], url: "Escríbenos por WhatsApp" });
+</script>
