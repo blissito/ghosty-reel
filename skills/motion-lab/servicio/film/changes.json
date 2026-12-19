@@ -1,0 +1,8 @@
+{
+  "calls": {
+    "scene": { "settings": ["captions", "enter", "from", "split", "soft"], "fields": {
+      "bg": { "say": "Cambié el fondo de {label}" },
+      "colors": { "say": "Cambié el fondo de {label}" }
+    } }
+  }
+}
