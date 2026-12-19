@@ -4,6 +4,10 @@
 # Música propia a 120 pulsos hecha con numpy (marimba, bajo, bombo y shaker): sin derechos de nadie.
 import difflib, json, os, re, subprocess, sys, unicodedata
 import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _d in (os.path.join(HERE, "_sound"), os.path.join(HERE, "../../../_sound")):                 # empaquetado · dentro del repo
+    if os.path.exists(os.path.join(_d, "sound.py")): sys.path.insert(0, _d); sys.dont_write_bytecode = True; import sound; break
+else: sound = None
 
 SR = 44100
 
@@ -159,6 +163,9 @@ def mix():
     SCALE = [84, 86, 88, 91, 93]
     for i, c in enumerate(sorted(F["cues"], key=lambda c: c["t"])):
         t, s, p, k = c["t"], c["s"], c["p"], i % 5
+        hit = sound and sound.take(s)                                                             # grabación real por significado; si no hay, la sintetizada
+        if hit: add(X, t, hit[0], hit[1] * 1.6, p); continue
+        if sound: s = sound.synth(s)
         if s == "slam": add(X, t, thud(56), .95, p); add(X, t, clap(), .4, p); continue
         x, g = {"pop": lambda: (pop(360 + 60 * k), .32), "bloop": lambda: (pop(560 + 50 * k), .3), "whoosh": lambda: (whoosh(.42 + .03 * k), .22), "swish": lambda: (whoosh(.28 + .02 * k), .26),
                 "ding": lambda: (ding(SCALE[k]), .13), "thud": lambda: (thud(62 + 7 * k), .5), "coin": lambda: (coin(SCALE[k] + 5), .14), "tick": lambda: (tick(i), .26), "rise": lambda: (rise(), .16)}[s](); add(X, t, x, g, p)

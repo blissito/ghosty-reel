@@ -4,6 +4,10 @@
 # Música propia hecha con numpy, sin derechos de nadie: el tono y los pulsos los elige music({ mood, bpm }).
 import difflib, json, os, re, subprocess, sys, unicodedata
 import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+for _d in (os.path.join(HERE, "_sound"), os.path.join(HERE, "../../../_sound")):                 # empaquetado · dentro del repo
+    if os.path.exists(os.path.join(_d, "sound.py")): sys.path.insert(0, _d); sys.dont_write_bytecode = True; import sound; break
+else: sound = None
 
 SR = 44100
 
@@ -169,6 +173,9 @@ def mix():
     SCALE = [81, 84, 88, 91, 93]                                                              # el tono gira: nunca el mismo efecto dos veces seguidas
     for i, c in enumerate(sorted(F["cues"], key=lambda c: c["t"])):
         t, s, p, k = c["t"], c["s"], c["p"], i % 5
+        hit = sound and sound.take(s)                                                             # grabación real por significado; si no hay, la sintetizada
+        if hit: add(X, t, hit[0], hit[1] * 1.6, p); continue
+        if sound: s = sound.synth(s)
         if s == "slam": d = tt(.6); add(X, t, thud(52), .9, p); add(X, t, band(rng.standard_normal(len(d)), 120, 2600) * np.exp(-d * 16), .5, p); continue
         x, g = {"pop": lambda: (pop(330 + 60 * k), .32), "whoosh": lambda: (whoosh(.45 + .04 * k), .34), "swish": lambda: (whoosh(.26 + .02 * k), .16), "ding": lambda: (ding(SCALE[k]), .14), "thud": lambda: (thud(62 + 7 * k), .5), "coin": lambda: (coin(SCALE[k] + 5), .15),
                 "zip": lambda: (zip_(), .13), "bloop": lambda: (pop(250 + 45 * k), .24), "tick": lambda: (tick(i), .3), "rise": lambda: (rise(), .16)}[s](); add(X, t, x, g, p)

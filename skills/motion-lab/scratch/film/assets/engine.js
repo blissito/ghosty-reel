@@ -229,7 +229,7 @@
       touches.push({ s: this, t: r3(t), e, o: at, what: String(what || "").trim() }); return this;
     }
     frame(fn) { frames.push({ s: this, fn }); moves.push([this.start, this.next]); }
-    cue(t, name, pan) { if (!["pop", "whoosh", "swish", "ding", "thud", "coin", "zip", "bloop", "tick", "rise", "slam"].includes(name)) { fail(this, `el sonido "${name}" no existe`); return; } cue(this._time(t, "cue"), name, pan); }
+    cue(t, name, pan) { if (!(D.sounds || []).includes(name)) { fail(this, `el sonido "${name}" no existe; hay: ${(D.sounds || []).join(", ")}`); return; } cue(this._time(t, "cue"), name, pan); }
     get tl() { const s = this, w = (k, n) => (...a) => { const v = a[n]; let t = a[n + 1]; if (!a[0]) { fail(s, `s.tl.${k}() recibió una pieza que no existe`); return s.tl; } if (v && v.repeat < 0) { fail(s, "un bucle sin fin está prohibido; pon cuántas veces en repeat"); v.repeat = 1; } t = s._time(t, `s.tl.${k}`); if (k === "fromTo" && v.immediateRender === undefined) v.immediateRender = false; if (k !== "set" && !v.repeat) s._busy(t, v.duration ?? 0.5); tl[k](...a); return s.tl; }; return { to: w("to", 1), from: w("from", 1), fromTo: w("fromTo", 2), set: w("set", 1) }; }
 
     // --- piezas que viajan entre escenas (via carry)

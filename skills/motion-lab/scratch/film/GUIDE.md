@@ -59,7 +59,9 @@ scene("marea", { bg: "noche", label: "La marea", via: { by: "pan", to: "down" } 
 Opciones de todas: `name` · `hero: true` (el protagonista; uno por escena) · `depth` (1 se mueve con la cámara, 0 queda pegada al cuadro, entre 0 y 1 da profundidad) · `over: true` (encimar a propósito) · `bleed: true` (cortar a propósito) · `turn` (giro) · `z`.
 
 **Moverlas.** `s.show(p, t, modo, {dur, sound})`: `fade pop drop left right up down grow`; textos también `rise wipe`; trazos `draw`; o `{x, y, scale, opacity}` de donde sale. `s.move(p, t, {x, y, scale, rotate, dur})` · `s.hide(p, t)` · `s.sway(p, {y: -10}, 2)` vaivén · `s.frame((t) => …)` · `s.tl.to/fromTo/set(…)` GSAP normal (dentro de un svg, `svgOrigin`).
-Sonidos, con `sound:` o `s.cue(t, nombre)`: pop whoosh swish ding thud coin zip bloop tick rise slam. Sólo cuando algo los provoca.
+**Sonidos**, con `sound:` o `s.cue(t, nombre)`. Se eligen por lo que PASA, no por cómo suenan:
+`appear` aparece · `emerge` sale de otra cosa · `grow` crece · `touch` se tocan · `count` uno más · `land` se asienta con peso · `impact` golpe que cambia la historia (uno por video) · `pass` pasa rápido · `transition` cambia la escena · `reveal` aquí está lo valioso · `confirm` salió bien · `money` dinero · `draw` dibuja · `type` teclea · `page` pasa la hoja · `close` se cierra · `wave` el mar · `thunder` poder o castigo · `fire` arde · `creak` madera que cede.
+Los de contacto (`touch land impact close count`) van en el cuadro exacto del toque. No todo suena, y antes de un golpe importante deja un respiro. Un gesto grande lleva dos: `pass` al viajar y `land` al caer.
 
 **Sostener.** El motor deja 0.8 s a la vista la última acción antes de la transición. Lo que se mueve dentro de `s.paint` o `s.frame` no lo ve: di cuándo termina con `s.lands(t)`.
 

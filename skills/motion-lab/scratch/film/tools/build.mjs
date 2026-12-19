@@ -33,13 +33,16 @@ const advance = (file) => { const b = readFileSync(`assets/${file}`), u16 = (o) 
   for (let c = 32; c < 383; c++) { const g = gid(c); if (g) out[String.fromCharCode(c)] = Math.round((adv(g) * 1000) / upm); } for (const ch of "–—‘’“”…•€™") { const g = gid(ch.charCodeAt(0)); if (g) out[ch] = Math.round((adv(g) * 1000) / upm); } return out; };
 // Alto de una mayúscula (tabla OS/2): con él queda centrada de verdad la palabra de un globo
 const capital = (file) => { const b = readFileSync(`assets/${file}`), T = {}; for (let i = 0; i < b.readUInt16BE(4); i++) { const o = 12 + i * 16; T[b.toString("latin1", o, o + 4)] = b.readUInt32BE(o + 8); } const o = T["OS/2"], h = o && b.readUInt16BE(o) >= 2 ? b.readInt16BE(o + 88) : 0; return h > 0 ? h / b.readUInt16BE(T.head + 18) : 0.7; };
+// Los sonidos que hay, por significado (_sound/sounds.json): va empaquetado en tools/ o está en el repo
+const soundDir = ["tools/_sound", "../../_sound"].find((d) => existsSync(`${d}/sounds.json`)), catalog = soundDir ? JSON.parse(read(`${soundDir}/sounds.json`)).sounds : {};
+const SOUNDS = [...Object.keys(catalog), "pop", "whoosh", "swish", "ding", "thud", "coin", "zip", "bloop", "tick", "rise", "slam"];
 // Letras: las elige film.html con fonts({ title, body }); se mide cada una para que nada se corte
 const fontCall = (bare.match(/^fonts\(([\s\S]*?)\)/m) || [])[1] || "", fontOf = (k, d) => { const f = (fontCall.match(new RegExp(`\\b${k}\\s*:\\s*["']([^"']+\\.(?:ttf|otf))["']`)) || [])[1]; return f && files.includes(f) ? f : d; };
 const fonts = { title: fontOf("title", "Poppins-ExtraBold.ttf"), body: fontOf("body", "Poppins-SemiBold.ttf") }, MOODS = ["warm", "pulse", "calm", "tense", "playful", "none"];
 // Cuánto dura cada clip de assets/ (s.clip): el motor no deja pedirle más video del que trae
 const probe = (f) => Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `assets/${f}`], { encoding: "utf8" }).stdout) || 0;
 const clipLong = Object.fromEntries(files.filter((f) => /\.mp4$/i.test(f) && new RegExp(`["']${f.replace(/[.]/g, "\\.")}["']`).test(bare)).map((f) => [f, Math.round(probe(f) * 100) / 100]));
-const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
+const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, sounds: SOUNDS, advance: { title: advance(fonts.title), body: advance(fonts.body) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
 const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" });

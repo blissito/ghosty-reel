@@ -1,0 +1,25 @@
+{
+  "about": "Un sonido se elige por lo que PASA en pantalla, no por cómo suena. at: start = empieza con el movimiento; contact = cae justo en el toque.",
+  "sounds": {
+    "appear":     {"means": "algo aparece", "use": "entra un elemento, sticker o palabra", "avoid": "algo grande o pesado", "at": "start", "gain": 0.30, "max": 0.6, "q": ["bubble pop", "pop up", "cartoon pop"], "was": ["pop"]},
+    "emerge":     {"means": "una cosa sale de otra", "use": "algo brota de una caja, un libro o un personaje", "avoid": "confirmaciones", "at": "start", "gain": 0.26, "max": 0.8, "q": ["bloop", "water bloop", "cork pop"], "was": ["bloop"]},
+    "grow":       {"means": "algo crece o sube", "use": "barra, número o figura que sube", "avoid": "movimientos de menos de 0.3 s", "at": "start", "gain": 0.20, "max": 1.4, "q": ["slide whistle up", "rise up short", "ascending whoosh"], "was": ["rise"]},
+    "touch":      {"means": "dos cosas se tocan", "use": "un dedo toca, una pieza cae en su lugar", "avoid": "golpes grandes", "at": "contact", "gain": 0.34, "max": 0.4, "q": ["wood tap", "soft tap", "wooden click"], "was": [], "synth": "tick"},
+    "count":      {"means": "pasa uno más", "use": "conteo, lista que avanza, reloj", "avoid": "como único sonido de algo importante", "at": "contact", "gain": 0.28, "max": 0.25, "q": ["tick", "clock tick", "click short"], "was": ["tick"]},
+    "land":       {"means": "algo con peso se asienta", "use": "una figura cae o se planta", "avoid": "cosas ligeras", "at": "contact", "gain": 0.50, "max": 0.8, "q": ["thud", "soft thud", "object drop thud"], "was": ["thud"]},
+    "impact":     {"means": "golpe que cambia la historia", "use": "una vez por video, dos como mucho", "avoid": "transiciones normales", "at": "contact", "gain": 0.75, "max": 2.0, "q": ["cinematic impact", "deep impact", "big drum hit"], "was": ["slam"]},
+    "pass":       {"means": "algo pasa rápido", "use": "objeto o texto que cruza o se desliza", "avoid": "movimientos lentos", "at": "start", "gain": 0.20, "max": 0.6, "q": ["swish", "swoosh short", "swipe"], "was": ["swish"]},
+    "transition": {"means": "cambia la escena", "use": "la cámara viaja o un objeto nos lleva", "avoid": "dentro de una escena", "at": "start", "gain": 0.34, "max": 1.2, "q": ["whoosh", "air whoosh", "whoosh transition"], "was": ["whoosh"]},
+    "reveal":     {"means": "aquí está lo valioso", "use": "producto, resultado o logo", "avoid": "pasos intermedios", "at": "start", "gain": 0.22, "max": 2.2, "q": ["chime glimmer", "bar chimes", "sparkle magic"], "was": [], "synth": "ding"},
+    "confirm":    {"means": "salió bien", "use": "pago, sí, tarea lista", "avoid": "cada aparición", "at": "contact", "gain": 0.20, "max": 1.2, "q": ["ding bell", "small bell", "success bell"], "was": ["ding"]},
+    "money":      {"means": "dinero", "use": "venta, precio, ahorro", "avoid": "cualquier otro logro", "at": "contact", "gain": 0.28, "max": 0.9, "q": ["coin", "coin drop", "coins clink"], "was": ["coin"]},
+    "draw":       {"means": "alguien dibuja o escribe", "use": "trazo, firma, subrayado", "avoid": "texto que sólo aparece", "at": "start", "gain": 0.30, "max": 1.2, "q": ["pencil writing", "pencil drawing", "marker writing"], "was": ["zip"]},
+    "type":       {"means": "alguien teclea", "use": "chat o código que se escribe", "avoid": "texto que entra completo", "at": "start", "gain": 0.24, "max": 1.2, "q": ["keyboard typing", "typing keyboard"], "was": [], "synth": "tick"},
+    "page":       {"means": "se pasa la hoja", "use": "libro, libreta, capítulo nuevo", "avoid": "transiciones sin papel", "at": "start", "gain": 0.42, "max": 1.3, "q": ["page turn", "page flip", "paper page turn"], "was": [], "synth": "swish"},
+    "close":      {"means": "se cierra y termina", "use": "libro, puerta, caja; final", "avoid": "a media historia", "at": "contact", "gain": 0.50, "max": 1.0, "q": ["book close", "closing book", "box close"], "was": [], "synth": "thud"},
+    "wave":       {"means": "el mar empuja", "use": "ola, barco, viaje", "avoid": "agua pequeña", "at": "start", "gain": 0.34, "max": 2.6, "q": ["wave crash", "ocean wave crash", "wave splash"], "was": [], "synth": "whoosh"},
+    "thunder":    {"means": "poder o castigo", "use": "rayo, tormenta, dios enojado", "avoid": "humor ligero", "at": "contact", "gain": 0.50, "max": 2.8, "q": ["thunder clap", "thunder strike", "lightning thunder"], "was": [], "synth": "slam"},
+    "fire":       {"means": "algo arde", "use": "antorcha, incendio, ira", "avoid": "calor de hogar", "at": "start", "gain": 0.34, "max": 1.8, "q": ["fire whoosh", "fire ignite", "torch fire"], "was": [], "synth": "whoosh"},
+    "creak":      {"means": "madera que cede", "use": "barco, puerta vieja, caballo de madera", "avoid": "muebles modernos", "at": "start", "gain": 0.32, "max": 1.6, "q": ["wood creak", "creaking wood", "ship creak"], "was": [], "synth": "zip"}
+  }
+}
