@@ -1,0 +1,45 @@
+@font-face { font-family: Inter; font-weight: 100 900; font-display: block; src: url("assets/inter.woff2") format("woff2"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--night); font-family: Inter, sans-serif; color: var(--text); -webkit-font-smoothing: antialiased; }
+#root, .o, .e, .l { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+#root { overflow: hidden; background: var(--night); } .o { display: none; } .l { pointer-events: none; }
+.w { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; line-height: 1; letter-spacing: -.052em; white-space: nowrap; }
+.w i { display: inline-block; font-style: normal; } .w b { display: inline-block; font-weight: inherit; }
+.w .sp { display: inline; letter-spacing: 0; }
+.lit { padding: .08em .06em .16em; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ph { position: absolute; left: 310px; top: 480px; width: 460px; height: 960px; transform-style: preserve-3d; }
+.ph > * { position: absolute; left: 0; top: 0; width: 460px; height: 960px; border-radius: 74px; }
+.ph .side { border: 6px solid var(--edge); background: var(--body); } .ph .side:nth-child(-n+3), .ph .side:nth-child(22) { border-color: var(--edge2); }
+.ph .back { background: var(--body); border: 4px solid var(--edge2); backface-visibility: hidden; }
+.ph .back u { position: absolute; left: 34px; top: 34px; width: 190px; height: 200px; border-radius: 54px; background: var(--edge); } .ph .back s { position: absolute; width: 76px; height: 76px; border-radius: 50%; background: #05060b; border: 7px solid var(--edge2); }
+.ph .face { background: #05060b; border: 5px solid var(--edge2); overflow: hidden; backface-visibility: hidden; }
+.scr { position: absolute; left: 10px; top: 10px; right: 10px; bottom: 10px; border-radius: 58px; overflow: hidden; background: var(--paper); color: var(--ink); text-align: left; }
+.scr > img.full { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.isl { position: absolute; left: 50%; top: 24px; width: 118px; height: 32px; margin-left: -59px; border-radius: 20px; background: #05060b; }
+.scr h3 { position: absolute; left: 30px; right: 30px; top: 92px; font-size: 42px; line-height: 1.06; font-weight: 800; letter-spacing: -.045em; }
+.scr .list { position: absolute; left: 24px; right: 24px; top: 212px; }
+.scr .it { display: flex; gap: 16px; align-items: center; padding: 18px; margin-bottom: 14px; border-radius: 24px; background: var(--tint); }
+.scr .it em { flex: none; width: 50px; height: 50px; border-radius: 16px; background: var(--main); display: grid; place-items: center; } .scr .it em svg { width: 60%; height: 60%; }
+.scr .it p { font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: -.035em; } .scr .it small { display: block; font-size: 22px; font-weight: 500; opacity: .65; letter-spacing: -.02em; margin-top: 3px; }
+.scr .msg { width: fit-content; max-width: 330px; padding: 18px 22px; margin-bottom: 16px; border-radius: 28px 28px 28px 8px; background: var(--tint); font-size: 27px; line-height: 1.25; font-weight: 600; letter-spacing: -.025em; }
+.scr .msg.me { margin-left: auto; border-radius: 28px 28px 8px 28px; background: var(--main); color: #fff; }
+.scr .mark { position: absolute; inset: 0; display: grid; place-items: center; } .scr .mark svg, .scr .mark img { width: 62%; height: 40%; object-fit: contain; }
+.tile { position: absolute; width: 136px; height: 136px; border-radius: 34px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.tile svg { width: 58%; height: 58%; } .tile img { width: 64%; height: 64%; object-fit: contain; } .tile.f img { width: 100%; height: 100%; object-fit: cover; }
+.card { position: absolute; overflow: hidden; background: var(--paper); color: var(--ink); text-align: left; } .card > img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.card h4 { position: absolute; left: 30px; right: 20px; top: 34px; font-size: 38px; line-height: 1.05; letter-spacing: -.045em; font-weight: 800; } .card .rows { position: absolute; left: 24px; right: 24px; top: 130px; } .card .rows p { padding: 18px 20px; border-radius: 20px; background: var(--tint); font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -.035em; margin-bottom: 14px; } .card .rows p:nth-child(2) { background: var(--main); color: #fff; } .card .rows.n1 p { font-size: 36px; padding: 24px 22px; } .card .rows.n2 p { font-size: 31px; } .card .pic { position: absolute; left: 24px; top: 34px; width: 150px; height: 150px; } .card .pic > * { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wash { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(160deg, var(--main), var(--soft) 55%, var(--spark)); }
+.win { position: absolute; left: 60px; top: 330px; width: 960px; height: 1080px; border-radius: 44px; background: var(--panel); border: 2px solid var(--line); overflow: hidden; }
+.win .bar { position: absolute; left: 0; right: 0; top: 0; height: 92px; border-bottom: 2px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 0 34px; font-size: 31px; font-weight: 700; letter-spacing: -.02em; } .win .bar i { width: 20px; height: 20px; border-radius: 50%; background: var(--line); } .win .bar i + span { margin-left: 12px; }
+.win .ask { position: absolute; left: 40px; top: 140px; width: 440px; padding: 26px 28px; border-radius: 32px 32px 8px 32px; background: var(--main); color: #fff; font-size: 34px; line-height: 1.24; font-weight: 600; letter-spacing: -.02em; }
+.win .did { position: absolute; left: 40px; width: 450px; display: flex; gap: 18px; align-items: center; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -.025em; } .ok { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--good); display: grid; place-items: center; }
+.win .flat { position: absolute; left: 520px; top: 140px; width: 400px; height: 880px; border-radius: 60px; background: #05060b; border: 4px solid var(--edge2); overflow: hidden; } .win .flat .scr { zoom: .872; }
+.lab { position: absolute; width: 320px; text-align: center; font-size: 36px; font-weight: 600; letter-spacing: -.02em; }
+.step { position: absolute; left: 84px; top: 0; width: 940px; transform-origin: 0 0; text-align: left; } .step .k { font-size: 46px; font-weight: 500; letter-spacing: -.02em; opacity: .6; } .step .t { margin-top: 16px; font-weight: 800; line-height: 1.1; letter-spacing: -.05em; white-space: nowrap; width: fit-content; }
+.step .r { display: flex; gap: 30px; margin-top: 70px; align-items: center; font-size: 48px; line-height: 1.18; letter-spacing: -.03em; } .step .r u { flex: none; width: 290px; text-decoration: none; font-weight: 500; opacity: .66; } .step .r p { flex: 1; font-weight: 700; } .step .tile { position: relative; width: 104px; height: 104px; border-radius: 27px; } .step .ics { display: flex; gap: 18px; }
+.chk { position: absolute; left: 0; top: 0; display: flex; gap: 32px; align-items: center; font-weight: 700; line-height: 1; letter-spacing: -.045em; white-space: nowrap; transform-origin: 0 50%; } .chk em { flex: none; width: 92px; height: 92px; border-radius: 28px; background: #fff; display: grid; place-items: center; } .chk em svg { width: 54px; height: 54px; }
+.pill { position: absolute; left: 80px; top: 850px; width: 900px; height: 190px; border-radius: 100px; background: var(--panel); border: 2px solid var(--line); overflow: hidden; } .pill .tile { left: 24px; top: 24px; width: 138px; height: 138px; border-radius: 50%; } .pill .n { position: absolute; left: 196px; top: 0; line-height: 186px; font-size: 50px; font-weight: 600; letter-spacing: -.035em; white-space: nowrap; } .pill .bt { position: absolute; right: 28px; top: 32px; height: 122px; min-width: 230px; padding: 0 40px; border-radius: 62px; background: var(--main); color: #fff; font-size: 42px; line-height: 120px; font-weight: 700; text-align: center; letter-spacing: -.02em; white-space: nowrap; }
+.hand { position: absolute; left: 0; top: 0; width: 130px; height: 130px; pointer-events: none; }
+.boom { position: absolute; left: -1700px; top: -1700px; width: 3400px; height: 3400px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, var(--spark) 0, var(--soft) 30%, var(--main) 72%); }
+.url { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; } .note { position: absolute; left: 80px; right: 80px; text-align: center; font-size: 38px; font-weight: 600; letter-spacing: -.02em; opacity: .8; }
+.step.n1 .r, .step.n2 .r, .step.n3 .r { margin-top: 120px; font-size: 58px; } .step.n3 .r u, .step.n2 .r u, .step.n1 .r u { width: 320px; } .step.n4 .r { margin-top: 92px; font-size: 52px; }

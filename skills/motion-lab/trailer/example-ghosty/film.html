@@ -1,0 +1,26 @@
+<!-- La muestra de la galería: el tráiler de la app de Ghosty hecho con esta plantilla. -->
+<style>
+.tile img[src*="woocommerce"] { width: 88%; height: 88%; }
+</style>
+<script>
+const COLORS = colors({ night: "#02040c", main: "#2f6bff", soft: "#a99cff", spark: "#ff8a5c" });
+
+scene("portada", { type: "portada", label: "Portada", lines: ["Ghosty", "ya está en", "tu celular"] });
+
+scene("aparece", { type: "telefono", label: "La app", move: "canto", screen: { logo: "i-ghosty.png", dark: true } });
+
+scene("elige", { type: "tambor", label: "Conecta lo tuyo", start: "Conecta tu", words: ["calendario", "correo", "Drive", "tienda", "CRM"], total: ["Más de", "30 apps"],
+  tiles: ["i-google-calendar.svg", "i-calendly.svg", "i-google-contacts.png", "i-notion.svg", "i-zapier.svg", "i-gmail.svg", "i-slack.svg", "i-hubspot.svg", "i-kommo.png", "i-google-drive.svg", "i-airtable.svg", "i-monday.png", "i-shopify.svg", "i-mercadolibre.png", "i-woocommerce.svg", "i-mercadopago.svg", "i-stripe.svg", "i-paypal.svg", "i-linear.svg", "i-github.svg"] });
+
+scene("pide", { type: "palabra", label: "Pídele", look: "luz", lines: ["Pídele", "por voz"] });
+
+scene("hecho", { type: "pedido", label: "Cómo trabaja", bar: "La computadora de Ghosty", ask: "Agenda con Laura y mándale la cotización", steps: ["Cita creada", "Cotización en PDF", "Correo enviado"], screen: "s-e2.jpg" });
+
+scene("equipos", { type: "trio", label: "Tus equipos", title: ["En iPhone", "y Android"], phones: [{ screen: "s-1-chats.jpg", label: "Tus chats" }, { screen: "s-and.jpg", label: "Tus archivos" }, { screen: "s-4-tabla.jpg", label: "Tus tablas" }] });
+
+scene("razones", { type: "lista", label: "Lo que hace", items: ["Agenda tus citas", "Manda tus correos", "Genera tus PDF", "Te pide permiso"] });
+
+scene("descarga", { type: "boton", label: "Descarga", lines: ["Descárgala", "gratis"], name: "Ghosty", button: "Obtener", icon: "i-ghosty.png" });
+
+scene("cierre", { type: "cierre", label: "Cierre", name: "Ghosty", ghosty: true, url: "ghosty.studio/descarga", note: "iPhone y Android", around: ["i-google-calendar.svg", "i-gmail.svg", "i-google-drive.svg", "i-mercadopago.svg", "i-notion.svg", "i-slack.svg", "i-shopify.svg", "i-hubspot.svg", "i-stripe.svg", "i-airtable.svg"] });
+</script>

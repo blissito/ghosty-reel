@@ -1,0 +1,5 @@
+{
+  "calls": {
+    "scene": { "settings": ["type", "move", "look", "tiles", "icon", "around"] }
+  }
+}
