@@ -57,8 +57,21 @@ mitad de abajo vacía ni todo apretado arriba.
   vecinos (el texto que no se pintó un cuadro, una capa que se apaga y vuelve). En cada empalme y cambio de texto
   corre la prueba fina, que sí falla: `--en 1.5,11.7` (los segundos de tus empalmes).
 
+## Cuando algo toca, sostiene, contiene o tapa a otra cosa
+
+- **Recipiente en dos piezas**: fondo, luego lo que lleva dentro con su sombra, y encima el borde de enfrente.
+- **Pellizco**: índice detrás, objeto, pulgar delante. Cuenta los dedos de toda mano generada con IA.
+- Donde dos cosas se tocan va una sombra corta; si sus colores se parecen, una línea clara las separa.
+- **Un globo se hace a la medida de su palabra**: mídela y deja el mismo aire arriba, abajo y a los lados.
+- **Hoja de contactos antes de entregar**: lista cada uno de esos momentos y míralos en grande. En cada recuadro: ¿qué va
+  delante?, ¿hay sombra?, ¿cabe?, ¿choca con un texto?, ¿el aire es parejo?
+  Saca los cuadros con `npx hyperframes snapshot` o `reel.mjs frames` y recórtalos con
+  `python3 $SK/tools/contactos.py contactos.json contactos.png` (pide Pillow; saca los cuadros solo si está el CLI de Ghosty).
+
 ## Escenas que se ven y cortinillas
 
+- **Sostén la escena**: la última acción, ya terminada, se queda a la vista 0.6–0.9 s antes de la transición. Si la voz no
+  deja lugar, abre la pausa en un silencio entre frases; no la regeneres. Con texto que leer sigue mandando el mínimo de 2.5 s.
 - Cada escena queda **completa y quieta ≥ 2.5 s** después de que entra su último elemento, antes de su
   cortinilla (y la última, antes del final). SFX en cada animación. **`reel.mjs frames` lo mide** en la línea de
   tiempo de GSAP (`window.__timelines`): «armado» = el último tween de la escena que termina antes de la

@@ -14,6 +14,7 @@ Estilo: <id de templates/estilos/ESTILOS.md; «casa» sólo para FixterGeek o Gh
 - **Abre con:** <pregunta directa al espectador sobre su situación real, o un objeto concreto que se ve>
 - **Cierra con:** <la imagen de apertura vuelve transformada>
 - **Se lleva:** <la idea concreta que el espectador repite después>
+- **Tono de la música:** <qué debe sentirse y qué música lo da; si el tema no es infantil, la música tampoco>
 
 ## Guion por beat
 Cada frase se entiende sola: nada de «eso», «lo anterior», pronombres que apunten a otra frase.
@@ -26,18 +27,18 @@ $1–2 MXN por reel) o «—». Nunca fotos de bancos de stock.
 segundo en que entra su cortinilla. Entre los dos van **≥ 2.5 s**. Máximo **6 beats en 30 s** (8 en 45, 10 en 60).
 Si no cabe, se recorta texto o beats, nunca el tiempo de lectura.
 
-| Beat | Tiempo aprox. | Lo que se ve (objeto concreto, no diagrama) | Imagen | Armado hasta | Quieta hasta | Frase literal (voz y subtítulo) |
-|---|---|---|---|---|---|---|
-| hook | 0–5 s | | | | | |
-| … | | | | | | |
-| cierre | | | | | | CTA con verbo; la URL se dice como se lee («formmy punto app») y completa va sólo en pantalla |
+| Beat | Tiempo aprox. | Lo que se ve (objeto concreto, no diagrama) | Imagen | Armado hasta | Quieta hasta | ¿Qué objeto nos lleva a la siguiente? | Frase literal (voz y subtítulo) |
+|---|---|---|---|---|---|---|---|
+| hook | 0–5 s | | | | | | |
+| … | | | | | | | |
+| cierre | | | | | | — | CTA con verbo; la URL se dice como se lee («formmy punto app») y completa va sólo en pantalla |
 
 ## Datos y fuentes
 Cada número o afirmación del guion tiene su fila en `FUENTES.md`. Lo que no tenga fuente se quita o se
 dice como pregunta.
 
 ## ✅ Aprobación 1 — guion
-Se enseña: storytelling, guion por beat y fuentes. **No se sintetiza voz ni se renderiza nada antes del sí.**
+Se enseña: storytelling, tono de la música, guion por beat con sus transiciones y fuentes. **No se sintetiza voz ni se renderiza nada antes del sí.**
 
 ## ✅ Aprobación 2 — arranque
 Se enseña: la hoja de cuadros del video completo y los primeros 3 s con voz y música. Es lo que decide si
