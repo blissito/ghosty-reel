@@ -31,13 +31,15 @@ const advance = (file) => { const b = readFileSync(`assets/${file}`), u16 = (o) 
   const upm = u16(T.head + 18), nh = u16(T.hhea + 34), adv = (g) => u16(T.hmtx + 4 * Math.min(g, nh - 1)); let sub = 0; for (let i = 0; i < u16(T.cmap + 2); i++) { const o = T.cmap + u32(T.cmap + 4 + i * 8 + 4); if (u16(o) === 4) sub = o; }
   const sc = u16(sub + 6) / 2, gid = (c) => { for (let i = 0; i < sc; i++) if (u16(sub + 14 + i * 2) >= c) { const st = u16(sub + 16 + sc * 2 + i * 2); if (st > c) return 0; const dl = u16(sub + 16 + sc * 4 + i * 2), ro = sub + 16 + sc * 6 + i * 2, r = u16(ro); return r ? u16(ro + r + (c - st) * 2) : (c + dl) & 65535; } return 0; }, out = {};
   for (let c = 32; c < 383; c++) { const g = gid(c); if (g) out[String.fromCharCode(c)] = Math.round((adv(g) * 1000) / upm); } for (const ch of "–—‘’“”…•€™") { const g = gid(ch.charCodeAt(0)); if (g) out[ch] = Math.round((adv(g) * 1000) / upm); } return out; };
+// Alto de una mayúscula (tabla OS/2): con él queda centrada de verdad la palabra de un globo
+const capital = (file) => { const b = readFileSync(`assets/${file}`), T = {}; for (let i = 0; i < b.readUInt16BE(4); i++) { const o = 12 + i * 16; T[b.toString("latin1", o, o + 4)] = b.readUInt32BE(o + 8); } const o = T["OS/2"], h = o && b.readUInt16BE(o) >= 2 ? b.readInt16BE(o + 88) : 0; return h > 0 ? h / b.readUInt16BE(T.head + 18) : 0.7; };
 // Letras: las elige film.html con fonts({ title, body }); se mide cada una para que nada se corte
 const fontCall = (bare.match(/^fonts\(([\s\S]*?)\)/m) || [])[1] || "", fontOf = (k, d) => { const f = (fontCall.match(new RegExp(`\\b${k}\\s*:\\s*["']([^"']+\\.(?:ttf|otf))["']`)) || [])[1]; return f && files.includes(f) ? f : d; };
 const fonts = { title: fontOf("title", "Poppins-ExtraBold.ttf"), body: fontOf("body", "Poppins-SemiBold.ttf") }, MOODS = ["warm", "pulse", "calm", "tense", "playful", "none"];
 // Cuánto dura cada clip de assets/ (s.clip): el motor no deja pedirle más video del que trae
 const probe = (f) => Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `assets/${f}`], { encoding: "utf8" }).stdout) || 0;
 const clipLong = Object.fromEntries(files.filter((f) => /\.mp4$/i.test(f) && new RegExp(`["']${f.replace(/[.]/g, "\\.")}["']`).test(bare)).map((f) => [f, Math.round(probe(f) * 100) / 100]));
-const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body) } };
+const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
 const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" });
@@ -56,8 +58,9 @@ function rehearse() {
 }
 // El largo de cada escena sale de su voz, de su última acción y de dejar leer su último texto (2.5 s quieto). La
 // salida a la escena que sigue se cuenta aparte: el subtítulo ya se fue cuando empieza. Se repite hasta que ya no cambia
-const HOLD = 2.5; let f; for (let i = 0; i < 10; i++) { f = rehearse(); if (f.problems.length) die(f.problems); let moved = false;
-  f.scenes.forEach((s, k) => { const n = f.scenes[k + 1], want = Math.max(s.voice ? s.voiceEnd - s.start + (n ? 0.15 : 0.9) : 0, s.read ? s.read + HOLD : 0, s.done + 0.5, 1.2) + (n ? n.pre : 0), b = Math.ceil(want / f.beat - 0.01); if (data.beats[s.id] !== b) { data.beats[s.id] = b; moved = true; } }); if (!moved) break; if (i === 9) die("el largo de las escenas no se estabiliza: no amarres una entrada a s.end"); }
+// SETTLE: lo que se queda a la vista la última acción, ya terminada, antes de que empiece la transición
+const HOLD = 2.5, SETTLE = 0.8; let f; for (let i = 0; i < 10; i++) { f = rehearse(); if (f.problems.length) die(f.problems); let moved = false;
+  f.scenes.forEach((s, k) => { const n = f.scenes[k + 1], want = Math.max(s.voice ? s.voiceEnd - s.start + (n ? 0.15 : 0.9) : 0, s.read ? s.read + HOLD : 0, s.done + (n && n.pre ? SETTLE : 0.5), 1.2) + (n ? n.pre : 0), b = Math.ceil(want / f.beat - 0.01); if (data.beats[s.id] !== b) { data.beats[s.id] = b; moved = true; } }); if (!moved) break; if (i === 9) die("el largo de las escenas no se estabiliza: no amarres una entrada a s.end"); }
 // el formato lo elige format("…") en film.html; viaja en FILM_DATA para que el motor del navegador lo sepa desde el inicio
 data.shape = f.shape || "vertical"; const SW = f.width || 1080, SH = f.height || 1920, RES = { vertical: "portrait", square: "square", wide: "landscape" }[data.shape];
 const notes = [...new Set(f.warnings)], guessed = Object.keys(voice).filter((k) => voice[k].guess); if (guessed.length) notes.push(`todavía sin voz (duración estimada): ${guessed.join(", ")}`); for (const s of f.scenes) if (s.next - s.start > 14) notes.push(`escena "${s.id}" dura ${s.next - s.start} s; pártela en dos`);
@@ -98,5 +101,5 @@ for (const [a, b] of [...busy, [f.seconds, f.seconds]]) { if (a - seen > 1) { co
 // ---------- 7 · audio y ficha
 writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, music: f.music, cues: f.cues.filter((c) => c.t >= 0 && c.t < f.seconds), scenes: f.scenes.map((s) => ({ ...s, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
 py("mix", ".mix.json"); rmSync(".mix.json"); writeFileSync("index.html", html);
-writeFileSync("film.json", JSON.stringify({ shape: data.shape, shapes: ["vertical", "square", "wide"], seconds: f.seconds, width: SW, height: SH, review: { still, cuts: f.scenes.filter((s) => s.pre).map((s) => Math.round((s.start - s.pre / 2) * 100) / 100) }, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
+writeFileSync("film.json", JSON.stringify({ shape: data.shape, shapes: ["vertical", "square", "wide"], seconds: f.seconds, width: SW, height: SH, review: { still, cuts: f.scenes.filter((s) => s.pre).map((s) => Math.round((s.start - s.pre / 2) * 100) / 100), touches: f.touches || [] }, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
 console.log("Listo. " + tail);
