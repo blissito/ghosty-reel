@@ -1,29 +1,19 @@
-<!-- Aquí se edita el video. Lee GUIDE.md: desde cero, sin plantilla. Escribe la historia en tres renglones y luego las escenas. -->
+<!-- Aquí se edita el video. Lee GUIDE.md: desde cero, sin plantilla. Primero la dirección; después las escenas. -->
 <style>
 /* CSS propio, si hace falta. Sin !important. */
 </style>
 <script>
-format("vertical"); // formato del video: "vertical" (1080×1920), "square" (1080×1080) o "wide" (1920×1080)
-look("suave"); // letras y subtítulo: elige el que va con ESTE negocio (GUIDE.md, «El look»)
+format("vertical"); // "vertical" (1080×1920), "square" (1080×1080) o "wide" (1920×1080)
 
-// ---------- EL NEGOCIO ----------
-const COLORS = colors({
-  paper: "#fbf7f2", // fondo claro
-  mist: "#efe7de",  // fondo claro 2
-  main: "#2f6f6a",  // color del negocio
-  soft: "#a8d5c9",  // tres colores de apoyo
-  warm: "#f2c260",
-  peach: "#f0b49e",
-  deep: "#173b39",  // fondo oscuro
-  light: "#ffe28f", // texto destacado sobre fondo de color
-});
-icons({ // iconos propios: lienzo 100×100, trazo redondo de 9; fill="warm" usa tus colores
+// ---------- LA DIRECCIÓN DE ESTE VIDEO: escríbela completa antes de la primera escena ----------
+direction({
+  idea: "",
+  world: "",
+  camera: "",
+  transitions: {},
 });
 
-// ---------- LA HISTORIA (tres renglones, ver GUIDE.md) ----------
-// ABRE:
-// CIERRA:
-// SE LLEVA:
+// ---------- colors({…}), fonts({…}), captions({…}), music({…}): salen de la dirección ----------
 
-// ---------- ESCENAS: escribe aquí cada scene("id", {…}, (s) => {…}) con su renglón en lines.json ----------
+// ---------- ESCENAS: cada scene("id", {…}, (s) => {…}) lleva su renglón en lines.json ----------
 </script>

@@ -1,8 +1,0 @@
-GUIDE.md
-assets/engine.js
-assets/base.css
-assets/looks.json
-assets/rig.js
-assets/spring-curves.js
-tools
-changes.json
