@@ -1,0 +1,8 @@
+[
+  { "id": "v0", "text": "¿Tu agente de IA se tarda mucho?", "say": "¿Tu agente de IA se tarda mucho?" },
+  { "id": "v1", "text": "El lunes, DeepSeek actualizó su modelo barato: V4.1 Flash.", "say": "El lunes, Deep Seek actualizó su modelo barato: ve cuatro punto uno Flash." },
+  { "id": "v2", "text": "Antes solía pedir las cosas una por una. Ahora pide varias a la vez, y espera menos.", "say": "Antes solía pedir las cosas una por una. Ahora pide varias a la vez, y espera menos." },
+  { "id": "v3", "text": "En la prueba de terminal subió de 39 a 61 puntos. Opus 5.5 saca 66.", "say": "En la prueba de terminal subió de treinta y nueve a sesenta y un puntos. Opus cinco punto cinco saca sesenta y seis." },
+  { "id": "v4", "text": "Pero por cada dólar que cobra DeepSeek por escribir, Opus cobra más de dieciséis.", "say": "Pero por cada dólar que cobra Deep Seek por escribir, Opus cobra más de dieciséis." },
+  { "id": "v5", "text": "Crea tu propio agente de IA en ghosty.studio y conéctale tu llave de DeepSeek.", "say": "Crea tu propio agente de IA en Gosti punto studio, y conéctale tu llave de Deep Seek." }
+]

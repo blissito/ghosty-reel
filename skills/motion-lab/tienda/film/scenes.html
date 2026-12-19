@@ -1,0 +1,36 @@
+<!-- Escenas para copiar a film.html. Este archivo no se construye. Cada una necesita su renglón en lines.json con el mismo id. -->
+<script>
+// EL PROBLEMA (para un video que le habla al dueño de un negocio). Frase: «Son las once de la noche y diecisiete clientes siguen esperando.»
+scene("problema", { bg: "mist", enter: "halves", label: "El problema" }, (s) => {
+  s.rise(s.text("Nadie contesta", { size: 76 }), s.beat(0.4));
+  s.chats({ time: "23:04", label: "Hora", count: 17, countLabel: "Sin contestar", at: s.beat(1), rows: [
+    { name: "Mariana", text: "¿Hacen envíos a Puebla?", time: "23:01" },
+    { name: "Jorge", text: "¿Siguen abiertos?", time: "23:02" },
+    { name: "Sofía", text: "¿Aceptan tarjeta?", time: "23:04", on: "esperando" },
+  ] });
+});
+
+// PANEL (sólo con cifras reales que dio la persona). Frase: «En diciembre vendimos 38 mil 700 pesos en 27 pedidos.»
+scene("panel", { enter: "columns", label: "El panel" }, (s) => {
+  s.rise(s.text("Así va diciembre", { size: 76 }), s.beat(0.4));
+  s.dashboard({ title: "Ventas de diciembre", at: s.beat(1), kpis: [{ label: "Ventas del mes", value: "$38,700" }, { label: "Pedidos", value: "27" }],
+    bars: [3, 5, 4, 6, 8, 7, 9, 12], barsLabel: "Ventas por semana", orders: [{ name: "Ana R.", note: "Tenis Lila · talla 25", tag: "Pagado" }, { name: "Luis G.", note: "Tenis Menta · talla 27", tag: "En camino" }] });
+});
+
+// AVISO EN EL TELÉFONO. Frase: «Cuando cae un pedido, te llega el aviso al momento.»
+scene("aviso", { bg: "soft", enter: "ball", label: "El aviso" }, (s) => {
+  s.rise(s.text("Pedido nuevo", { size: 76 }), s.beat(0.4));
+  s.notice({ app: "Pasos MX", title: "Ana compró unos Tenis Lila", note: "Pagado con tarjeta · $1,389", icon: "bag", at: s.word("aviso") });
+});
+
+// COBRO VISTO POR EL DUEÑO: el cliente avisa y el dinero sube en su cuenta. Frase: «Tu clienta paga y el dinero llega directo a tu cuenta.»
+scene("cobro", { enter: "burst", label: "El cobro" }, (s) => {
+  s.rise(s.text("Cobras al momento", { size: 76 }), s.beat(0.4));
+  s.checkout({ shop: "Pasos MX", items: [["Tenis Lila · talla 25", "$1,290"], ["Envío", "$99"]], total: "$1,389", paid: "Listo, ya pagué", account: "Tu cuenta", done: "Pasos MX cerró una venta", payOn: "paga", at: s.beat(1) });
+});
+
+// PRODUCTO SIN FOTO (icono sobre color). Frase: «Nuestro pastel de tres leches para veinte personas cuesta seiscientos cincuenta pesos.»
+scene("producto", { bg: "mist", enter: "disc", label: "El producto" }, (s) => {
+  s.product({ icon: "cake", color: "peach", name: "Tres leches · 20 personas", price: "$650", tag: "Más pedido", at: s.beat(0.6) });
+});
+</script>

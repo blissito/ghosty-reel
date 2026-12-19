@@ -1,0 +1,67 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: Pasos MX, una tienda de tenis de Puebla que vende en línea. -->
+<style>
+/* CSS propio, si hace falta. Sin !important. */
+</style>
+<script>
+format("vertical"); // el lienzo: "vertical" (1080×1920), "square" (1080×1080) o "wide" (1920×1080). Todo se acomoda solo
+
+// ---------- TODO LO QUE CAMBIA DE UN NEGOCIO A OTRO ----------
+const COLORS = colors({
+  paper: "#f3f2fb", // fondo claro
+  mist: "#e6e4f7",  // fondo claro 2
+  main: "#7f7ee0",  // color del negocio (botones, precios)
+  soft: "#bfe7dc",  // tres colores de apoyo
+  warm: "#f2cf6b",
+  peach: "#f1bca8",
+  deep: "#24234a",  // fondo oscuro
+  light: "#ffe08a", // texto destacado sobre fondo de color
+});
+const SHOP = { name: "Pasos MX", url: "pasosmx.com" };
+const PRODUCTS = [ // fotos de la persona: assets/ref-1.jpg… Sin foto: { icon: "bag", color: "soft" }
+  { name: "Tenis Lila", price: "$1,290", photo: "ref-1.jpg" },
+  { name: "Tenis Menta", price: "$1,190", photo: "ref-2.jpg" },
+  { name: "Tenis Mostaza", price: "$990", photo: "ref-3.jpg" },
+];
+
+// ---------- ESCENAS: quita, mueve, duplica o agrega bloques completos ----------
+
+// Pregunta: el cuadro 0 es sólo texto; el producto entra después del golpe 2
+scene("pregunta", { captions: false, label: "Pregunta" }, (s) => {
+  s.cover("¿Buscas tenis cómodos para caminar todo el día?", { accent: "todo el día?" });
+  s.product({ ...PRODUCTS[0], tag: "Nuevo", note: "Suela suave y ligera", at: s.beat(2.4) });
+});
+
+// La tienda: la dirección se escribe sola y caen los productos
+scene("tienda", { enter: "ball", label: "La tienda" }, (s) => {
+  s.rise(s.text("Toda la tienda en línea", { size: 76 }), s.beat(0.4));
+  s.store({ url: SHOP.url, name: SHOP.name, products: PRODUCTS, at: s.beat(1), buyOn: "precio" });
+});
+
+// WhatsApp: el cliente pregunta y el negocio contesta con foto y precio
+scene("whatsapp", { bg: "mist", enter: "halves", label: "WhatsApp" }, (s) => {
+  s.rise(s.text("¿Dudas? Escríbenos", { size: 76 }), s.beat(0.4));
+  s.whatsapp({ name: SHOP.name, status: "Contesta en minutos", at: s.beat(1), messages: [
+    { text: "¿Tienen los lila en talla 25?", time: "10:41" },
+    { me: true, text: "¡Sí! Aquí están:", photo: "ref-1.jpg", time: "10:42", on: "foto" },
+    { me: true, text: "Tenis Lila, talla 25", price: "$1,290", time: "10:42", on: "precio" },
+  ] });
+});
+
+// Pago: se paga, se aprueba y llega la confirmación
+scene("pago", { enter: "columns", label: "El pago" }, (s) => {
+  s.rise(s.text("Pagas seguro", { size: 76 }), s.beat(0.4));
+  s.checkout({ shop: SHOP.name, items: [["Tenis Lila · talla 25", "$1,290"], ["Envío a domicilio", "$99"]], total: "$1,389", payOn: "tarjeta", done: "Pedido confirmado", at: s.beat(1) });
+});
+
+// Envío: la guía y el camión que avanza
+scene("envio", { bg: "soft", enter: "disc", label: "El envío" }, (s) => {
+  s.rise(s.text("Te lo llevamos", { size: 76 }), s.beat(0.4));
+  s.shipping({ title: "Tu pedido va en camino", code: "Guía 4821 · Puebla", steps: ["Pagado", "Empacado", "En camino", "Entregado"], reach: 3, eta: "Llega el jueves", at: s.beat(1), on: "mandamos" });
+});
+
+// Cierre: el producto, la acción y la dirección que se escribe sola
+scene("cierre", { bg: "main", enter: "burst", label: "Cierre" }, (s) => {
+  const end = s.ending({ ...PRODUCTS[0], title: "Pide tus tenis hoy", url: SHOP.url, urlOn: "pasosmx.com" });
+  s.dance(end.photo, { nod: 3, every: 4 });
+});
+</script>
