@@ -1,0 +1,6 @@
+[
+ { "id": "portada", "text": "¿Te piden productos de limpieza a las once de la noche?", "say": "¿Te piden productos de limpieza a las once de la noche?" },
+ { "id": "pedido", "text": "En Distribuidora Lupita dejamos tu pedido listo.", "say": "En Distribuidora Lupita dejamos tu pedido listo." },
+ { "id": "manana", "text": "A las siete de la mañana ya está en tu puerta.", "say": "A las siete de la mañana ya está en tu puerta." },
+ { "id": "cierre", "text": "Pide por mensaje en distribuidoralupita.mx", "say": "Pide por mensaje en distribuidora lupita punto eme equis" }
+]

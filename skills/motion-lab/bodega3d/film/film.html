@@ -1,0 +1,20 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: una distribuidora de productos de limpieza en Pachuca. -->
+<script>
+format("vertical"); // este estilo sólo hace videos verticales (1080×1920)
+
+video({ url: "distribuidoralupita.mx", mood: "warm" });
+
+// Las cosas del negocio, de plastilina. place: "nombre: x altura fondo giro grados" (metros). El mostrador está a 0.94 de altura
+prop("garrafa-1", { what: "jug", color: "menta", place: "garrafa-1: -0.18 0.94 0.42 giro 15" });
+prop("garrafa-2", { what: "jug", color: "lila", place: "garrafa-2: 0.24 0.94 0.50 giro -10" });
+prop("letrero", { what: "sign", color: "amarillo", text: "Pedido listo", place: "letrero: -0.20 0.00 1.10 giro 8" });
+prop("caja", { what: "box", color: "cafe", place: "caja: 0.75 0.00 1.00 giro 20" });
+prop("cubeta", { what: "bucket", color: "rosa", place: "cubeta: -0.90 0.00 1.10" });
+
+// Cada escena: su frase en lines.json (mismo nombre), sus renglones, su luz y su toma.
+// shot: "nombre: x y z mira x y z lente grados" = dónde está la cámara, a qué mira y qué tan abierta
+scene("portada", { light: "noche", lines: ["¿TE PIDEN", "DE NOCHE?"], shot: "portada: 0.95 2.10 4.60 mira 0.02 1.15 -0.05 lente 48", show: [] });
+scene("pedido", { light: "noche", lines: ["LO DEJAMOS", "LISTO"], shot: "pedido: 0.20 1.70 2.70 mira 0.00 0.95 0.40 lente 38" });
+scene("manana", { light: "dia", lines: ["A LAS 7", "YA ESTÁ"], shot: "manana: -0.90 1.70 3.10 mira 0.00 1.00 0.30 lente 44" });
+scene("cierre", { light: "dia", lines: ["PIDE POR", "MENSAJE"], shot: "cierre: 0.95 2.10 4.60 mira 0.02 1.15 -0.05 lente 48" });
+</script>
