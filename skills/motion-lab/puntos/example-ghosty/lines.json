@@ -1,0 +1,8 @@
+[
+  { "id": "hook", "text": "¿No sabes editar video?", "say": "¿No sabes editar video?" },
+  { "id": "tipos", "text": "Ghosty hace tu anuncio, tu lanzamiento y tu clase.", "say": "Ghosty hace tu anuncio, tu lanzamiento y tu clase." },
+  { "id": "frase", "text": "Se lo pides en una sola frase.", "say": "Se lo pides en una sola frase." },
+  { "id": "taller", "text": "Ghosty escribe el guion, pone la voz, anima las escenas y hace el render.", "say": "Ghosty escribe el guion, pone la voz, anima las escenas y hace el render." },
+  { "id": "remate", "text": "Tú cuentas la idea. Ghosty la dirige.", "say": "Tú cuentas la idea. Ghosty la dirige." },
+  { "id": "cierre", "text": "Pide tu acceso en ghosty.studio.", "say": "Pide tu acceso en Ghosty punto studio." }
+]

@@ -1,0 +1,32 @@
+<!-- La muestra de la galería: «Ghosty en puntos» hecho con esta plantilla, con el Ghosty oficial 2D vuelto puntos. -->
+<style>
+</style>
+<script>
+const COLORS = colors({ main: "#5a4df2", soft: "#b3acff", night: "#16151f", mist: "#f3f3f6" });
+brand("Ghosty");
+icons({
+  billboard: '<rect x="10" y="12" width="80" height="46" rx="5"/><path d="M50 58V90M34 90H66M24 28H62M24 42H48"/>',
+  rocket: '<path d="M50 8Q72 26 70 58L62 72H38L30 58Q28 26 50 8Z"/><circle cx="50" cy="38" r="8"/><path d="M30 58L16 76L33 72M70 58L84 76L67 72M44 80Q50 94 56 80"/>',
+  cap: '<path d="M6 40L50 22L94 40L50 58Z"/><path d="M24 48V68Q50 82 76 68V48"/><path d="M90 42V66"/>',
+});
+
+scene("hook", { type: "portada", label: "la pregunta", voice: "hook", lines: ["¿No sabes", "*editar*", "video?"], image: "ghosty.png", bubble: "Yo sí." });
+
+scene("tipos", { type: "tarjetas", label: "lo que hace", voice: "tipos", title: ["Ghosty *hace*"], image: "ghosty.png",
+  cards: [{ icon: "billboard", top: "tu", name: "anuncio," }, { icon: "rocket", top: "tu", name: "lanzamiento" }, { icon: "cap", top: "y tu", name: "clase." }] });
+
+scene("frase", { type: "chat", label: "cómo se pide", voice: "frase", title: ["Se lo pides en", "*una sola frase.*"], name: "Ghosty", logo: "ghosty.png", greet: "¿Qué video hacemos?", ask: "Hazme un video de mi cafetería", image: "ghosty.png" });
+
+scene("taller", { type: "taller", label: "el taller", voice: "taller", stamp: "Listo.", cards: [
+  { label: "guion", lines: ["Huele a café recién hecho.", "El pan sale del horno.", "Te guardamos tu mesa."] },
+  { label: "al aire", image: "ghosty.png" },
+  { label: "voz", wave: true, value: "Santa", unit: "español de México" },
+  { label: "escenas", icon: "camera" },
+  { label: "música", bars: true, value: "120", unit: "golpes por minuto" },
+  { label: "render", count: 795, unit: "de 795 cuadros", button: "Video listo" },
+] });
+
+scene("remate", { type: "remate", label: "tú y Ghosty", voice: "remate", lines: ["Tú cuentas", "*la idea.*", "Ghosty", "*la dirige.*"], image: "ghosty.png" });
+
+scene("cierre", { type: "cierre", label: "pide tu acceso", voice: "cierre", name: "Ghosty", image: "ghosty.png", tagline: "De una frase a *tu video.*", button: "Pide tu acceso", url: "ghosty.studio" });
+</script>

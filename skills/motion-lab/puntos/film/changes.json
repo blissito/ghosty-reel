@@ -1,0 +1,6 @@
+{
+  "calls": {
+    "scene": { "settings": ["type", "voice", "image", "logo"] },
+    "brand": { "texts": true, "say": "Cambié el nombre del negocio" }
+  }
+}
