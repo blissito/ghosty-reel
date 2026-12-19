@@ -1,0 +1,21 @@
+[
+  { "id": "gancho", "text": "¿Cuántas tareas de tu negocio sigues haciendo a mano? Te dejo siete que un agente de inteligencia artificial ya hace por ti.", "say": "¿Cuántas tareas de tu negocio sigues haciendo a mano? Te dejo siete que un agente de inteligencia artificial ya hace por ti." },
+  { "id": "uno", "text": "La primera: captura de pedidos.", "say": "La primera: captura de pedidos." },
+  { "id": "pedidos", "text": "Tu agente abre el formulario, escribe los datos y manda el pedido. No te explica cómo: lo hace.", "say": "Tu agente abre el formulario, escribe los datos y manda el pedido. No te explica cómo: lo hace." },
+  { "id": "dos", "text": "La segunda: seguimiento a clientes.", "say": "La segunda: seguimiento a clientes." },
+  { "id": "seguimiento", "text": "Recuerda lo que cada cliente pidió el lunes y le escribe hoy, sin que tú se lo expliques otra vez.", "say": "Recuerda lo que cada cliente pidió el lunes y le escribe hoy, sin que tú se lo expliques otra vez." },
+  { "id": "tres", "text": "La tercera: respuestas al instante.", "say": "La tercera: respuestas al instante." },
+  { "id": "respuestas", "text": "Contesta las preguntas de siempre, aunque lleguen 160 en un día.", "say": "Contesta las preguntas de siempre, aunque lleguen ciento sesenta en un día." },
+  { "id": "fuentes", "text": "Busca en tu catálogo, tus precios y tus horarios, y devuelve una sola respuesta completa.", "say": "Busca en tu catálogo, tus precios y tus horarios, y devuelve una sola respuesta completa." },
+  { "id": "cuatro", "text": "La cuarta: cobranza con permiso.", "say": "La cuarta: cobranza con permiso." },
+  { "id": "permisos", "text": "Tú decides qué puede tocar. Recordar un pago, sí. Dar un descuento o borrar un cliente, no.", "say": "Tú decides qué puede tocar. Recordar un pago, sí. Dar un descuento o borrar un cliente, no." },
+  { "id": "aprobar", "text": "Lo de todos los días lo hace solo, y lo delicado espera a que tú lo apruebes.", "say": "Lo de todos los días lo hace solo, y lo delicado espera a que tú lo apruebes." },
+  { "id": "cinco", "text": "La quinta: tu información.", "say": "La quinta: tu información." },
+  { "id": "informacion", "text": "Lee tus archivos y entiende tu negocio completo, no solo la pregunta del momento.", "say": "Lee tus archivos y entiende tu negocio completo, no solo la pregunta del momento." },
+  { "id": "seis", "text": "La sexta: varias tareas a la vez.", "say": "La sexta: varias tareas a la vez." },
+  { "id": "equipo", "text": "Mientras uno cotiza, otro agenda y otro factura. Ya no tienes un ayudante: tienes un equipo.", "say": "Mientras uno cotiza, otro agenda y otro factura. Ya no tienes un ayudante: tienes un equipo." },
+  { "id": "siete", "text": "Y la séptima: tu proceso en un diagrama.", "say": "Y la séptima: tu proceso en un diagrama." },
+  { "id": "proceso", "text": "Dibuja cómo fluye tu negocio, para que todos lo vean en vez de traerlo en la cabeza.", "say": "Dibuja cómo fluye tu negocio, para que todos lo vean en vez de traerlo en la cabeza." },
+  { "id": "cierre", "text": "Las siete son tareas reales de un negocio. Juntas, son un agente que trabaja sin ti, a la medida de tu negocio.", "say": "Las siete son tareas reales de un negocio. Juntas, son un agente que trabaja sin ti, a la medida de tu negocio." },
+  { "id": "llamada", "text": "Crea tu propio agente de inteligencia artificial en ghosty.studio.", "say": "Crea tu propio agente de inteligencia artificial en ghosty punto studio." }
+]
