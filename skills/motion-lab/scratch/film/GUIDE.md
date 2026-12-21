@@ -110,6 +110,8 @@ Contenido entre y 240 y 1260; los subtítulos viven en y 1284–1396. De y 880 a
 Cuando la persona sube SU video (su producto, su local, su gente), la mesa lo deja en `assets/clip-<n>.mp4` (sin audio) y te dice cuánto dura. Va DENTRO del reel, en movimiento; nunca una foto fija sacada de él.
 - `s.clip("clip-1.mp4", { from: 3 })` llena la escena con el video desde su segundo 3; corre mientras dura la escena. Va primero en la escena: todo lo demás se pinta encima.
 - Ventana en vez de pantalla completa: `s.clip("clip-2.mp4", { from: 0, w: 820, h: 1100, y: 900, round: 40 })`; fuera de la ventana se ve el `bg` de la escena.
+- **Córtalo al ritmo de la voz** (`cuts`): `s.clip("clip-1.mp4", { from: 0, cuts: [{ at: s.word("Vegeta"), from: 25, zoom: 1.4, x: 0.6, y: 0.4 }, { at: s.word("Goku", 2), from: 0.5 }] })`. En cada `at` salta a otro segundo del mismo video; `zoom` (1 a 2.2) se acerca al punto `x`,`y` (0 a 1). Cuando la voz nombra algo que sale en el video, en ese instante se ve ESO. Repetir un tramo corto (ida y vuelta) es un chiste; dejar correr el clip con letreros encima es aburrido.
+- Con cortes, junta 2 o 3 frases en una sola escena: hay menos cortinillas y el video dura menos.
 - Un clip por escena. Si tienes 3 videos, repártelos: un tramo distinto (`from`) en cada escena, siguiendo lo que dice la voz.
 - Encima, poco y en las orillas: título arriba o un botón abajo. El producto del clip nunca queda tapado.
 - Si el build dice que el clip no alcanza, usa un `from` más chico o escribe menos voz en esa escena.

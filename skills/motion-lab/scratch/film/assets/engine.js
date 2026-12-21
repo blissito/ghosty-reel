@@ -176,11 +176,23 @@
       const full = !(o.w || o.h), w = full ? W : o.w || Math.round(W * 0.78), h = full ? H : o.h || Math.round(w * 1.25), from = Math.max(0, Number(o.from) || 0);
       const box = full ? { x: 0, y: 0, w, h } : { x: Math.round((o.x ?? CX) - w / 2), y: Math.round((o.y ?? Z.mid) - h / 2), w, h };
       const start = r2(Math.max(0, this.start - (this.index ? TR[this.enter].pre : 0))), end = r2(this.next + 0.04), long = (D.clips || {})[file];
-      if (long && from >= long - 0.5) fail(this, `s.clip("${file}", { from: ${from} }): el clip sólo dura ${long} s`);
-      else if (long && from + (end - start) > long + 0.05) fail(this, `el clip "${file}" dura ${long} s y esta escena pide ${r2(end - start)} s desde el segundo ${from}: usa un from más chico o una escena más corta (escribe menos voz en ella)`);
+      // `cuts`: el mismo video cortado al ritmo de la voz. Cada corte es un <video> más, pegado al anterior: la nube los pinta igual que uno solo
+      const cuts = [].concat(o.cuts || []).map((q, i) => ({ start: r2(this._time(q && q.at, `el corte ${i + 1} de s.clip`)), from: Math.max(0, Number(q && q.from) || 0), zoom: q && q.zoom, x: q && q.x, y: q && q.y, sound: q && q.sound }));
+      const parts = [{ start, from, zoom: o.cuts ? o.zoom : 0, x: o.fx, y: o.fy }, ...cuts];
       this.node.style.background = "transparent";
-      const c = { k: clips.length, file, start, end, from, box, round: full ? 0 : o.round ?? 40, bg: this.bg[0], scene: this.id };
-      clips.push(c); this._clip = c; return c;
+      parts.forEach((q, i) => {
+        const n = parts[i + 1], till = n ? r2(n.start + 0.04) : end, size = r2(till - q.start);
+        if (n && n.start - q.start < 0.3) return fail(this, `el corte ${i + 1} de s.clip queda a menos de 0.3 s del anterior (o va antes): ponlos en orden y con aire`);
+        if (!n && i && q.start > this.next - 0.3) return fail(this, `el corte ${i} de s.clip empieza cuando la escena ya se va`);
+        if (long && q.from >= long - 0.3) return fail(this, `s.clip("${file}", { from: ${q.from} }): el clip sólo dura ${long} s`);
+        if (long && q.from + size > long + 0.05) return fail(this, `el clip "${file}" dura ${long} s y ${cuts.length ? "este tramo" : "esta escena"} pide ${size} s desde el segundo ${q.from}: usa un from más chico${cuts.length ? ", o mete otro corte" : ", una escena más corta (escribe menos voz en ella) o varios tramos con cuts"}`);
+        // zoom: acercamiento a un punto del cuadro (x, y de 0 a 1); sólo a pantalla completa, donde el marco lo recorta
+        const z = full ? Math.min(2.2, Math.max(1, Number(q.zoom) || 1)) : 1, zw = box.w * z, zh = box.h * z, px = Math.min(1, Math.max(0, q.x ?? 0.5)), py = Math.min(1, Math.max(0, q.y ?? 0.5));
+        const at = z > 1 ? { x: Math.round(Math.min(0, Math.max(box.w - zw, box.w / 2 - px * zw))), y: Math.round(Math.min(0, Math.max(box.h - zh, box.h / 2 - py * zh))), w: Math.round(zw), h: Math.round(zh) } : box;
+        clips.push({ k: clips.length, file, start: q.start, end: till, from: q.from, box: at, round: full ? 0 : o.round ?? 40, bg: this.bg[0], scene: this.id });
+        if (i && q.sound !== false) cue(q.start, q.sound || (i % 2 ? "whoosh" : "pop"), 0.35);
+      });
+      this._clip = clips[clips.length - 1]; return this._clip;
     }
     photo(file, o = {}) { this._file(file); const w = o.w || 640, h = o.h || 640; return this._put("photo", { x: (o.x ?? CX) - w / 2, y: (o.y ?? Z.mid) - h / 2, w, h }, `border-radius:${o.round ?? 48}px;overflow:hidden;background:#fff;border:14px solid #fff;box-shadow:0 18px 40px rgba(25,26,32,.14)`, `<img src="assets/${file}" style="width:100%;height:100%;object-fit:cover;border-radius:${(o.round ?? 48) - 12}px;display:block">`, { name: file, ...o }); }
     svg(markup, o = {}) { const w = o.w || 400, h = o.h || w; return this._put("svg", { x: (o.x ?? CX) - w / 2, y: (o.y ?? Z.mid) - h / 2, w, h }, "", `<svg viewBox="${o.view || "0 0 100 100"}" width="${w}" height="${h}" style="display:block;overflow:visible" fill="none" stroke-linecap="round" stroke-linejoin="round">${tint(markup)}</svg>`, { name: "dibujo", ...o }); }
@@ -317,7 +329,7 @@
     // un texto sobre la línea de s.send no se lee
     for (const b of B) if (b.kind === "text" && !b.over && (s.lines || []).some((l) => l.some(([x, y]) => x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 4 && y < b.y + b.h + 4))) fail(s, `${b.name} queda encima de la línea de s.send; ponlo abajo o arriba de las líneas`);
     // el objeto de cada escena se ve grande: al menos 45 % del lado corto del cuadro
-    const big = Math.round(shape === "vertical" ? 0.56 * W : 0.45 * Math.min(W, H)); if (s.index && !B.some((b) => (b.kind === "svg" || b.kind === "photo") && b.w >= big)) fail(s, `su objeto se ve chico; dibújalo de al menos ${big} de ancho (s.svg con w: ${big} o más)`);
+    const big = Math.round(shape === "vertical" ? 0.56 * W : 0.45 * Math.min(W, H)); if (s.index && !(s._clip && s._clip.box.w >= big) && !B.some((b) => (b.kind === "svg" || b.kind === "photo") && b.w >= big)) fail(s, `su objeto se ve chico; dibújalo de al menos ${big} de ancho (s.svg con w: ${big} o más)`);
     if (!s.index && !s.covered) return fail(s, "es la primera y no trae portada; empieza con s.cover(\"¿pregunta?\") y lo demás desde s.beat(2)");
     if (!s.index) for (const e of s.els) if (!e.isCover && (!e.armed || e.box.t0 < 0.8)) fail(s, `${e.name} saldría en la portada, que es sólo texto; dale entrada desde s.beat(2)`);
   }
@@ -352,7 +364,7 @@
       const live = clips.map((c) => { const wrap = doc.getElementById(`gvclip-${c.k}`); tl.set(wrap, { opacity: 1 }, c.start); tl.set(wrap, { opacity: 0 }, c.end); return { c, v: doc.getElementById(`gvclip-${c.k}-v`) }; });
       const robot = !!(G.navigator && G.navigator.webdriver); let lastT = -1;
       const roll = (t) => { const step = t - lastT; lastT = t; if (robot) return; for (const { c, v } of live) { if (!v || typeof v.pause !== "function") continue; const inside = t >= c.start && t < c.end, want = c.from + t - c.start;
-        if (!inside) { if (!v.paused) v.pause(); continue; } if (Math.abs((v.currentTime || 0) - want) > 0.3) v.currentTime = want; if (step > 0 && step < 0.25) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } };
+        if (!inside) { if (!v.paused) v.pause(); if (t < c.start && c.start - t < 1.2 && Math.abs((v.currentTime || 0) - c.from) > 0.05 && !v.seeking) v.currentTime = c.from; continue; } if (Math.abs((v.currentTime || 0) - want) > 0.3) v.currentTime = want; if (step > 0 && step < 0.25) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } };
       const clock = { t: 0 }; tl.fromTo(clock, { t: 0 }, { t: total, duration: total, ease: "none", onUpdate() { for (const f of frames) if (clock.t >= f.s.start - 0.1 && clock.t <= f.s.next + 0.1) f.fn(clock.t); if (live.length) roll(clock.t); } }, 0); for (const f of frames) f.fn(f.s.start);
       G.__cues = cues; G.__timelines = G.__timelines || {}; G.__timelines.main = tl;
       G.__film = { shape, width: W, height: H, seconds: total, problems, warnings, cues, frames, clips, scenes: scenes.map((s) => ({ id: s.id, label: s.o.label || s.id, start: s.start, end: s.end, next: s.next, rest: TR[s.enter].rest, pre: TR[s.enter].pre, soft: !!s.o.soft, voice: s.voice ? s.o.voice || s.id : null, voiceAt: r2(s.voiceAt), voiceEnd: r2(s.voiceEnd), settled: r2(s.settled - s.start), hold: s.o.hold ?? 2.5 })) };
