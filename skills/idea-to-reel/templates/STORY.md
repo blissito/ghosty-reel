@@ -1,6 +1,6 @@
 # <título del reel>
 
-> Estado: ⬜ aprobación 1 (guion) · ⬜ aprobación 2 (arranque) · ⬜ entregado
+> Estado: ⬜ idea · ⬜ aprobación 1 (guion) · ⬜ aprobación 2 (arranque) · ⬜ entregado
 
 Estilo: <id de templates/estilos/ESTILOS.md; «casa» sólo para FixterGeek o Ghosty>
 
@@ -10,14 +10,23 @@ Estilo: <id de templates/estilos/ESTILOS.md; «casa» sólo para FixterGeek o Gh
 ## La frase de la persona
 «<lo que pidió, literal>»
 
+## Idea (se aprueba antes de llenar lo demás; pruebas en `ref/guion.md`)
+- **Para:** <una persona en una situación concreta>
+- **Idea:** <una oración: qué piensa o hace al terminar>
+- **Le importa porque:** <qué gana, evita o decide>
+- **Caso real:** <quién hizo qué + liga; si no hay: «no encontré; personaje inventado»>
+- **Si es clon:** <qué se calca · qué idea comunica el original · «calcar» o «reescribir», lo que respondió la persona>
+
+<!-- Con el sí a la idea: «Idea aprobada por la persona: 2026-12-11 «sí, ésa»» al inicio de una línea -->
+
 ## Storytelling (3 renglones)
 - **Abre con:** <pregunta directa al espectador sobre su situación real, o un objeto concreto que se ve>
 - **Cierra con:** <la imagen de apertura vuelve transformada>
-- **Se lleva:** <la idea concreta que el espectador repite después>
+- **Se lleva:** <la idea de arriba, como la repetiría el espectador>
 
 ## Guion por beat
 Cada frase se entiende sola: nada de «eso», «lo anterior», pronombres que apunten a otra frase.
-Primer segundo = la frase que detiene el scroll. El dato más fuerte va antes del segundo 3.
+Entre beats va «pero» o «por eso», no «y luego». Primer segundo = la frase que detiene el scroll. El dato más fuerte va antes del segundo 3.
 
 Columna «Imagen»: qué objeto se genera con `generate_image` (MAI Flash) en estilo plano (ver `ref/imagenes.md`;
 $1–2 MXN por reel) o «—». Nunca fotos de bancos de stock.
@@ -37,7 +46,7 @@ Cada número o afirmación del guion tiene su fila en `FUENTES.md`. Lo que no te
 dice como pregunta.
 
 ## ✅ Aprobación 1 — guion
-Se enseña: storytelling, guion por beat y fuentes. **No se sintetiza voz ni se renderiza nada antes del sí.**
+Se enseña: idea ya aprobada, storytelling, guion por beat y fuentes. **No se sintetiza voz ni se renderiza nada antes del sí.**
 
 ## ✅ Aprobación 2 — arranque
 Se enseña: la hoja de cuadros del video completo y los primeros 3 s con voz y música. Es lo que decide si

@@ -1,19 +1,43 @@
 # Guion: la historia manda
 
-> **⏱ Tiempo de lectura antes que todo:** cada escena queda **completa y quieta ≥ 2.5 s** después de que entra
-> su último elemento, antes de su cortinilla (0.6–0.9 s). Máximo **6 beats en 30 s, 8 en 45, 10 en 60**. Si no
-> cabe, se recorta texto o beats, nunca el tiempo de lectura. `reel.mjs` lo comprueba en STORY.md (beats y
-> columnas) y en la línea de tiempo (`frames`).
-
 La historia es el producto; los efectos la sirven. **Nada de HTML, voz, cuadros ni render antes de que la
 persona apruebe `STORY.md`** (`reel.mjs` lo rechaza sin la línea de aprobación). Un minuto cuenta una historia
 completa; no es un demo de efectos.
+
+## Primero la idea (se aprueba antes de la tabla)
+
+Se puede llenar toda la plantilla (pregunta, cierre circular, beats) y no decir nada. Por eso, en este orden:
+
+1. **Público:** una persona en una situación («ya paga la herramienta y sólo la usa para corregir textos»), no
+   «emprendedores». Si el pedido no lo dice, propónlo tú.
+2. **Evidencia:** busca qué está haciendo ya la gente con eso (quién, qué hizo, qué logró), abre las ligas, compara
+   al menos tres casos y anota el elegido en `FUENTES.md`. En un explicativo, el caso es el experimento o el hecho
+   real. Cuenta el caso con crédito; su material sólo con permiso. **Personaje inventado sólo si no hay caso real**,
+   y lo dices al proponer la idea y en pantalla («Historia ilustrativa»).
+3. **Idea:** una oración que sale de esa evidencia: qué piensa o hace esa persona al terminar.
+4. **Mándala en 2–4 renglones** y espera el sí: `Para · Idea · Le importa porque · Caso (con liga)`. Con el sí, anota
+   `Idea aprobada por la persona: <fecha> «<literal>»`. Si la rechaza, cambia público o evidencia, no sólo el personaje.
+
+**Pruebas antes de mandarla.** Si falla una, regresa a la evidencia; no se arregla con estructura:
+- **Cambia el logo:** ¿serviría igual para otro producto o tema? Es genérica. Aplícala también a personaje, objetos
+  y frases: la dueña de una tienda cualquiera, el reloj que apura o «lo que imaginas» caben en cualquier anuncio.
+- **¿Y qué?:** ¿qué hace, decide o le cuenta a alguien esa persona después? «Se entera de lo nuevo» no alcanza.
+- **Una sola:** si necesita «y además», es una lista o son dos videos.
+- **El CTA sale solo:** es el siguiente paso de lo que se vio. Si hay que saltar al producto, la idea está mal.
+
+## Si piden clonar un video
+
+Míralo completo y separa dos cosas: **qué se calca** (ritmo, encuadre, cámara, transiciones; toma por toma y
+comparado lado a lado en movimiento) y **qué idea comunica**. Ilustraciones, marca y personajes son propios. Si el
+original es una lista, dilo y pregunta: «¿La calco como lista o la reescribo alrededor de una idea?». Si pide
+calcarla, no hay idea que aprobar: anota su respuesta en `STORY.md`; la prueba de los objetos sigue valiendo.
 
 ## STORY.md (plantilla en `$SK/templates/STORY.md`)
 
 1. **Flyer primero** si hay marca o evento: una pieza fija que decide paleta, objetos y tono; el video lo reusa.
 2. `Estilo: <id>` (catálogo en `$SK/templates/estilos/ESTILOS.md`; ver `ref/estilo.md`).
-3. **3 líneas:** frase con la que abre · frase con la que cierra · qué se lleva el espectador sobre la marca.
+3. **Idea** aprobada y **3 líneas:** frase con la que abre · frase con la que cierra · qué se lleva (la idea, dicha
+   como la repetiría el espectador; no lo bien que queda la marca).
 4. **Guion por beat** en tabla: beat · tiempo · lo que se ve (objeto concreto) · **imagen** (qué se genera con
    `generate_image`, o «—») · **armado hasta** (segundo en que entra el último elemento) · **quieta hasta**
    (segundo en que entra la cortinilla; ≥ 2.5 s después) · frase literal (voz y subtítulo). Columna opcional
@@ -29,14 +53,19 @@ completa; no es un demo de efectos.
   «¿Todavía» a medias ni la escena compitiendo detrás). La escena entra hacia el 0.9 s y el texto se va a su lugar de
   título. WhatsApp y las redes usan ese cuadro como miniatura: sácalo y míralo antes de entregar.
 - **Cierre circular**: la imagen de apertura vuelve transformada.
+- **Entre beats va «pero» o «por eso», no «y luego»** ([Parker y Stone](https://perell.com/note/but-therefore-rule/)).
+  Ordena la idea; no la sustituye.
 - **Frases concretas** que se entienden solas, sin pronombres que apunten a otra frase.
 - **Clímax en el orden real** del proceso (p. ej. pago → «cerró una venta»).
 - **Nunca cerrar contra la marca.**
-- **CTA con verbo, URL y fecha** si aplica; por defecto «Crea tu propio Agente de IA en ghosty.studio».
+- **CTA con verbo, URL y fecha** si aplica, como consecuencia de lo que se vio. Por defecto «Crea tu propio Agente
+  de IA en ghosty.studio», sólo si la idea lleva ahí.
 - **Duración: 30–60 s**, ≥ 3 escenas y **máximo 6 beats en 30 s (8 en 45, 10 en 60)**; el dato más fuerte
   antes del segundo 3.
-- **Cada escena con un objeto concreto protagonista**, grande; ninguna escena casi vacía (pasó con «Mercado
-  Pago»: un logo chico al centro no es escena; va el objeto: la terminal, el celular con el cobro, el ticket).
+- **Cada escena con un objeto concreto protagonista**, grande; ninguna casi vacía (un logo chico al centro no es
+  escena; va la terminal, el celular con el cobro, el ticket).
+  **Cada objeto contesta «¿qué le dice a quien no conoce la marca?»**: arte de lanzamiento, adorno o mascota de
+  remate que no conteste, fuera.
 - **URLs en la voz:** se escriben como se dicen («formmy punto app») o se evitan («en su propia dirección»);
   la URL completa va sólo en pantalla. `reel.mjs voz` rechaza una frase con URL.
 - **Voz `em_santa` es-419** siempre; otra sólo si la persona la pide, con la línea
@@ -69,7 +98,7 @@ completa; no es un demo de efectos.
 ## Diálogo dictado o texto literal
 
 «Que diga exactamente…» o un anuncio con su copy: la voz se respeta palabra por palabra, pero **no es permiso
-para saltarse la estructura**. Igual propones, alrededor de su texto:
+para saltarse la estructura**. Público e idea salen de su texto: confírmalos. Igual propones, alrededor de él:
 - una **pregunta de gancho** al espectador antes de su diálogo (o pide permiso para abrir con ella);
 - un **cierre circular**;
 - una **tarjeta final con marca y CTA dicho y escrito**: verbo + WhatsApp o URL (y logo si lo hay).

@@ -24,7 +24,7 @@ La persona escribe una frase («hazme un reel de por qué los rayos van en zigza
 reel**. Cada paso tiene dos carriles: **En tu Mac** (todo local) y **En caja** (caja de Ghosty, por `reel.mjs`).
 
 **El detalle vive en `$SK/ref/`; lee sólo el que toque:**
-- `ref/guion.md` — historia, reglas de guion, texto dictado, duración (pasos 2–3)
+- `ref/guion.md` — público, idea y sus pruebas, clonar un video, reglas de guion, texto dictado, duración (pasos 2–3)
 - `ref/estilo.md` — estilos, reglas visuales de la casa, colocación, cortinillas, recetas (paso 5)
 - `ref/imagenes.md` — imágenes generadas con MAI Flash y presupuesto (pasos 3 y 5)
 - `ref/voz.md` — voces, reparto, velocidad, presets, karaoke, música y mezcla, doblaje (pasos 4, 6 y 7)
@@ -50,7 +50,8 @@ reel**. Cada paso tiene dos carriles: **En tu Mac** (todo local) y **En caja** (
 
 ## Las 3 aprobaciones
 
-1. **Guion** (paso 3): `STORY.md` + `FUENTES.md`. Sin el sí no hay voz, HTML, cuadros ni render. Con el sí,
+1. **Guion** (paso 3): primero la idea en 2–4 renglones (paso 2); con su sí, `STORY.md` + `FUENTES.md`. Sin el sí al
+   guion no hay voz, HTML, cuadros ni render. Con el sí,
    agrega arriba `Aprobado por la persona: <fecha> «<lo que respondió, literal>»` (`reel.mjs` lo exige).
 2. **Arranque** (paso 5): antes de pedirla, revisa tú los cuadros con la **lista del 10/10** y corrige lo que
    encuentres. Luego manda exactamente: «Esto es el arranque: los primeros 3 s con voz y música. La hoja son N
@@ -86,14 +87,17 @@ reel**. Cada paso tiene dos carriles: **En tu Mac** (todo local) y **En caja** (
 Crea `STORY.md`, `FUENTES.md`, `POST.md`, `script.json` y la composición base (`index.html` con GSAP y
 fuentes **locales** en `assets/`: nunca un CDN). Elige el estilo con la persona (`ref/estilo.md`).
 
-## 2. Investigar con fuente
+## 2. Público, evidencia e idea → **el sí a la idea**
 
-Busca los datos en la web antes de escribir. Cada número o afirmación va con su fila en `FUENTES.md` (fuente
-primaria cuando exista). Lo que no tenga fuente no entra al guion. Nunca de memoria.
+Antes de la tabla decide **para quién es, qué debe pensar o hacer al terminar y por qué le importa**. Busca en la web
+qué está haciendo ya la gente (casos reales con liga) y saca la idea de ahí. Mándala en 2–4 renglones y espera el sí;
+sus pruebas, y qué hacer si piden **clonar un video**, están en `ref/guion.md`.
+Cada número o afirmación va con su fila en `FUENTES.md` (fuente primaria cuando exista). Lo que no tenga
+fuente no entra al guion. Nunca de memoria.
 
 ## 3. Guion → **aprobación 1**
 
-**La historia manda**: nada de HTML, voz ni render antes del sí. `STORY.md` con las 3 líneas (abre · cierra · se lleva), la tabla de beats (tiempo · lo que se ve · **imagen** ·
+Con la idea aprobada: `STORY.md` con la idea, las 3 líneas (abre · cierra · se lleva), la tabla de beats (tiempo · lo que se ve · **imagen** ·
 frase literal) y el reparto de voces. Reglas en `ref/guion.md`; qué objetos van como imagen en `ref/imagenes.md`.
 **30–60 s**, **máximo 6 beats en 30 s (8 en 45, 10 en 60)**, cada beat con sus columnas «Armado hasta» y «Quieta
 hasta» (≥ 2.5 s entre las dos), el dato más fuerte antes del segundo 3. Voz **`em_santa` es-419** siempre; otra
