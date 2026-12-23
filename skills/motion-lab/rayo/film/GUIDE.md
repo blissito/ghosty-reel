@@ -1,31 +1,59 @@
 # rayo: cómo hacer el video
 
-Reel vertical (1080×1920) de 15 a 26 s, con música y **sin voz**. Un celular con un video gris y vacío; llega Yivi, la nave, y con su rayo baja una por una las cosas del negocio. Al terminar, el video se pinta de color, entra la música, Yivi baila y cierra con la acción.
+Un taller 3D: reel vertical (1080×1920) de 15 a 28 s, con música y **sin voz**. Yivi, la nave, cuenta la historia del negocio. La luz, los materiales, la letra, las curvas y la música ya están resueltos; **la historia, los mundos y las escenas son tuyos**.
 
-Editas **un archivo**: `film.html`. Los tiempos, el acomodo, la música y los sonidos salen solos de lo que escribas.
+Editas **un archivo**: `film.html`. Los tiempos, el acomodo y los sonidos salen solos de lo que escribas.
 
 ## Pasos
-1. Cambia `colors` y **todas** las escenas. No dejes nada del ejemplo (el café, la taza).
-2. `node tools/build.mjs --check` revisa en un segundo y dice qué falta y en qué renglón.
-3. `look` y míralo como lo vería un cliente.
+1. Piensa la historia en una frase y escoge las escenas que la cuentan. El ejemplo es sólo una manera: no lo copies si tu historia pide otra cosa.
+2. Cambia `colors` y **todas** las escenas. No dejes nada del ejemplo (el café, la taza).
+3. `node tools/build.mjs --check` revisa en un segundo, ensaya tus escenas libres y dice qué falta y en qué renglón.
+4. `look` y míralo como lo vería un cliente.
 
-## Las cuatro escenas (siempre estas, en este orden)
+## Las escenas
+Abre con `gancho`, cierra con `cierre`; en medio van **de 1 a 6**, en el orden que pida la historia. Lo mejor: 2 o 3.
+
 | type | qué se ve | qué lleva |
 |---|---|---|
-| `gancho` | la pregunta, grande y completa desde el primer cuadro; luego sube el celular vacío | `lines`: 1 a 4 renglones de unas 12 letras |
-| `baja` | Yivi baja las cosas | `title`: 1 o 2 renglones de unas 18 letras · `things`: de 2 a 7 cosas |
-| `color` | el video se pinta, entra la música y Yivi baila | `title` opcional (sin él se queda el de antes) · `seconds` para que baile más |
-| `cierre` | la acción y el botón | `title`: 1 o 2 renglones · `button`: la dirección o la acción, máx. 30 letras |
+| `gancho` | la pregunta, grande y completa desde el primer cuadro | `lines`: 1 a 4 renglones de unas 12 letras |
+| `viaje` | Yivi cruza el espacio y llega a **otro planeta** con sus cosas. Repítelo: un planeta por idea | `title` · `things`: hasta 3 objetos y 2 letreros · `planet`, `sky` (oscuro), `land`: crateres, bosque, casas, flores o liso · `ring: true` · `seconds` |
+| `baja` + `color` | un celular vacío que Yivi llena cosa por cosa; luego se pinta y ella baila. Van juntas y una sola vez | `baja`: `title`, `things` de 2 a 7 (1 o 2 objetos y hasta 5 letreros) · `color`: `title` opcional, `seconds` |
+| `libre` | **lo que dibujes tú**, con la misma luz y materiales | `title` opcional, `seconds`, `planet`, `sky`, `land`, `make(h)` y `draw(t, s, h)` (abajo) |
+| `cierre` | la acción y el botón, en el último mundo | `title` · `button`: la dirección o la acción, máx. 30 letras |
 
-`label` es cómo se llama esa parte.
+`title`: 1 o 2 renglones de unas 18 letras. `label` es cómo se llama esa parte. En `viaje` las cosas brotan al llegar; con `beam: true` esa cosa la baja Yivi con su rayo.
+
+**Cuál uso:** varias ideas, lugares, épocas o pasos → `viaje`. Un producto o app que se arma → `baja` + `color`. Algo que pasa, se transforma o reacciona → `libre`. Si piden algo que no está en la tabla, hazlo con `libre`.
+
+## Escena libre
+```js
+scene("mira", { type: "libre", label: "El ojo", title: ["Ahora lo ves", "clarito"], seconds: 4, planet: "#bfe3f5", land: "flores",
+  make(h) {                                              // se arma una vez
+    const eye = h.group();                               // un grupo se mueve junto
+    h.part("bola", { size: [2.8, 2.8, 2.8], color: "#fff8ec" }, eye);
+    h.part("bola", { size: [1.4, 1.4, 0.8], at: [0, 0, 1.1], color: "#2fb3c8" }, eye);
+    return { eye, star: h.thing({ what: "estrella" }, { high: 1.2, at: [2.4, 0, 0] }) };
+  },
+  draw(t, s, h) {                                        // cada cuadro; t = segundos desde que llega Yivi
+    s.eye.position.y = h.lerp(13, 1.35, h.drop(t, 0.1)); // cae y se asienta
+    s.eye.rotation.y = 0.5 * h.sin(t * 1.7);
+    s.star.scale.setScalar(h.pop(t, 1.2));               // brota
+    h.yivi(1.5, 5.2, 8, "surprised");                    // x, y, giro, ánimo
+  } });
+```
+- **Espacio:** x de −3.6 a 3.6; el piso es y = 0; las cosas van de 0 a 4.5, Yivi en 6 y el título de 7.5 a 9 (nada pasa por ahí). Lo que cae empieza en y 13. Sin `planet`, flota en el espacio.
+- **Poner:** `h.part(shape, {size, at, turn, color}, grupo)`, `h.thing({what | parts | sign | photo | model}, {high, room, at}, grupo)`, `h.group(grupo)`. Para otra forma: `h.T` es three.js y `h.mat(color)` el material de la casa: `h.g.add(new h.T.Mesh(geometría, h.mat("#ff8d7a")))`.
+- **Mover:** `h.pop(t, a)` y `h.drop(t, a)` van de 0 a 1 con rebote desde el segundo `a`; `h.ease(t, a, dura)` suave; `h.hang(t, a)` sube, se cuelga y cae; `h.hit(t, a)` reacciona a un golpe; `h.beat(t)` late con la música; `h.lerp`, `h.sin`, `h.cos`.
+- **Cámara:** `h.cam(x, y, distancia)`; normal es 0, 3.4, 27. **Ánimos de Yivi:** idle, hello, working, happy, surprised, thinking, dance, celebrate, yes, no, shy.
+- Que algo **pase**: llega, reacciona y termina distinto. Una idea por escena, con 3 a 20 piezas gorditas.
 
 ## Guion
 - El gancho es una **pregunta directa sobre la situación real del cliente**: «¿Tu perro / se rasca?». Se entiende sola: es la miniatura.
-- `title` de `baja` dice qué hace el negocio; el de `cierre` empieza con un verbo: «Agenda hoy», «Pide tu visita».
+- Los títulos se leen seguidos y cuentan una sola historia; el de `cierre` empieza con un verbo: «Agenda hoy», «Pide tu visita».
 - Frases completas y concretas, de tú. **Nunca inventes** precios, horarios, direcciones ni promesas.
 
-## things: lo que baja Yivi
-Bajan en el orden de la lista. Va **por lo menos un objeto** (máximo 2) y hasta 5 letreros. Lo mejor: un objeto y 2 o 3 letreros. Primero el objeto, luego los letreros en el orden en que se leen, de arriba a abajo.
+## things: las cosas
+Salen en el orden de la lista. En `baja` va por lo menos un objeto; primero el objeto, luego los letreros en el orden en que se leen.
 
 - **Letrero:** `{ sign: "RECIÉN", color: "#8483e0" }`. De 3 a 12 letras; juntos forman una frase corta: CAFÉ / RECIÉN / HECHO.
 - **Objeto de la casa:** `{ what: "taza", color: "#ff8d7a" }`. Hay: taza, botella, bolsa, caja, regalo, maceta, libro, pastel, pesa, pelota, casa, corazon, estrella, hueso, diente, camara, llave, playera.
@@ -47,16 +75,18 @@ El objeto es lo que dice de qué es el negocio: que se reconozca de un vistazo. 
 `colors({ sky, planet, screen, button, extra })`, siempre `#rrggbb`. `sky` es el espacio: **oscuro**, porque los títulos van en crema encima. `screen` es el color del negocio: el del video cuando se pinta. `planet` claro. Los letreros se distinguen entre sí y del espacio; la letra oscura o clara se escoge sola.
 
 ## Música
-`video({ mood })`: `"playful"`, `"warm"` o `"urgent"`. Cada uno es una canción real, grabada por un artista y de dominio público (CC0: se puede usar en anuncios y no hay que dar crédito): juguetón = «Everything is groovy» de Komiku; cálido = «After Party» de Loyalty Freak Music; urgente = «Road 2 Fight» de Komiku. Se acerca bajita desde 4 s antes y queda completa cuando el video se pinta; antes sólo suenan el saludo de Yivi, su rayo y una nota por cada cosa que se posa.
+`video({ mood })`: `"playful"`, `"warm"` o `"urgent"`. Cada uno es una canción real, grabada por un artista y de dominio público (CC0: se puede usar en anuncios y no hay que dar crédito): juguetón = «Everything is groovy» de Komiku; cálido = «After Party» de Loyalty Freak Music; urgente = «Road 2 Fight» de Komiku. Se acerca bajita desde 4 s antes y queda completa cuando Yivi llega al primer planeta o el celular se pinta; antes sólo suenan el saludo de Yivi, su rayo y una nota por cada cosa que se posa.
 
 ## Voz (sólo si la piden)
 `lines.json` empieza vacío (`[]`) y así se queda. Si piden voz: agrega `{"id","text","say"}` (en `say`, números y siglas con letras) con el **mismo `id` de su escena**. La escena se alarga hasta que quepa la frase.
 
 ## No toques
-`assets/engine.js`, `base.css`, `tools/`. Yivi siempre es la que baja las cosas: no la quites, no la repintes ni le pongas texto encima. Nada de `<style>`, ligas, azar ni relojes.
+`assets/engine.js`, `base.css`, `tools/`. Yivi siempre sale: no la quites, no la repintes ni le pongas texto encima. Nada de `<style>`, ligas, azar ni relojes: en `draw` todo sale de `t`.
 
-## Ejemplo: de la cafetería a una veterinaria
-`sky` "#1f5f5b", `screen` "#ffd98a", `button` "#ff9f7a" · gancho «¿Tu perro / se rasca?» · baja «Lo revisamos» con `{ what: "hueso" }` y `{ sign: "BAÑO" }` · cierre «Agenda hoy» con su dirección. Se quitaron la taza y los tres letreros del café.
+## Ejemplos
+**Agencia de viajes:** gancho «¿Otra vez / en el sillón?» · viaje «Un día en la playa» (`land: "liso"`, planeta arena, `{ what: "pelota" }`) · viaje «Otro en el bosque» (`land: "bosque"`, `{ what: "camara" }`) · cierre «Elige tu viaje».
+**Taller mecánico:** gancho «¿Tu coche / hace ruido?» · libre con el coche hecho de `parts` que brinca y suelta un tornillo; Yivi lo mira y el tornillo vuelve a su lugar · cierre «Tráelo hoy».
+**Veterinaria, con el celular:** `sky` "#1f5f5b", `screen` "#ffd98a", `button` "#ff9f7a" · gancho «¿Tu perro / se rasca?» · baja «Lo revisamos» con `{ what: "hueso" }` y `{ sign: "BAÑO" }` · cierre «Agenda hoy» con su dirección. Se quitaron la taza y los tres letreros del café.
 
 ## Canción
-Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Se acerca bajita y queda completa cuando el video se pinta, en bucle si es corta y más bajita bajo la voz. Para volver a la música del estilo, bórrala.
+Si la persona quiere una canción en vez de la música del estilo, guárdala como `assets/musica.mp3` (de la galería: `media {id, name: "musica"}`; propia: `music {style, name: "musica"}`). Se acerca bajita y queda completa en ese mismo momento, en bucle si es corta y más bajita bajo la voz. Para volver a la música del estilo, bórrala.

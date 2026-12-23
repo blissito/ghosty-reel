@@ -1,0 +1,27 @@
+{
+ "shape": "vertical",
+ "shapes": [
+  "vertical"
+ ],
+ "seconds": 18,
+ "width": 1080,
+ "height": 1920,
+ "marks": [
+  {
+   "t": 0,
+   "label": "Portada"
+  },
+  {
+   "t": 2.2,
+   "label": "Yivi baja las cosas"
+  },
+  {
+   "t": 9,
+   "label": "Se pinta"
+  },
+  {
+   "t": 13,
+   "label": "Cierre"
+  }
+ ]
+}

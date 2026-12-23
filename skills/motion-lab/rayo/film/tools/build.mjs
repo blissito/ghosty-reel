@@ -28,7 +28,7 @@ for (const l of lines) voice[l.id].text = l.text;
 
 // ---------- 4 · las cuentas: se corre el mismo guion, sin pantalla
 const files = readdirSync("assets").filter((n) => /\.(png|jpe?g|webp|glb)$/i.test(n)), data = { voice, files }, box = { FILM_DATA: JSON.parse(JSON.stringify(data)), console }; box.window = box; box.globalThis = box; vm.createContext(box); let f;
-try { new vm.Script(read("assets/engine.js"), { filename: "engine.js" }).runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); f = box.Film.plan(); } catch (e) { die(`${where(e)}: ${e.message}${/is not (a function|defined)/.test(e.message) ? " (mira los nombres en GUIDE.md)" : ""}`); }
+try { new vm.Script(read("assets/engine.js"), { filename: "engine.js" }).runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); f = box.Film.plan(); if (f.free && !f.problems.length) { new vm.Script(read("assets/spring-curves.js")).runInContext(box); box.setTimeout = setTimeout; box.URL = URL; box.TextDecoder = TextDecoder; box.self = box; new vm.Script(read("assets/three.js")).runInContext(box); f = box.Film.rehearse(); } } catch (e) { die(`${where(e)}: ${e.message}${/is not (a function|defined)/.test(e.message) ? " (mira los nombres en GUIDE.md)" : ""}`); }
 if (f.problems.length) die([...f.problems]); f = JSON.parse(JSON.stringify(f));
 const notes = [...f.warnings], guessed = Object.keys(voice).filter((k) => voice[k].guess); if (guessed.length) notes.push(`todavía sin voz (duración estimada): ${guessed.join(", ")}`);
 for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`el renglón "${l.id}" no lo usa ninguna escena: llama igual a su escena o ponle voice: "${l.id}"`); if (f.seconds > 40) notes.push(`dura ${f.seconds} s; este estilo va mejor en 16 a 26 s`);
@@ -53,12 +53,11 @@ Film.finish();
 </body>
 </html>
 `;
-const resume = f.scenes.map((s) => `  ${String(r1(s.start)).padStart(5)} s  ${s.id} (${r1(s.next - s.start)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas · ${f.things.length} cosas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
+const resume = f.scenes.map((s) => `  ${String(r1(s.start)).padStart(5)} s  ${s.id} (${r1(s.next - s.start)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas · ${f.count} cosas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
 if (only) { console.log("Todo en orden. " + tail); process.exit(0); }
 
 // ---------- 6 · audio y ficha. La música es la grabación del ánimo elegido (assets/bed-*.mp3, a 120 pulsos) y entra en su primer golpe cuando el video se pinta
-const { COLOR, drops, FALL, IN } = f.T;
-writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, bed: `assets/bed-${f.mood}.mp3`, bedAt: COLOR, hello: IN + 0.7, beam: drops[0] + 0.05, notes: drops.map((d) => d + FALL - 0.01), scenes: f.scenes.map((s) => ({ voice: s.voice, voiceAt: s.voiceAt, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
+writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, bed: `assets/bed-${f.mood}.mp3`, ...f.sound, scenes: f.scenes.map((s) => ({ voice: s.voice, voiceAt: s.voiceAt, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
 try { py("mix", ".mix.json"); } finally { rmSync(".mix.json", { force: true }); }
 writeFileSync("index.html", html);
 writeFileSync("film.json", JSON.stringify({ shape: "vertical", shapes: ["vertical"], seconds: f.seconds, width: 1080, height: 1920, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));

@@ -11,6 +11,7 @@ assets/bed-playful.mp3
 assets/bed-warm.mp3
 assets/bed-urgent.mp3
 assets/beam.mp3
+assets/whoosh.mp3
 assets/note-1.mp3
 assets/note-2.mp3
 assets/note-3.mp3

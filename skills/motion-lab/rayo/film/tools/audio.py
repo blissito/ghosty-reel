@@ -129,11 +129,11 @@ def mix():
         x = decode(f"assets/{name}.mp3")
         if rate != 1: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
         w = 4410; x = np.pad(x, (0, max(0, w - len(x)))); put(t, x * db(level) / max(1e-5, np.sqrt((x[:len(x) // w * w].reshape(-1, w) ** 2).mean(1)).max()))
-    cue(F["hello"], "hello", -17); cue(F["beam"], "beam", -26)
+    cue(F["hello"], "hello", -17); [cue(t, "beam", -26) for t in F["beams"]]; [cue(t, "whoosh", -24) for t in F["trips"]]
     # Una nota por cosa, siempre subiendo en do mayor (la tonalidad de la música). Cada una sale de la grabada más cercana
     FROM = {523: "note-1", 659: "note-2", 784: "note-3", 1047: "note-4"}
-    LADDER = {2: [523, 1047], 3: [523, 784, 1047], 4: [523, 659, 784, 1047], 5: [523, 587, 659, 784, 1047], 6: [523, 587, 659, 784, 880, 1047], 7: [440, 523, 587, 659, 784, 880, 1047]}
-    for t, f in zip(F["notes"], LADDER[len(F["notes"])]): b = min(FROM, key=lambda k: abs(np.log(k / f))); cue(t, FROM[b], -15, f / b)
+    LADDER = {1: [784], 2: [523, 1047], 3: [523, 784, 1047], 4: [523, 659, 784, 1047], 5: [523, 587, 659, 784, 1047], 6: [523, 587, 659, 784, 880, 1047], 7: [440, 523, 587, 659, 784, 880, 1047]}
+    for t, f in [x for g in F["notes"] for x in zip(g, LADDER[len(g)])]: b = min(FROM, key=lambda k: abs(np.log(k / f))); cue(t, FROM[b], -15, f / b)
     # Un cuarto chico para que las notas no suenen secas
     g = np.random.default_rng(3); n = int(.9 * SR); ir = g.standard_normal((n, 2)) * np.exp(-np.arange(n) / SR * 7)[:, None]; ir = np.apply_along_axis(lambda c: np.convolve(c, np.ones(9) / 9, "same"), 0, ir); ir /= np.sqrt((ir ** 2).sum(0)); L = N + n
     X += .28 * np.fft.irfft(np.fft.rfft(X, L, axis=0) * np.fft.rfft(ir, L, axis=0), L, axis=0)[:N]
