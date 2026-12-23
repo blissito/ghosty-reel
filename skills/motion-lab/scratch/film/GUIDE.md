@@ -33,7 +33,7 @@ direction({
 - **Antes de las escenas, busca cómo moverlo.** La casa tiene su galería, motion-lab: `recipes {query: "…"}` con lo que quieres contar (contar, separar, apilar, cruzar, interfaz, barras, cámara). Lee una o dos con `recipes {name}` y pasa su **mecánica** (qué se mueve, en qué orden, cuánto tarda) a tus piezas con lo de la sección «Movimiento». No copies su archivo ni su estilo: trae su propio reloj y no corre aquí.
 - `sound` decide `music`: un relato con trampa o misterio pide `tense` o `calm`; `playful` suena infantil, sólo si el tema lo es.
 - **Dibuja primero la escena más difícil** (la de las manos, el recipiente o el objeto raro) y mírala: ahí se decide si el estilo sirve. Las demás siguen a ésa.
-- Después elige `colors`, `fonts`, `captions` y `music` para ese mundo. Los colores salen de su logo, sus fotos o su producto.
+- Después elige `colors`, `fonts` y `music` para ese mundo. Los colores salen de su logo, sus fotos o su producto.
 
 ## 2. El guion: lo que se oye no es lo que se ve
 Cada renglón de `lines.json` es una escena: `{id, text, say, see, point}`.
@@ -130,8 +130,8 @@ Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen má
 ## 6. Que se vea grande y vivo
 - El protagonista ocupa de veras el cuadro. Si sale chico, acerca la cámara o recorta el `view`. Se rechaza una franja vacía de casi media pantalla.
 - Ninguna escena llega vacía: el lugar, la mesa, la tarjeta o el título van puestos **sin** `s.show`, y así viajan con ella; después entra lo demás. Las luces y los fondos no cuentan.
-- En vertical, los textos se quedan arriba de y 1230, pero el mundo llega hasta el borde de abajo: piso, mesa, ola, sombra, la misma pantalla que se sigue. Un tercio de cuadro vacío se siente sin terminar.
-- El subtítulo no cae encima de una tarjeta ni de un dibujo. Acomoda las piezas arriba de él, muévelo con `captions: {y}` o ponle caja con `bg`.
+- En vertical, los textos se quedan arriba de y 1150, pero el mundo llega hasta el borde de abajo: piso, mesa, ola, sombra, la misma pantalla que se sigue. Un tercio de cuadro vacío se siente sin terminar.
+- El subtítulo no cae encima de una tarjeta ni de un dibujo. Acomoda las piezas arriba de él o muévelo con `captions: {y}`.
 - Cada escena cambia mientras la voz habla: reparte las acciones con `s.word`. Más de 2 s sin voz ni movimiento no sale.
 - Dibuja lo que cuenta la frase, reconocible y con partes que se mueven; no un ícono que aparece. Nada atraviesa a otra cosa por accidente.
 - No hace falta texto en todas las escenas. Cuando vaya, que aporte algo que el subtítulo no dice.
@@ -145,11 +145,15 @@ Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen má
 ## 7. Letras, subtítulos, música y formato
 Van arriba, antes de las escenas:
 - `fonts({title, body})`, archivos de `assets/`: Poppins-ExtraBold, Poppins-SemiBold, Onest-SemiBold, Unbounded-ExtraBold (ancha, técnica), Anton (condensada, fuerte), AbrilFatface y Gloock (con remates), Fredoka-SemiBold (redonda), LuckiestGuy (cómic), Nunito-ExtraBold (suave), Pacifico (manuscrita). Todas `.ttf`.
-- `captions({y, size, font, color, active, bg, edge, round, words, upper})`. `bg: null` quita la caja; entonces pon `edge`, el contorno. Sin `active`, ninguna palabra cambia de color.
-  `captions({style: "comic", colors: {pizza: "#ffb36b"}, big: ["pizza"]})`: letra de cómic que cae y se clava, 1 a 3 palabras a la vez. Va con lo chistoso, lo juguetón o lo muy enérgico; no con un anuncio sobrio ni elegante. `colors` pinta sólo las palabras que digas. Ocupa más alto: en vertical nada baja de y 1160; en cuadrado y horizontal, de y 810.
+- **Los subtítulos ya vienen animados.** Sin escribir nada sale `comic`: de 1 a 3 palabras, cada una entra barrida justo cuando se dice, se clava y tiembla, y el grupo sale disparado con estela. La palabra clave de cada grupo toma los colores vivos de `colors`.
+  - `captions({ style: "clean" })`: el mismo movimiento con la letra del video, derecha y sin temblor. Sólo para lo serio: salud, leyes, finanzas, lujo, duelo. Un negocio cualquiera que vende va con `comic`.
+  - `captions({ style: "box", y, size, font, color, active, bg, edge, round, words, upper })`: renglón quieto en una caja. Sólo si la persona lo pide.
+  - En `comic` y `clean`: `colors: {pizza: "#ffb36b"}` pinta sólo las palabras que digas, `big: ["pizza"]` las agranda y `y` los mueve. Nada de `size`, `bg` ni `color`: traen lo suyo.
+  - Si la persona pide «la letra animada», «la de cómic» o «la de siempre», es `comic`: quita tu `captions({…})`. Cambiar de estilo es cambiar esa palabra. Nunca digas que un subtítulo resalta o se mueve sin haberlo visto en `look`.
+  - Ocupan más alto que un renglón: en vertical deja libre de y 1160 a 1390 (desde y 1000 si apila dos renglones); en cuadrado y horizontal, desde y 810.
 - **La canción es real y no es opcional.** Búscala por lo que dice `direction.sound` con `media {query: "funk alegre", kind: "music"}` (prueba dos o tres búsquedas: género, ánimo, instrumento), y tráela con `media {id, name: "musica"}`. Elige por ficha y BPM: 110 a 130 para vender con energía, 85 a 100 para algo cálido. Si ninguna va, `music {style: "drive", duration, name: "musica"}`. Nada de música de caricatura salvo que el tema sea de niños.
   Luego `music({bpm})` con el BPM de su ficha, para que `s.beat` caiga con ella. Arranca sola donde ya suena llena; `music({bpm, from: 32})` elige otro segundo. Sin música, sólo a propósito: `music({mood: "none"})`.
-- `format("vertical")` 1080×1920: textos entre y 240 y 1230, subtítulos en y 1270; abajo de y 880 no pases de x 930. `"square"` 1080×1080 y `"wide"` 1920×1080: textos entre y 56 y 890, x desde 80, subtítulos en y 920. Al cambiar de formato, vuelve a acomodar cada escena para ese lienzo.
+- `format("vertical")` 1080×1920: textos entre y 240 y 1150, subtítulos en y 1270; abajo de y 880 no pases de x 930. `"square"` 1080×1080 y `"wide"` 1920×1080: textos entre y 56 y 800, x desde 80, subtítulos en y 920. Al cambiar de formato, vuelve a acomodar cada escena para ese lienzo.
 
 ## 8. Pasos
 0. Guías. 1. Dirección y canción. 2. Guion con `see` y `point`. 3. Escenas, primero la más difícil.
