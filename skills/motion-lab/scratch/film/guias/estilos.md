@@ -4,10 +4,6 @@ La persona elige el estilo; tú no le impones el de la casa. Pon el elegido en `
 Lo de calidad aplica a TODOS los estilos: guion aprobado, cuadro 0 completo, sin cuadros negros, zonas
 seguras, mezcla medida, subtítulos con los tiempos reales y escenas legibles.
 
-## casa — FixterGeek / Ghosty (sólo para contenido de esas marcas)
-Ilustración plana sobre `#0E1317` con fondo animado, Ghosty con su rig oficial, cortinillas con mecánica,
-karaoke de una línea a 72 px y pregunta directa de apertura. `verify.sh` exige fondo animado, paleta y rig.
-
 ## muro-celulares — varios shorts a la vez
 2 a 4 mockups de celular reproduciendo clips en paralelo. El activo se marca con un marco de color y una
 pastilla con su nombre que se enciende cuando la voz lo nombra. Sirve para comparar (antes/después,
@@ -72,8 +68,8 @@ el remate repite la primera frase ya transformada. Si la analogía hay que expli
 
 **Mundo lowpoly (receta probada, 11-dic-2026):** assets CC0 (Kenney/Quaternius) antes que figuras de cubos,
 mar facetado sin Toon, todo asentado sobre la ola, neblina por distancia, tres capas de profundidad y cielo en
-franjas sólo para cámara. Variante de apertura: «el mundo se construye frente a ti» (alambre menta sobre
-`#0E1317` → arcilla gris → color, objeto por objeto). Todo en `tools/blender/MUNDOS-LOWPOLY.md`.
+franjas sólo para cámara. Variante de apertura: «el mundo se construye frente a ti» (alambre claro sobre
+fondo oscuro → arcilla gris → color, objeto por objeto). Todo en `tools/blender/MUNDOS-LOWPOLY.md`.
 
 ## demo-del-proceso — vender la herramienta con la película que hizo (ref. «Zelva Studio x Ricks Clips», 11-dic-2026)
 Promo horizontal de ≈4:45 de un skill de Claude Code que hace shorts animados (competencia directa del plugin).

@@ -3,26 +3,10 @@
 ## El estilo lo elige la persona
 
 Propón o pregunta el estilo del catálogo `$SK/templates/estilos/ESTILOS.md` (muro de celulares, pasos con voz,
-sello de cómic, palabra a palabra…) y anótalo en `STORY.md` como `Estilo: <id>`. **El estilo `casa` es sólo
-para contenido de FixterGeek o Ghosty**: a nadie más le impongas nuestra paleta, el fondo animado, la
-ilustración plana ni a Ghosty. Lo marcado «(casa)» vale sólo con `Estilo: casa`; lo demás es calidad y vale
-siempre. Composición distinta en cada reel.
+sello de cómic, palabra a palabra…) y anótalo en `STORY.md` como `Estilo: <id>`. Composición distinta en cada reel.
 
 ## Reglas visuales
 
-- **(casa) Fondo animado todo el video**: deriva lenta, patrón o formas suaves con GSAP dentro de la timeline
-  (seek-safe), en bucle **finito**: nunca `repeat: -1` ni `requestAnimationFrame`. Nunca fondo negro plano.
-- **(casa) Ilustración plana**: rellenos sólidos, formas redondeadas, borde fino y sombra suave. Sin gradiente
-  ni grano; glow sólo como acento. Nada de neo-brutalismo (contorno negro grueso, sombra dura desplazada).
-  **Ilustración plana NO significa sólo vectores**: el objeto protagonista puede ir como imagen generada en estilo
-  plano.
-- **(casa) Paleta exacta.** FixterGeek: fondo `#0E1317` (nunca `#0E1420`), menta `#85DDCB`, verde `#8DCF6E`,
-  tinta `#F2F5F4`, gris `#7C8A8E`. EasyBits: `#0b0b0f`, `#7c3aed`, `#fbbf24`. No se cruzan.
-- **(casa) Ghosty con el rig oficial** (`$SK/templates/ghosty/ghosty.html` + `rig.js`, que copias a `assets/`): nunca quieto más de 1.2 s (idle + parpadeos y miradas) y **2–3 acciones por escena** amarradas a la
-  palabra de la voz (`sad` en el problema, `celebrate`+`coin` en la venta, `wave` en el CTA). Muévelo con
-  `rig.moveTo` en cada corte. **Grande: ≥ 260 px de ancho**, separado de la orilla. Es el asset oficial
-  (`https://formmy.app/logo.png` o su vector del rig): sin repintar, **sin boca**, sin placa de fondo. Habla
-  con el cuerpo. Usa `rig.cues` para los SFX.
 - **Cada escena lleva un objeto concreto** (no un diagrama, nunca una tarjeta de puro texto). GSAP dentro de
   `<svg>`: `svgOrigin`, no `transformOrigin`.
 - **Todo local**: GSAP, fuentes e imágenes en `assets/` (plano, nombrado `assets/<archivo>`). `ghosty video`
