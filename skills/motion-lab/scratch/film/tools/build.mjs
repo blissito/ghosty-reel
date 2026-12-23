@@ -36,13 +36,15 @@ const capital = (file) => { const b = readFileSync(`assets/${file}`), T = {}; fo
 // Letras: las elige film.html con fonts({ title, body }); se mide cada una para que nada se corte
 const fontCall = (bare.match(/^fonts\(([\s\S]*?)\)/m) || [])[1] || "", fontOf = (k, d) => { const f = (fontCall.match(new RegExp(`\\b${k}\\s*:\\s*["']([^"']+\\.(?:ttf|otf))["']`)) || [])[1]; return f && files.includes(f) ? f : d; };
 const fonts = { title: fontOf("title", "Poppins-ExtraBold.ttf"), body: fontOf("body", "Poppins-SemiBold.ttf") }, MOODS = ["warm", "pulse", "calm", "tense", "playful", "none"];
+// Subtítulo dibujado: captions({ style: "comic" }). Su dibujo está en assets/captions.js y su letra viaja sólo si se usa
+const comic = /^captions\([\s\S]*?\bstyle\s*:\s*["']comic["']/m.test(bare) && files.includes("captions.js") && files.includes("KomikaAxis.ttf");
 // Cuánto dura cada clip de assets/ (s.clip): el motor no deja pedirle más video del que trae
 const probe = (f) => Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `assets/${f}`], { encoding: "utf8" }).stdout) || 0;
 const clipLong = Object.fromEntries(files.filter((f) => /\.mp4$/i.test(f) && new RegExp(`["']${f.replace(/[.]/g, "\\.")}["']`).test(bare)).map((f) => [f, Math.round(probe(f) * 100) / 100]));
-const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
+const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body), ...(comic ? { caption: advance("KomikaAxis.ttf") } : {}) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
-const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" });
+const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" }), drawn = comic ? new vm.Script(read("assets/captions.js"), { filename: "captions.js" }) : null;
 function rehearse() {
   class El { constructor(tag) { this.tag = tag; this.style = {}; this.childNodes = []; this._q = {}; this.classList = { add() {}, remove() {}, toggle() {} }; this.dataset = {}; this.html = ""; }
     get children() { return this.childNodes; } get firstChild() { return this.childNodes[0] || null; } get firstElementChild() { return this.childNodes[0] || (this._f ??= new El("div")); } set innerHTML(v) { this.html = String(v); } get innerHTML() { return this.html; }
@@ -53,7 +55,7 @@ function rehearse() {
   const tw = []; const tl = {}; for (const [k, n] of [["to", 1], ["from", 1], ["fromTo", 2], ["set", 1]]) tl[k] = (...a) => { if (!a[0]) throw new Error(`${k}() recibió una pieza que no existe`); if (a[0] instanceof El === false && !Array.isArray(a[0]) && (typeof a[0] !== "object")) throw new Error(`${k}() recibió algo que no es una pieza`); if (typeof a[n + 1] !== "number" || !isFinite(a[n + 1])) throw new Error(`${k}() necesita un tiempo en número`); tw.push({ t: a[n + 1], v: a[n] }); return tl; }; tl.call = tl.add = () => tl;
   const gsap = { timeline: () => tl, set() {}, utils: { toArray: (x) => [].concat(x) }, to() { throw new Error("usa s.tl.to(...), no gsap.to(...)"); } }; gsap.from = gsap.fromTo = gsap.to;
   const box = { FILM_DATA: JSON.parse(JSON.stringify(data)), document, gsap, console }; box.window = box; vm.createContext(box);
-  try { engine.runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); box.Film.finish(); const f = box.__film; for (const x of f.frames) for (let t = x.s.start; t < x.s.next; t += 0.4) x.fn(t); f.tweens = tw; return f; }
+  try { drawn?.runInContext(box); engine.runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); box.Film.finish(); const f = box.__film; for (const x of f.frames) for (let t = x.s.start; t < x.s.next; t += 0.4) x.fn(t); f.tweens = tw; return f; }
   catch (e) { die(`${where(e)}: ${e.message}${/is not a function/.test(e.message) ? " (mira los nombres en GUIDE.md)" : ""}`); }
 }
 // El largo de cada escena sale de su voz, de su última acción y de dejar leer su último texto (2.5 s quieto). La
@@ -68,7 +70,7 @@ for (const l of lines) if (!f.scenes.some((s) => s.voice === l.id)) notes.push(`
 // Silencio de más: casi siempre es un texto que entra tarde y la escena se alarga para dejarlo leer
 for (const s of f.scenes) { const quiet = s.end - s.voiceEnd; if (s.voice && quiet > 1.5) { const last = [...s.late].sort((a, b) => b[1] - a[1])[0]; notes.push(`escena "${s.id}": ${quiet.toFixed(1)} s después de la voz${last && s.read + HOLD > s.voiceEnd - s.start + 1.4 ? `, porque ${last[0]} entra en el segundo ${last[1].toFixed(1)}; mételo antes` : "; termina antes la última acción"}`); } }
 
-const fontCss = `@font-face { font-family: "Title"; font-display: block; src: url("assets/${fonts.title}") format("truetype"); }\n@font-face { font-family: "Body"; font-display: block; src: url("assets/${fonts.body}") format("truetype"); }\nhtml, body, #root { width: ${SW}px; height: ${SH}px; font-family: "Body", sans-serif; }\nhtml, body { background: ${f.scenes.length ? "#000" : "#fff"}; }\n`;
+const fontCss = (comic ? `@font-face { font-family: "Caption"; font-display: block; src: url("assets/KomikaAxis.ttf") format("truetype"); }\n.capfont { position: absolute; left: 0; top: 0; font-family: "Caption"; opacity: 0; }\n` : "") + `@font-face { font-family: "Title"; font-display: block; src: url("assets/${fonts.title}") format("truetype"); }\n@font-face { font-family: "Body"; font-display: block; src: url("assets/${fonts.body}") format("truetype"); }\nhtml, body, #root { width: ${SW}px; height: ${SH}px; font-family: "Body", sans-serif; }\nhtml, body { background: ${f.scenes.length ? "#000" : "#fff"}; }\n`;
 // Los clips (s.clip) van como <video> fijo ANTES de #root: debajo de la escena (que se vuelve transparente) y sin un padre con
 // data-start, como pide HyperFrames. El motor los prende y apaga con su escena; la nube los pinta cuadro por cuadro.
 const clipTags = (cs) => cs.map((c) => `<div id="gvclip-${c.k}" style="position:absolute;left:0;top:0;width:${SW}px;height:${SH}px;overflow:hidden;opacity:0;background:${c.bg}"><video id="gvclip-${c.k}-v" class="clip" src="assets/${c.file}" data-start="${c.start}" data-duration="${Math.round((c.end - c.start) * 1000) / 1000}" data-media-start="${c.from}" data-track-index="${20 + c.k}" muted playsinline preload="auto" style="position:absolute;left:${c.box.x}px;top:${c.box.y}px;width:${c.box.w}px;height:${c.box.h}px;object-fit:cover;border-radius:${c.round}px"></video></div>\n`).join("");
@@ -82,9 +84,10 @@ const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype htm
 <style>${read("assets/base.css")}${fontCss}${css}</style>
 </head>
 <body>
-${clipTags(f.clips || [])}<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>
+${clipTags(f.clips || [])}<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>${comic ? '<i class="capfont">Aá</i>' : ""}
 <script>
 window.FILM_DATA = ${tag(JSON.stringify(data))};
+${comic ? tag(read("assets/captions.js")) : ""}
 ${tag(read("assets/engine.js"))}
 ${scripts.map((s) => s.code).join("\n;\n")}
 Film.finish();

@@ -53,13 +53,18 @@ scene("marea", { bg: "noche", label: "La marea", via: { by: "pan", to: "down" } 
 - `s.html(html, {x, y, w, h})` · `s.rect({x, y, w, h, color, round})` · `s.photo("ref-1.jpg", {x, y, w, h, fit, focus, round})`
 - `s.paint((c, t, b) => …, {x, y, w, h})`: lienzo que dibujas cuadro a cuadro con `t` (agua, humo, partículas, texturas).
 - `s.bubble("CACAO", {x, y, size, bg, color, tail: "down|up|left|right"|null})`: globo de diálogo a la medida de su palabra, con aire parejo. `x`, `y` = centro del globo. No dibujes globos a mano.
-- `s.clip("clip-1.mp4", {from})`: el video de la persona, en movimiento y sin taparle el producto. Uno por escena; va primero.
+- `s.clip("clip-1.mp4", {from, cuts, zoom})`: el video de la persona, en movimiento y sin taparle el producto. Uno por escena; va primero. Se llega y se sale con `pan` o `pass`.
+  `cuts: [{at: s.word("borde"), from: 25, zoom: 1.4, x: 0.6, y: 0.4}]` salta en ese instante a otro segundo del mismo video; `zoom` (1 a 2.2) se acerca al punto `x`, `y` (de 0 a 1). Lo que la voz nombra, se ve en ese momento. Con cortes, junta 2 o 3 frases en una escena.
 - `pieza.q("#parte")` da una parte para moverla con `s.tl`. `s.get("nombre")` recupera una pieza de la misma toma; `s.carried`, la que llegó viajando.
 
-Opciones de todas: `name` · `hero: true` (el protagonista; uno por escena) · `depth` (1 se mueve con la cámara, 0 queda pegada al cuadro, entre 0 y 1 da profundidad) · `over: true` (encimar a propósito) · `bleed: true` (cortar a propósito) · `turn` (giro) · `z`.
+Opciones de todas: `name` · `hero: true` (el protagonista; uno por escena) · `depth` (1 se mueve con la cámara, 0 queda pegada al cuadro, entre 0 y 1 da profundidad) · `over: true` (encimar a propósito) · `uneven: true` (tarjetas disparejas a propósito) · `bleed: true` (cortar a propósito) · `turn` (giro) · `z`.
 
 **Moverlas.** `s.show(p, t, modo, {dur, sound})`: `fade pop drop left right up down grow`; textos también `rise wipe`; trazos `draw`; o `{x, y, scale, opacity}` de donde sale. `s.move(p, t, {x, y, scale, rotate, dur})` · `s.hide(p, t)` · `s.sway(p, {y: -10}, 2)` vaivén · `s.frame((t) => …)` · `s.tl.to/fromTo/set(…)` GSAP normal (dentro de un svg, `svgOrigin`).
 Sonidos, con `sound:` o `s.cue(t, nombre)`: pop whoosh swish ding thud coin zip bloop tick rise slam. Sólo cuando algo los provoca.
+
+**Volumen.** Una tarjeta o un objeto puede girar en 3D: `s.tl.fromTo(p.inner, {transformPerspective: 1400, rotationY: -50}, {rotationY: 0, duration: 0.9, ease: "power3.out", immediateRender: false}, t)`. Es la pieza plana vista en perspectiva; no hay modelos 3D.
+
+**Tarjetas que van juntas.** Mismo ancho, mismo alto, misma línea y el mismo aire a cada lado del cuadro. Lo de adentro también: icono, título y texto a la misma altura en todas. Un título nunca queda encima de una tarjeta.
 
 **Sostener.** El motor deja 0.8 s a la vista la última acción antes de la transición. Lo que se mueve dentro de `s.paint` o `s.frame` no lo ve: di cuándo termina con `s.lands(t)`.
 
@@ -79,6 +84,7 @@ Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen má
 
 ## 6. Que se vea grande y vivo
 - El protagonista ocupa de veras el cuadro. Si sale chico, acerca la cámara o recorta el `view`. Se rechaza una franja vacía de casi media pantalla.
+- Ninguna escena llega vacía: el lugar, la mesa o el objeto grande van puestos sin `s.show`, y así viajan con ella; después entra lo demás.
 - Cada escena cambia mientras la voz habla: reparte las acciones con `s.word`. Más de 2 s sin voz ni movimiento no sale.
 - Dibuja lo que cuenta la frase, reconocible y con partes que se mueven; no un ícono que aparece. Nada atraviesa a otra cosa por accidente.
 - No hace falta texto en todas las escenas. Cuando vaya, que aporte algo que el subtítulo no dice.
@@ -87,20 +93,21 @@ Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen má
 - Un recipiente son dos dibujos: fondo, luego lo que lleva dentro con su sombra, y encima el borde de enfrente. Un pellizco es índice detrás, objeto, pulgar delante.
 - Donde dos cosas se tocan hay una sombra corta. Si tienen colores parecidos, una línea clara las separa.
 - En cada mano hecha por IA, cuenta los dedos.
-- Declara cada uno de esos momentos, ya terminado el movimiento: `s.touch(t, pieza, "el grano dentro del plato, con su sombra")` o `s.touch(t, {x, y, w}, "…")` en pixeles de la pantalla. Hasta 8 por video: `look` te los enseña de cerca.
+- Declara cada uno de esos momentos, ya terminado el movimiento: `s.touch(t, pieza, "el grano dentro del plato, con su sombra")` o `s.touch(t, {x, y, w}, "…")` en pixeles de la pantalla. Hasta 8 por video. Míralos con `look` y `times` en esos segundos.
 
 ## 7. Letras, subtítulos, música y formato
 Van arriba, antes de las escenas:
 - `fonts({title, body})`, archivos de `assets/`: Poppins-ExtraBold, Poppins-SemiBold, Onest-SemiBold, Unbounded-ExtraBold (ancha, técnica), Anton (condensada, fuerte), AbrilFatface y Gloock (con remates), Fredoka-SemiBold (redonda), LuckiestGuy (cómic), Nunito-ExtraBold (suave), Pacifico (manuscrita). Todas `.ttf`.
-- `captions({y, size, font, color, active, bg, edge, round, words, upper})`. `bg: null` quita la caja; entonces pon `edge`, el contorno.
+- `captions({y, size, font, color, active, bg, edge, round, words, upper})`. `bg: null` quita la caja; entonces pon `edge`, el contorno. Sin `active`, ninguna palabra cambia de color.
+  `captions({style: "comic", colors: {pizza: "#ffb36b"}, big: ["pizza"]})`: letra de cómic que cae y se clava, 1 a 3 palabras a la vez. Va con lo chistoso, lo juguetón o lo muy enérgico; no con un anuncio sobrio ni elegante. `colors` pinta sólo las palabras que digas. Ocupa más alto: en vertical nada baja de y 1160; en cuadrado y horizontal, de y 810.
 - `music({mood, bpm})`: `warm pulse calm tense playful none`, de 60 a 150. Para una canción propia, guárdala como `assets/musica.mp3`.
 - `format("vertical")` 1080×1920: textos entre y 240 y 1230, subtítulos en y 1270; abajo de y 880 no pases de x 930. `"square"` 1080×1080 y `"wide"` 1920×1080: textos entre y 56 y 890, x desde 80, subtítulos en y 920. Al cambiar de formato, vuelve a acomodar cada escena para ese lienzo.
 
 ## 8. Pasos
 1. Dirección. 2. Guion con `see` y `point`. 3. Escenas, primero la más difícil.
 4. `node tools/build.mjs --check`: dice en un segundo qué falla y en qué escena, y cuánto durará.
-5. `look` y mira la hoja como quien no sabe nada del tema: ¿se entiende sin sonido?, ¿se lee?, ¿algo chico, vacío, cortado o encimado?, ¿se parece a cualquier otro video? Corrige y vuelve a mirar.
-6. En los acercamientos: ¿qué va delante y qué detrás?, ¿hay sombra donde se tocan?, ¿cabe?, ¿choca con un texto?
+5. `look` y mira la hoja como quien no sabe nada del tema: ¿se entiende sin sonido?, ¿se lee?, ¿algo chico, vacío, cortado o encimado?, ¿hay dos tarjetas disparejas?, ¿se parece a cualquier otro video? Mira también, con `times`, la mitad de cada transición: ningún cuadro queda vacío. Corrige y vuelve a mirar.
+6. En cada contacto: ¿qué va delante y qué detrás?, ¿hay sombra donde se tocan?, ¿cabe?, ¿choca con un texto?
 
 Fotos de la persona: `assets/ref-1.jpg`…, grandes y en su proporción; el logo no se recorta ni se repinta.
-**No toques** `assets/engine.js`, `base.css` ni `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes, bucles sin fin ni `!important`. Ghosty y otras marcas, sólo si las piden.
+**No toques** `assets/engine.js`, `captions.js`, `base.css` ni `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes, bucles sin fin ni `!important`. Ghosty y otras marcas, sólo si las piden.
