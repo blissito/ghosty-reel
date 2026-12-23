@@ -47,7 +47,12 @@
   // ---------- lo que declara el video
   let dir = null, scored = false, score = { mood: "warm", bpm: 120 };
   const CAP = { style: null, colors: {}, big: [], y: null, size: 60, font: "body", color: "#ffffff", active: "#ffffff", bg: "#111111", edge: null, round: 16, words: 5, upper: false };
-  const DIRECTION = { idea: "qué entiende quien lo ve y cómo se cuenta con imágenes", world: "dónde ocurre, de qué está hecho y qué luz tiene", camera: "qué hace la cámara a lo largo del video", sound: "qué debe sentir quien lo oye y qué música lo da" };
+  // curvas medidas de la casa (assets/curves.js). `bounce` de direction regula cuánto se pasan antes de asentarse (0 = sobrio, 1 = lo medido)
+  const SC = G.SpringCurves, bouncy = (o = {}) => Math.min(1.5, Math.max(0, o.bounce ?? (dir && dir.bounce) ?? 0.7));
+  // llega y se asienta: lo que se pasa se topa en `px`, para que un viaje largo no rebote de más
+  const settle = (dist, o, px = 34) => SC.ease("dropSettle", { amount: bouncy(o) * Math.min(1, px / (0.406 * Math.max(1, Math.abs(dist)))) });
+  const decor = (e) => !!(e.o.decor || (e.o.bleed && e.o.over)); // luces y fondos: no cuentan como contenido
+  const DIRECTION = { motion: "cómo se mueve este mundo: qué pesa, qué rebota, qué va preciso", idea: "qué entiende quien lo ve y cómo se cuenta con imágenes", world: "dónde ocurre, de qué está hecho y qué luz tiene", camera: "qué hace la cámara a lo largo del video", sound: "qué debe sentir quien lo oye y qué música lo da" };
 
   // ---------- transiciones: siempre lleva la cámara o un objeto. Empiezan `dur` antes de la escena y terminan en su inicio
   const clipOf = (s) => (s.clipped || []).map((c) => doc.getElementById(`gvclip-${c.k}`));
@@ -100,10 +105,10 @@
     constructor(s) {
       this.scenes = [s]; this.pieces = []; this.cams = []; this.layers = new Map(); const [a, b] = [].concat(s.bg);
       this.node = make(root, `left:0;top:0;width:${W}px;height:${H}px;overflow:hidden;z-index:${10 + stages.length};background:${b ? `linear-gradient(${a}, ${b})` : a}`, "", stages.length ? "s" : "s on");
-      this.world = make(this.node, "left:0;top:0;width:100%;height:100%"); stages.push(this);
+      this.world = make(this.node, "left:0;top:0;width:100%;height:100%"); this.air = make(this.world, "left:0;top:0;width:100%;height:100%"); stages.push(this);
     }
     layer(depth) {
-      if (!this.layers.has(depth)) this.layers.set(depth, depth === 0 ? make(this.node, "left:0;top:0;width:100%;height:100%;z-index:100") : make(this.world, `left:0;top:0;width:100%;height:100%;z-index:${Math.round(depth * 10)};transform-origin:0 0`));
+      if (!this.layers.has(depth)) this.layers.set(depth, depth === 0 ? make(this.node, "left:0;top:0;width:100%;height:100%;z-index:100") : make(this.air, `left:0;top:0;width:100%;height:100%;z-index:${Math.round(depth * 10)};transform-origin:0 0`));
       return this.layers.get(depth);
     }
     film() { // la cámara, ya con todas las capas creadas
@@ -115,7 +120,7 @@
 
   // ---------- una escena: un renglón de voz
   class Scene {
-    constructor(id, o, build) { Object.assign(this, { id, o, build, els: [], done: 0, read: 0 }); }
+    constructor(id, o, build) { Object.assign(this, { id, o, build, els: [], done: 0, read: 0, alive: 0, modes: [] }); }
     // --- tiempo
     beat(n = 0) { return r3(this.start + n * BEAT); }
     at(sec = 0) { return r3(this.start + sec); }
@@ -131,10 +136,10 @@
     // --- piezas. x, y = centro; en text, y = borde de arriba y x según align
     _put(kind, b, css, html, o) {
       const name = o.name || kind, ride = this.ride && o.name === this.ride, depth = ride ? 0 : o.depth ?? (kind === "text" ? 0 : 1);
-      const e = make(ride ? carried : this.stage.layer(depth), `left:${r3(b.x)}px;top:${r3(b.y)}px;width:${r3(b.w)}px;height:${r3(b.h)}px;${o.z ? `z-index:${Math.round(o.z)};` : ""}`, `<div class="w"><div class="n" style="${css}${o.css ? ";" + o.css : ""}">${html}</div></div>`, `o piece--${this.id}`);
+      const e = make(ride ? carried : this.stage.layer(depth), `left:${r3(b.x)}px;top:${r3(b.y)}px;width:${r3(b.w)}px;height:${r3(b.h)}px;${o.z ? `z-index:${Math.round(o.z)};` : ""}`, `<div class="w"><div class="v"><div class="n" style="${css}${o.css ? ";" + o.css : ""}">${html}</div></div></div>`, `o piece--${this.id}`);
       // el protagonista sale marcado como data-role="hero": con eso la revisión de cuadros mide si se ve
       if (o.hero) e.setAttribute("data-role", "hero"); e.setAttribute("data-kind", kind);
-      e.inner = e.querySelector(".n"); e.kind = kind; e.name = name; e.depth = depth; e.size = { w: b.w, h: b.h }; e.home = { x: b.x + b.w / 2, y: b.y + b.h / 2 }; e.c = { ...e.home, r: Math.min(b.w, b.h) / 2 }; e.at = { x: 0, y: 0, scale: 1, rotation: o.turn || 0 }; e.q = (sel) => e.querySelector(sel); e.owner = this; e.o = o;
+      e.inner = e.querySelector(".n"); e.hit = e.querySelector(".v"); e.inner.piece = e.hit.piece = e.piece = e; e.kind = kind; e.name = name; e.depth = depth; e.size = { w: b.w, h: b.h }; e.home = { x: b.x + b.w / 2, y: b.y + b.h / 2 }; e.c = { ...e.home, r: Math.min(b.w, b.h) / 2 }; e.at = { x: 0, y: 0, scale: 1, rotation: o.turn || 0 }; e.q = (sel) => e.querySelector(sel); e.owner = this; e.o = o;
       if (o.turn) G.gsap.set(e, { rotation: o.turn }); if (ride) { this.rider = e; tl.set(e, { opacity: 0 }, 0); tl.set(e, { opacity: 1 }, this.start); }
       if (o.veil) { G.gsap.set(e.inner, { filter: `blur(${o.veil}px)` }); tween(e.inner, { filter: `blur(${o.veil}px)` }, { filter: "blur(0px)", duration: 0.7, ease: "power2.inOut" }, 0.9); }
       e.box = { el: e, ...b, kind, name, o, t0: this.start, t1: Infinity }; this.stage.pieces.push(e.box); this.els.push(e); return e;
@@ -148,7 +153,7 @@
       const w = Math.max(...lines.map((l) => widthOf(l, size, font, track))) + 4, h = size * lead * lines.length, bg = [].concat(o.on || this.bg), ink = color(this, o.color || (Math.min(...bg.map((b) => contrast("#ffffff", b))) >= 3 ? "#ffffff" : "#111111"), `el color del texto «${short(str)}»`);
       if (Math.min(...bg.map((b) => contrast(ink, b))) < 3) fail(this, `el texto «${short(str)}» casi no se lee sobre ${bg.join(" y ")}; cambia color, o di con on: "#rrggbb" qué color tiene detrás`);
       const e = this._put("text", { x: align === "center" ? x - w / 2 : align === "right" ? x - w : x, y: o.y ?? Z.top + 20, w, h }, "", lines.map((l) => `<div class="m"><span class="up">${esc(l)}</span></div>`).join(""), { ...o, name: o.name || `«${short(lines.join(" "))}»` });
-      e.inner.style.cssText += `;font-family:${font === "body" ? "Body" : "Title"},sans-serif;font-size:${size}px;line-height:${lead};letter-spacing:${track}em;color:${ink};text-align:${align};white-space:nowrap`; e.words = str.split(/\s+/).length; return e;
+      e.inner.style.cssText += `;font-family:${font === "body" ? "Body" : "Title"},sans-serif;font-size:${size}px;line-height:${lead};letter-spacing:${track}em;color:${ink};text-align:${align};white-space:nowrap`; e.words = str.split(/\s+/).length; e.lines = lines; e.tall = size * lead; return e;
     }
     _frame(o, w, h) { w = o.w || w; h = o.h || (o.w && !h ? o.w : h || w); return { x: (o.x ?? W / 2) - w / 2, y: (o.y ?? H / 2) - h / 2, w, h }; }
     svg(markup, o = {}) { const b = this._frame(o, 600), raw = /^\s*<svg/i.test(markup); return this._put("svg", b, "", raw ? tint(markup).replace(/<svg/i, '<svg width="100%" height="100%"') : `<svg viewBox="${o.view || `0 0 ${r3(b.w)} ${r3(b.h)}`}" width="100%" height="100%" style="display:block;overflow:visible">${tint(markup)}</svg>`, o); }
@@ -213,26 +218,80 @@
     _ok(e, what) { if (e && e.style && e.at) return true; fail(this, `${what} recibió algo que no es una pieza`); return false; }
     // entra: fade, pop, rise, drop, left, right, up, down, grow, wipe, draw; o un objeto con su punto de partida ({ x, y, scale, rotation, opacity })
     show(e, t, how = "fade", o = {}) {
-      if (!this._ok(e, "show")) return e; t = this._time(t, "show"); const IN = { fade: [{ opacity: 0 }, 0.4, "power1.out"], pop: [{ scale: 0 }, 0.5, "back.out(1.7)"], drop: [{ y: -(e.c.y + e.size.h) }, 0.55, "bounce.out"], left: [{ x: -(e.c.x + e.size.w) }, 0.6, "power3.out"], right: [{ x: W - e.c.x + e.size.w }, 0.6, "power3.out"], up: [{ y: 90, opacity: 0 }, 0.5, "power3.out"], down: [{ y: -90, opacity: 0 }, 0.5, "power3.out"], grow: [{ scaleY: 0 }, 0.6, "power3.out"] };
-      if (typeof how === "string" && !IN[how] && !["rise", "wipe", "draw"].includes(how)) { fail(this, `show: "${how}" no existe; usa ${Object.keys(IN).join(", ")}, rise, wipe, draw o un objeto { x, y, scale, opacity }`); how = "fade"; }
-      const [a, d0, ease] = typeof how === "object" ? [how, 0.6, "power3.out"] : IN[how] || [{}, 0.7, "power3.out"], d = o.dur || d0, E = o.ease || ease, end = { x: 0, y: 0, scale: 1, scaleY: 1, opacity: 1, rotation: 0 };
+      if (!this._ok(e, "show")) return e; t = this._time(t, "show"); const far = { left: -(e.c.x + e.size.w), right: W - e.c.x + e.size.w, drop: -(e.c.y + e.size.h) }, IN = { fade: [{ opacity: 0 }, 0.4, "power1.out"], pop: [{ scale: 0 }, 0.634, SC.ease("popRing", { amount: 0.6 * bouncy(o) })], drop: [{ y: far.drop }, 0.814, settle(far.drop, o)], left: [{ x: far.left }, 0.814, settle(far.left, o)], right: [{ x: far.right }, 0.814, settle(far.right, o)], up: [{ y: 90, opacity: 0 }, 0.75, settle(90, o, 20)], down: [{ y: -90, opacity: 0 }, 0.75, settle(90, o, 20)], grow: [{ scaleY: 0 }, 0.75, SC.ease("dropSettle", { amount: 0.25 * bouncy(o) })] };
+      if (typeof how === "string" && !IN[how] && !["rise", "wipe", "draw", "letters"].includes(how)) { fail(this, `show: "${how}" no existe; usa ${Object.keys(IN).join(", ")}, rise, wipe, letters, draw o un objeto { x, y, scale, opacity }`); how = "fade"; }
+      if (how === "letters" && (e.kind !== "text" || !e.lines)) { fail(this, 'show "letters" es para s.text(…)'); how = "fade"; }
+      let [a, d0, ease] = typeof how === "object" ? [how, 0.6, "power3.out"] : IN[how] || [{}, 0.7, "power3.out"], d = o.dur || d0, E = o.ease || ease; const end = { x: 0, y: 0, scale: 1, scaleY: 1, opacity: 1, rotation: 0 }, land = t + d * 0.24;
       if (how === "rise" && e.kind === "text") { const up = e.querySelectorAll(".up"); tl.fromTo(up, { yPercent: 125 }, { yPercent: 0, duration: d, ease: E, stagger: 0.09, immediateRender: true }, t); }
+      else if (how === "letters") d = this._letters(e, t, o);
       else if (how === "draw") { const ps = e.querySelectorAll("path, line, circle, rect, ellipse, polyline, polygon"); for (const p of ps) p.setAttribute("pathLength", "1"); tl.fromTo(ps, { strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d, ease: o.ease || "power1.inOut", immediateRender: true }, t); }
       else if (how === "wipe") tween(e.inner, { clipPath: "inset(-30% 105% -30% -5%)" }, { clipPath: "inset(-30% -5% -30% -5%)", duration: d, ease: E }, t, true);
-      else { const b = typeof how === "string" && how === "rise" ? IN.up[0] : a, to = {}; for (const k in b) to[k] = end[k] ?? 0; tween(e.inner, b, { ...to, duration: d, ease: E, transformOrigin: o.origin || (how === "grow" ? "50% 100%" : "50% 50%") }, t, true); }
-      if (!e.shown) { e.box.t0 = t; e.shown = true; } this._busy(t, d); if (e.kind === "text") this.read = Math.max(this.read, t + Math.min(d, 0.5)); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
+      else {
+        const b = { ...(typeof how === "string" && how === "rise" ? IN.up[0] : a) }, to = {}, curved = typeof E === "function"; if (curved && b.opacity != null) { tween(e.inner, { opacity: 0 }, { opacity: 1, duration: Math.min(0.2, d), ease: "none" }, t, true); delete b.opacity; }
+        for (const k in b) to[k] = end[k] ?? 0; tween(e.inner, b, { ...to, duration: d, ease: E, transformOrigin: o.origin || (how === "grow" ? "50% 100%" : "50% 50%") }, t, true);
+        // el peso: lo que viaja llega estirado y se aplasta al tocar su lugar
+        if (curved && !o.ease && bouncy(o) > 0) { const q = bouncy(o); if (how === "drop") this._react(e, land, { scaleY: 1 - 0.16 * q, scaleX: 1 + 0.09 * q }, "turnNod", 0.611, "50% 100%"); else if (how === "left" || how === "right") this._react(e, land, { scaleX: 1 - 0.07 * q, skewX: (how === "left" ? 1 : -1) * 2.4 * q }, "turnNod", 0.611, how === "left" ? "100% 100%" : "0% 100%"); }
+      }
+      if (!e.shown) { e.box.t0 = t; e.shown = true; } if (!decor(e)) this.modes.push(typeof how === "string" ? how : "propio"); this._busy(t, d); if (e.kind === "text") this.read = Math.max(this.read, t + Math.min(d, 0.5)); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
+    }
+    // sale de su sitio y vuelve solo, con una curva medida. Va en su propia capa: no pelea con la entrada ni con s.move
+    _react(e, t, to, curve, d, origin = "50% 50%") { const from = {}; for (const k in to) from[k] = k.startsWith("scale") ? 1 : 0; tween(e.hit, from, { ...to, duration: d, ease: SC.ease(curve), transformOrigin: origin, overwrite: false }, t); }
+    // letras que llegan estiradas: el borde de abajo se adelanta y el de arriba lo alcanza
+    _letters(e, t, o) {
+      const gap = o.gap || 0.035, d = 0.42, h = e.tall, drop = h * 1.15, all = []; let n = 0;
+      e.lines.forEach((l) => { all.push(`<div class="m"><span class="up">${[...l].map((ch) => `<span class="l" style="display:inline-block;white-space:pre">${esc(ch)}</span>`).join("")}</span></div>`); n += [...l].length; });
+      e.inner.innerHTML = all.join(""); const L = e.querySelectorAll(".l"), K = SC.DUR.edgeStretch, at = (p) => SC.edgeStretch(p * K, { axis: "y" });
+      tl.fromTo(L, { y: -drop }, { y: 0, duration: d, ease: (p) => 1 - at(p).lead, stagger: gap, immediateRender: true }, t); tl.fromTo(L, { scaleY: 1 }, { scaleY: 1 + drop / h, duration: d, ease: (p) => Math.max(0, at(p).trail - at(p).lead), transformOrigin: "50% 100%", stagger: gap, immediateRender: false }, t);
+      this.alive++; return d + gap * Math.max(0, n - 1);
+    }
+    // arma por partes lo de adentro de un dibujo: una interfaz, una tarjeta, una lista
+    parts(e, sel, t, how = "up", o = {}) {
+      if (!this._ok(e, "parts")) return e; t = this._time(t, "parts"); const IN = { up: { y: o.by || 40, opacity: 0 }, down: { y: -(o.by || 40), opacity: 0 }, left: { x: -(o.by || 60), opacity: 0 }, right: { x: o.by || 60, opacity: 0 }, pop: { scale: 0 }, grow: { scaleY: 0 }, stretch: { scaleX: 0 }, fade: { opacity: 0 } }, b = { ...IN[how] }; if (!IN[how]) { fail(this, `parts: "${how}" no existe; usa ${Object.keys(IN).join(", ")}`); return e; }
+      const L = String(sel).split(",").flatMap((q) => { const got = [...e.querySelectorAll(q.trim())]; if (!got.length) fail(this, `parts: ${e.name} no tiene "${q.trim()}" adentro; ponle ese id o clase al dibujo`); return got; }); if (!L.length) return e;
+      const gap = o.gap ?? 0.09, d = o.dur || 0.6, ease = o.ease || (how === "pop" ? SC.ease("popRing", { amount: 0.6 * bouncy(o) }) : how === "fade" ? "none" : SC.ease("dropSettle", { amount: 0.3 * bouncy(o) })), to = {}; for (const k in b) if (k !== "opacity") to[k] = k.startsWith("scale") ? 1 : 0;
+      const origin = o.origin || { grow: "50% 100%", stretch: "0% 50%" }[how] || "50% 50%"; if (b.opacity != null) { tl.fromTo(L, { opacity: 0 }, { opacity: 1, duration: how === "fade" ? d : 0.18, ease: "none", stagger: gap, immediateRender: true }, t); delete b.opacity; }
+      if (Object.keys(b).length) tl.fromTo(L, b, { ...to, duration: d, ease, transformOrigin: origin, stagger: gap, immediateRender: true }, t);
+      this.alive++; this._busy(t, d + gap * (L.length - 1)); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
+    }
+    // algo le pasa: un golpe (hit), un sí con la cabeza (nod), un apretón (dip) o un brinco (jump). Vuelve solo a su lugar
+    react(e, t, what = "dip", o = {}) {
+      if (!this._ok(e, "react")) return e; t = this._time(t, "react"); const k = o.amount ?? 1, R = { hit: [{ rotation: (o.from === "right" ? -5 : 5) * k, x: (o.from === "right" ? -22 : 22) * k }, "hitRecoil", 0.889, "50% 100%"], nod: [{ y: 24 * k }, "turnNod", 0.611], dip: [{ scale: 1 - 0.1 * k }, "turnNod", 0.611], jump: [{ y: -90 * k }, "hangArc", 0.7] }[what];
+      if (!R) { fail(this, `react: "${what}" no existe; usa hit, nod, dip o jump`); return e; } const last = e.reacted ?? -9; if (t < last) fail(this, `${e.name}: dos react se enciman; deja que acabe el primero (${r3(last - this.start)} s)`); e.reacted = t + R[2]; this._react(e, t, ...R); if (what === "jump") { this._react(e, t + 0.7, { scaleY: 1 - 0.1 * k, scaleX: 1 + 0.06 * k }, "turnNod", 0.5, "50% 100%"); e.reacted += 0.5; }
+      this.alive++; this._busy(t, e.reacted - t); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
+    }
+    // clic de verdad: el cursor llega en curva, presiona, la pieza se hunde y rebota, y sale una onda. t = el instante del clic
+    click(e, t, o = {}) {
+      if (!this._ok(e, "click")) return e; t = this._time(t, "click"); const go = o.travel || 0.75, t0 = t - go; if (t0 < this.start - 0.01) { fail(this, `click: el cursor necesita ${go} s para llegar; da el clic desde s.at(${go})`); return e; }
+      const w = o.size || 96, h = w * 1.2, k = e.at.scale, hot = { x: e.c.x + e.size.w * k * ((o.x ?? 0.66) - 0.5), y: e.c.y + e.size.h * k * ((o.y ?? 0.6) - 0.5) }, to = { x: hot.x + w * 0.42, y: hot.y + h * 0.46 }, ink = color(this, o.color || "#ffffff", "el color del cursor"), edge = contrast(ink, "#111111") > 4 ? "#111111" : "#ffffff"; let cur = this.stage.cursor;
+      const ring = this._put("html", { x: hot.x - 130, y: hot.y - 130, w: 260, h: 260 }, `border-radius:50%;border:10px solid ${ink}`, "", { decor: true, over: true, depth: e.depth, z: 80, name: "onda" }); tween(ring.inner, { scale: 0.15, opacity: 0.95 }, { scale: 1.5, opacity: 0, duration: 0.55, ease: "power2.out" }, t, false); G.gsap.set(ring, { opacity: 0 }); tl.set(ring, { opacity: 1 }, t); ring.box.t0 = t; ring.box.t1 = t + 0.5;
+      if (cur) this.place(cur, t0, { ...to, dur: go, ease: "power2.inOut" });
+      else { cur = this.stage.cursor = this._put("svg", { x: to.x - w / 2, y: to.y - h / 2, w, h }, "", `<svg viewBox="0 0 80 96" width="100%" height="100%" style="display:block;overflow:visible"><path d="M6 4L6 74L25 57L38 90L53 84L40 52L66 51Z" fill="${ink}" stroke="${edge}" stroke-width="6" stroke-linejoin="round"/></svg>`, { decor: true, over: true, depth: e.depth, z: 90, name: "cursor" });
+        const dx = o.from?.x != null ? o.from.x - to.x : (hot.x > W / 2 ? 1 : -1) * W * 0.3, dy = o.from?.y != null ? o.from.y - to.y : H * 0.2; tween(cur.inner, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, t0, true); tween(cur.inner, { x: dx }, { x: 0, duration: go, ease: "power2.out" }, t0, true); tween(cur.inner, { y: dy }, { y: 0, duration: go, ease: "power2.inOut" }, t0, true); cur.shown = true; cur.box.t0 = t0; }
+      this._react(cur, t - 0.06, { scale: 0.8 }, "turnNod", 0.5, "12% 8%"); this._busy(t0, go); this.react(e, t, "dip", { amount: o.amount }); cue(t, o.sound || "tick", hot.x / W); return e;
+    }
+    // número que sube hasta el que ya está escrito: s.count(pieza, t) o, dentro de un dibujo, { part: "#precio" }
+    count(e, t, o = {}) {
+      if (!this._ok(e, "count")) return e; t = this._time(t, "count"); const el = o.part ? e.q(o.part) : e.querySelector(".up"); if (!el) { fail(this, `count: ${e.name} no tiene "${o.part}" adentro`); return e; } const full = o.part ? String(el.textContent ?? "") : (e.lines || [""])[0], m = full.match(/\d[\d,]*(?:\.\d+)?/), d = o.dur || 0.9; if (!m) { if (!o.part || full) fail(this, `count: «${short(full)}» no trae un número`); return e; }
+      const goal = Number(m[0].replace(/,/g, "")), dec = (m[0].split(".")[1] || "").length, from = o.from || 0, comma = m[0].includes(","), write = (v) => { const [a, b] = v.toFixed(dec).split("."); return full.slice(0, m.index) + (comma ? a.replace(/\B(?=(\d{3})+$)/g, ",") : a) + (b ? "." + b : "") + full.slice(m.index + m[0].length); };
+      frames.push({ s: this, fn: (now) => { const p = Math.min(1, Math.max(0, (now - t) / d)); el.textContent = p >= 1 ? full : write(from + (goal - from) * (1 - (1 - p) ** 3)); } }); if (!o.part && !e.shown) this.show(e, t, "fade", { dur: 0.2 }); this.alive++; this._busy(t, d); if (o.sound) cue(t + d, o.sound, e.c.x / W); return e;
+    }
+    // avance que no se frena y recibe un empujón en cada golpe de la música. En px (o escala) por segundo; dura toda la toma
+    drift(e, by = { scale: 0.012 }, kick = 0.5) {
+      const cam = e === "camera"; if (!cam && !this._ok(e, "drift")) return e; const el = cam ? this.stage.air : e.querySelector(".w"); if (el.drifting) { fail(this, "un solo s.drift por pieza o por toma"); return e; } el.drifting = true;
+      const a = r3(this.start - this.pre), d = r3(this.next - a), beats = []; for (let b = 0; b * BEAT * 2 < d; b++) beats.push(b * BEAT * 2); const go = (u) => { let x = u * (1 - kick); for (const b of beats) { const q = (u - b) / 0.426; if (q > 0) x += kick * BEAT * 2 * (q >= 1 ? 1 : 1 - 2 ** (-10 * q)); } return x; }, whole = go(d), from = {}, to = {};
+      for (const k in by) { from[k] = k.startsWith("scale") ? 1 : 0; to[k] = from[k] + by[k] * whole; if (k.startsWith("scale") ? to[k] > 1.3 || to[k] < 0.75 : k !== "rotation" && Math.abs(to[k]) > 900) fail(this, `drift: en ${d} s se iría demasiado lejos (${k} ${r3(to[k])}); bájale`); } tween(el, from, { ...to, duration: d, ease: (p) => go(p * d) / whole, transformOrigin: "50% 50%" }, a, !this.index); return e;
     }
     place(e, t, o) { // mueve la pieza y deja anotado dónde quedó
       const k = o.scale ?? e.at.scale, turn = o.rotate ?? e.at.rotation, c = { x: o.x ?? e.c.x, y: o.y ?? e.c.y }, to = { x: c.x - e.home.x, y: c.y - e.home.y, scale: k, rotation: turn }; if (Math.abs(turn - e.at.rotation) > 90) fail(this, `${e.name} gira más de 90° de un jalón; pártelo`);
       tween(e, { ...e.at }, { ...to, duration: o.dur, ease: o.ease || "power3.inOut" }, t); e.at = to; const b = e.box; b.t1 = t; const w = e.size.w * k, h = e.size.h * k; e.c = { ...c, r: Math.min(w, h) / 2 }; e.box = { ...b, x: c.x - w / 2, y: c.y - h / 2, w, h, t0: t + o.dur, t1: Infinity }; this.stage.pieces.push(e.box); return e;
     }
-    move(e, t, o = {}) { if (!this._ok(e, "move")) return e; t = this._time(t, "move"); const d = o.dur || 0.7; this.place(e, t, { ...o, dur: d }); this._busy(t, d); if (o.sound) cue(t, o.sound, e.c.x / W); return e; }
+    move(e, t, o = {}) { if (!this._ok(e, "move")) return e; t = this._time(t, "move"); if (!decor(e)) this.alive++; const d = o.dur || 0.7; this.place(e, t, { ...o, dur: d }); this._busy(t, d); if (o.sound) cue(t, o.sound, e.c.x / W); return e; }
     hide(e, t, o = {}) { if (!this._ok(e, "hide")) return e; t = this._time(t, "hide"); const d = o.dur || 0.35, how = o.how || "fade", to = { fade: { opacity: 0 }, pop: { scale: 0 }, up: { y: -140, opacity: 0 }, down: { y: 140, opacity: 0 }, left: { x: -(e.c.x + e.size.w) }, right: { x: W - e.c.x + e.size.w } }[how] || { opacity: 0 }, from = {}; for (const k in to) from[k] = { opacity: 1, scale: 1 }[k] ?? 0; tween(e.inner, from, { ...to, duration: d, ease: o.ease || "power2.in" }, t); e.box.t1 = t + d * 0.6; this._busy(t, d);
       if (e.kind === "text" && e !== this.hooked && t - e.box.t0 < Math.max(1.2, 0.3 * e.words + 0.5)) fail(this, `el texto ${e.name} se va en ${r3(t - e.box.t0)} s y no se alcanza a leer; déjalo al menos ${r3(Math.max(1.2, 0.3 * e.words + 0.5))} s`); return e; }
     // vida: vaivén corto que dura toda la escena y no cuenta como acción
     sway(e, by = { y: -10 }, every = 2) { if (!this._ok(e, "sway")) return e; const t = Math.max(this.start, e.box.t0 + 0.6), n = Math.max(1, Math.floor((this.next - t) / (every / 2))), from = {}; for (const k in by) from[k] = k.startsWith("scale") ? 1 : 0; const w = e.querySelector(".w"); tl.fromTo(w, from, { ...by, duration: every / 2, ease: "sine.inOut", yoyo: true, repeat: n % 2 ? n : n - 1, immediateRender: false, overwrite: false }, t); return e; }
     // cámara: mira al punto x, y con ese zoom. Las capas con depth menor a 1 se mueven menos; las de depth 0, nada
-    camera(t, o = {}) { t = this._time(t, "camera"); const last = this.stage.cams[this.stage.cams.length - 1] || { x: W / 2, y: H / 2, zoom: 1, rotate: 0, t: -1, dur: 0 }, c = { x: last.x, y: last.y, zoom: last.zoom, rotate: last.rotate, dur: 1.5, ease: "power2.inOut", ...o, t }; if (Math.abs(c.rotate - last.rotate) > 90) fail(this, "la cámara gira más de 90° de un jalón; pártelo"); if (t < last.t + last.dur - 0.01) fail(this, "dos movimientos de cámara se encimaron; empieza el segundo cuando acabe el primero"); if (!(c.zoom > 0.05 && c.zoom <= 12)) fail(this, "zoom de cámara entre 0.05 y 12"); this.stage.cams.push(c); this._busy(t, c.dur); return this; }
+    camera(t, o = {}) { t = this._time(t, "camera"); const last = this.stage.cams[this.stage.cams.length - 1] || { x: W / 2, y: H / 2, zoom: 1, rotate: 0, t: -1, dur: 0 }, c = { x: last.x, y: last.y, zoom: last.zoom, rotate: last.rotate, dur: 1.5, ease: "power2.inOut", ...o, t }; if (Math.abs(c.rotate - last.rotate) > 90) fail(this, "la cámara gira más de 90° de un jalón; pártelo"); if (t < last.t + last.dur - 0.01) fail(this, "dos movimientos de cámara se encimaron; empieza el segundo cuando acabe el primero"); if (!(c.zoom > 0.05 && c.zoom <= 12)) fail(this, "zoom de cámara entre 0.05 y 12"); this.stage.cams.push(c); if (c.dur) this.alive++; this._busy(t, c.dur); return this; }
     // dónde termina una acción que el motor no ve (s.paint, s.frame): desde ahí cuenta la pausa antes de cambiar de escena
     lands(t) { t = this._time(t, "lands"); this.done = Math.max(this.done, t); return this; }
     // un momento en que algo toca, sostiene, contiene o tapa a otra cosa: la revisión lo enseña de cerca
@@ -241,9 +300,16 @@
       const e = at && at.style && at.at ? at : null; if (!e && !(at && [at.x, at.y].every((v) => typeof v === "number" && isFinite(v)))) { fail(this, "touch necesita una pieza o { x, y, w } en pixeles de la pantalla"); return this; }
       touches.push({ s: this, t: r3(t), e, o: at, what: String(what || "").trim() }); return this;
     }
-    frame(fn) { frames.push({ s: this, fn }); moves.push([this.start, this.next]); }
+    frame(fn) { this.alive++; frames.push({ s: this, fn }); moves.push([this.start, this.next]); }
     cue(t, name, pan) { if (!["pop", "whoosh", "swish", "ding", "thud", "coin", "zip", "bloop", "tick", "rise", "slam"].includes(name)) { fail(this, `el sonido "${name}" no existe`); return; } cue(this._time(t, "cue"), name, pan); }
-    get tl() { const s = this, w = (k, n) => (...a) => { const v = a[n]; let t = a[n + 1]; if (!a[0]) { fail(s, `s.tl.${k}() recibió una pieza que no existe`); return s.tl; } if (v && v.repeat < 0) { fail(s, "un bucle sin fin está prohibido; pon cuántas veces en repeat"); v.repeat = 1; } t = s._time(t, `s.tl.${k}`); if (k === "fromTo" && v.immediateRender === undefined) v.immediateRender = false; if (k !== "set" && !v.repeat) s._busy(t, v.duration ?? 0.5); tl[k](...a); return s.tl; }; return { to: w("to", 1), from: w("from", 1), fromTo: w("fromTo", 2), set: w("set", 1) }; }
+    get tl() { const s = this, w = (k, n) => (...a) => { const v = a[n]; let t = a[n + 1]; if (!a[0]) { fail(s, `s.tl.${k}() recibió una pieza que no existe`); return s.tl; } if (v && v.repeat < 0) { fail(s, "un bucle sin fin está prohibido; pon cuántas veces en repeat"); v.repeat = 1; } t = s._time(t, `s.tl.${k}`); if (k === "fromTo" && v.immediateRender === undefined) v.immediateRender = false; if (k !== "set" && !v.repeat) s._busy(t, v.duration ?? 0.5); s._dim(k, a, t); tl[k](...a); return s.tl; }; return { to: w("to", 1), from: w("from", 1), fromTo: w("fromTo", 2), set: w("set", 1) }; }
+
+    // lo que se esconde a mano para salir después, se esconde desde antes: si no, se asoma en la transición
+    _dim(k, a, t) {
+      const one = a[0], e = one.piece, from = k === "fromTo" ? a[1] : k === "set" ? a[1] : null, gone = from && (from.opacity === 0 || from.autoAlpha === 0 || from.scale === 0), v = k === "fromTo" ? a[2] : a[1]; if (!e || !decor(e)) { if (k !== "set") this.alive++; }
+      if (one.touched) { if (e && e.box.t0 === Infinity && !gone && (v.opacity > 0 || v.autoAlpha > 0 || v.scale > 0)) e.box.t0 = t; return; } if (typeof one === "object" && !Array.isArray(one)) one.touched = true;
+      if (!gone || (e && e.shown)) return; if (k === "fromTo") a[2].immediateRender = true; else G.gsap.set(one, { ...from }); if (e) { e.box.t0 = k === "fromTo" ? t : Infinity; e.shown = true; }
+    }
 
     // --- piezas que viajan entre escenas (via carry)
     spot(v, n) { if (!v.piece) return { x: v.x ?? W / 2, y: v.y ?? H / 2, r: v.r || 60 }; const e = this.stage.pieces.map((b) => b.el).find((x) => x.name === v.piece); if (!e) { fail(n, `via into: la escena "${this.id}" no tiene una pieza con name: "${v.piece}"`); return { x: W / 2, y: H / 2, r: 60 }; } return { x: v.x ?? e.c.x, y: v.y ?? e.c.y, r: v.r || Math.max(20, e.c.r * 0.6) }; }
@@ -311,7 +377,10 @@
   function review(g) {
     const still = !g.cams.length, B = g.pieces; for (const b of B) {
       const o = b.o, s = b.el.owner; if (b.t1 - b.t0 < 0.25) continue; const L = b.x, R = b.x + b.w, T = b.y, U = b.y + b.h;
-      if (b.kind !== "text") { if (still && !o.bleed && b.w < W * 0.94 && b.h < H * 0.94 && (L < -2 || R > W + 2 || T < -2 || U > H + 2)) fail(s, `${b.name} sale cortado por la orilla (x ${Math.round(L)} a ${Math.round(R)}, y ${Math.round(T)} a ${Math.round(U)}); muévelo, o pon bleed: true si se corta a propósito`); continue; }
+      if (b.kind !== "text") { if (still && !o.bleed && b.w < W * 0.94 && b.h < H * 0.94 && (L < -2 || R > W + 2 || T < -2 || U > H + 2)) fail(s, `${b.name} sale cortado por la orilla (x ${Math.round(L)} a ${Math.round(R)}, y ${Math.round(T)} a ${Math.round(U)}); muévelo, o pon bleed: true si se corta a propósito`);
+        // el subtítulo tampoco cae encima de una tarjeta o un dibujo: se cruzan las letras
+        if (!decor(b.el) && b.w > 140 && b.w < W * 0.94) for (const q of g.scenes) { const c = q.cap; if (!c || !q.words || b.t0 >= q.voiceEnd || b.t1 <= q.start || U < c.top + 10 || T > c.low - 10 || R < (W - c.max) / 2 || L > (W + c.max) / 2) continue; const m = `el subtítulo (y ${c.top} a ${Math.round(c.low)}) cae encima de ${b.name}, que va de y ${Math.round(T)} a ${Math.round(U)}`; if (still && !c.bg && !CAP.style) fail(q, `${m}: acomoda la pieza arriba de y ${c.top - 20}, mueve el subtítulo con captions: { y } o ponle caja con captions({ bg })`); else warn(q, `${m}: míralo en los cuadros`); }
+        continue; }
       if (b.el.depth) { if (!o.over) warn(s, `${b.name} se mueve con la cámara: revisa en los cuadros que no se corte`); continue; }
       if (L < 20 || R > W - 20 || T < 20 || U > H - 20) fail(s, `${b.name} se sale de la pantalla (x ${Math.round(L)} a ${Math.round(R)}, y ${Math.round(T)} a ${Math.round(U)})`);
       else if (T < Z.top - 4 || U > Z.bottom + 4) fail(s, `${b.name} queda donde la app pone sus botones; ponlo entre y ${Z.top} y ${Z.bottom}`);
@@ -320,11 +389,18 @@
       if (!o.over) for (const c of B) { if (c.el === b.el || c.o.over || c.o.veil || c.t0 >= b.t1 || b.t0 >= c.t1 || c.t1 - c.t0 < 0.25 || (c.kind !== "text" && (c.w >= W * 0.9 || !still || c.el.depth < 1))) continue; if (c.kind === "text" && (c.el.depth || B.indexOf(c) > B.indexOf(b))) continue; const x = Math.min(R, c.x + c.w) - Math.max(L, c.x), y = Math.min(U, c.y + c.h) - Math.max(T, c.y); if (x > 10 && y > 10) fail(s, `${b.name} se encima con ${c.name}; sepáralos, o pon over: true si va encima a propósito`); }
     }
     for (const s of g.scenes) { const own = s.els.filter((e) => e.o.hero); if (!own.length && !s.hero && !(s.o.via?.by === "stay")) fail(s, "no dice cuál es su protagonista; pon hero: true en la pieza que se tiene que ver"); }
-    // una escena nueva nunca llega vacía: algo suyo ya está puesto (viaja con ella) o entra enseguida
-    const lead = g.scenes[0], came = Math.min(Infinity, ...lead.els.map((e) => lead.entry.get(e))); if (lead.index && !lead.clipped && !lead.taken && came > lead.start + 0.3) fail(lead, `llega vacía: su primera pieza entra ${came === Infinity ? "nunca" : (came - lead.start).toFixed(1) + " s después"}. Deja puesta desde el inicio la pieza que arma el lugar (sin s.show, así viaja con la escena) o métela antes de s.at(0.3)`);
+    // una escena nueva nunca llega vacía: algo suyo, que no sea luz ni fondo, ya está puesto y viaja con ella
+    const lead = g.scenes[0], real = lead.els.filter((e) => !decor(e)); if (lead.index && !lead.clipped && !lead.taken && !real.some((e) => !e.shown)) { const came = Math.min(Infinity, ...real.map((e) => lead.entry.get(e))); fail(lead, `llega vacía: su primera pieza entra ${came === Infinity ? "nunca" : (came - lead.start).toFixed(1) + " s después"} y mientras sólo se ve el fondo (las luces y fondos no cuentan). Deja puesta desde el inicio, sin s.show, la pieza que arma el lugar; lo de adentro entra después con s.parts`); }
     const first = g.scenes[0], hook = first.hooked; if (hook) { // mientras el gancho está en su lugar, nada le pasa por detrás
       const b0 = B.find((b) => b.el === hook), c0 = g.cams[0] && !g.cams[0].dur ? g.cams[0] : null; for (const b of B) { if (b.el === hook || b.o.over || b.o.veil || b.t0 > b0.t1 - 0.3) continue; const d = c0 ? b.el.depth : 0, k = c0 ? 1 + (c0.zoom - 1) * d : 1, X = c0 && d ? W / 2 + k * (b.x - W / 2 - (c0.x - W / 2) * d) : b.x, Y = c0 && d ? H / 2 + k * (b.y - H / 2 - (c0.y - H / 2) * d) : b.y; if (Math.min(b0.x + b0.w, X + b.w * k) - Math.max(b0.x, X) > 10 && Math.min(b0.y + b0.h, Y + b.h * k) - Math.max(b0.y, Y) > 10) fail(first, `${b.name} entra encima del gancho, que sigue ahí hasta el segundo ${b0.t1.toFixed(1)}; mete la pieza después o quita antes el gancho (until)`); } }
     if (!first.index) { if (!first.hooked) fail(first, 'es la primera y no trae gancho; empieza con s.hook("…")'); for (const e of first.els) if (e !== first.hooked && !e.o.veil && (!e.shown || first.entry.get(e) < 0.8)) fail(first, `${e.name} saldría en el cuadro 0, que es sólo el gancho; dale entrada con s.show(pieza, s.at(0.9))`); }
+  }
+
+  // un video en que las piezas sólo entran y se quedan quietas se siente como diapositivas
+  function lively() {
+    const flat = scenes.filter((s) => !s.alive && !s.clipped), modes = scenes.flatMap((s) => s.modes), kinds = new Set(modes);
+    if (scenes.length > 2 && flat.length > scenes.length / 2) fail(null, `parece una presentación: en ${flat.map((s) => `"${s.id}"`).join(", ")} las piezas entran y se quedan quietas. Haz que pase algo mientras habla la voz: s.parts, s.react, s.click, s.count, s.move o la cámara`); else for (const s of flat) warn(s, "las piezas entran y se quedan quietas; haz que algo reaccione o se arme por partes");
+    if (modes.length > 4 && kinds.size === 1) fail(null, `las ${modes.length} entradas usan "${modes[0]}": elige la entrada por lo que es cada cosa (lo pesado cae, lo que llega de lado viene de ahí, un sello brota)`);
   }
 
   // ---------- armado
@@ -360,6 +436,7 @@
         if (s.ride && !s.rider && scenes[i + 1].via.by === "carry") fail(scenes[i + 1], `via carry: en "${s.id}" ninguna pieza tiene name: "${s.ride}"`); else if (s.rider && s.rider !== s.taken && !s.rider.shown) fail(s, `"${s.ride}" viaja a la escena que sigue: dale entrada con s.show(…)`); captions(s);
       });
       stages.forEach((g) => { g.film(); review(g); crossed(g); paired(g); const last = g.scenes[g.scenes.length - 1], n = scenes[last.index + 1]; if (n) { if (last.fadeAfter) tl.to(g.node, { opacity: 0, duration: last.fadeAfter }, n.start); else tl.set(g.node, { opacity: 0 }, n.start + 0.02); const e = last.taken; if (e && last.rider !== e) tl.set(e, { opacity: 0 }, n.start + 0.02); } });
+      lively();
       // los clips se ven sólo en su escena. En la nube los pinta HyperFrames; en la vista previa los mueve este reloj
       const live = clips.map((c) => { const wrap = doc.getElementById(`gvclip-${c.k}`); tl.set(wrap, { opacity: 1 }, c.start); tl.set(wrap, { opacity: 0 }, c.end); return { c, v: doc.getElementById(`gvclip-${c.k}-v`) }; }), robot = !!(G.navigator && G.navigator.webdriver); let lastT = -1;
       const roll = (t) => { const step = t - lastT; lastT = t; if (robot) return; for (const { c, v } of live) { if (!v || typeof v.pause !== "function") continue; const on = t >= c.start && t < c.end, want = c.from + t - c.start; if (!on) { if (!v.paused) v.pause(); if (t < c.start && c.start - t < 1.2 && Math.abs((v.currentTime || 0) - c.from) > 0.05 && !v.seeking) v.currentTime = c.from; continue; } if (Math.abs((v.currentTime || 0) - want) > 0.3) v.currentTime = want; if (step > 0 && step < 0.25) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } };

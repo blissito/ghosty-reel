@@ -44,7 +44,7 @@ const clipLong = Object.fromEntries(files.filter((f) => /\.mp4$/i.test(f) && new
 const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body), ...(comic ? { caption: advance("KomikaAxis.ttf") } : {}) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
-const engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" }), drawn = comic ? new vm.Script(read("assets/captions.js"), { filename: "captions.js" }) : null;
+const curves = new vm.Script(read("assets/curves.js"), { filename: "curves.js" }), engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" }), drawn = comic ? new vm.Script(read("assets/captions.js"), { filename: "captions.js" }) : null;
 function rehearse() {
   class El { constructor(tag) { this.tag = tag; this.style = {}; this.childNodes = []; this._q = {}; this.classList = { add() {}, remove() {}, toggle() {} }; this.dataset = {}; this.html = ""; }
     get children() { return this.childNodes; } get firstChild() { return this.childNodes[0] || null; } get firstElementChild() { return this.childNodes[0] || (this._f ??= new El("div")); } set innerHTML(v) { this.html = String(v); } get innerHTML() { return this.html; }
@@ -55,7 +55,7 @@ function rehearse() {
   const tw = []; const tl = {}; for (const [k, n] of [["to", 1], ["from", 1], ["fromTo", 2], ["set", 1]]) tl[k] = (...a) => { if (!a[0]) throw new Error(`${k}() recibió una pieza que no existe`); if (a[0] instanceof El === false && !Array.isArray(a[0]) && (typeof a[0] !== "object")) throw new Error(`${k}() recibió algo que no es una pieza`); if (typeof a[n + 1] !== "number" || !isFinite(a[n + 1])) throw new Error(`${k}() necesita un tiempo en número`); tw.push({ t: a[n + 1], v: a[n] }); return tl; }; tl.call = tl.add = () => tl;
   const gsap = { timeline: () => tl, set() {}, utils: { toArray: (x) => [].concat(x) }, to() { throw new Error("usa s.tl.to(...), no gsap.to(...)"); } }; gsap.from = gsap.fromTo = gsap.to;
   const box = { FILM_DATA: JSON.parse(JSON.stringify(data)), document, gsap, console }; box.window = box; vm.createContext(box);
-  try { drawn?.runInContext(box); engine.runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); box.Film.finish(); const f = box.__film; for (const x of f.frames) for (let t = x.s.start; t < x.s.next; t += 0.4) x.fn(t); f.tweens = tw; return f; }
+  try { curves.runInContext(box); drawn?.runInContext(box); engine.runInContext(box); for (const s of scripts) s.vm.runInContext(box, { timeout: 4000 }); box.Film.finish(); const f = box.__film; for (const x of f.frames) for (let t = x.s.start; t < x.s.next; t += 0.4) x.fn(t); f.tweens = tw; return f; }
   catch (e) { die(`${where(e)}: ${e.message}${/is not a function/.test(e.message) ? " (mira los nombres en GUIDE.md)" : ""}`); }
 }
 // El largo de cada escena sale de su voz, de su última acción y de dejar leer su último texto (2.5 s quieto). La
@@ -87,6 +87,7 @@ const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype htm
 ${clipTags(f.clips || [])}<div id="root" data-composition-id="main" data-start="0" data-duration="${f.seconds}" data-width="${SW}" data-height="${SH}"></div>${comic ? '<i class="capfont">Aá</i>' : ""}
 <script>
 window.FILM_DATA = ${tag(JSON.stringify(data))};
+${tag(read("assets/curves.js"))}
 ${comic ? tag(read("assets/captions.js")) : ""}
 ${tag(read("assets/engine.js"))}
 ${scripts.map((s) => s.code).join("\n;\n")}

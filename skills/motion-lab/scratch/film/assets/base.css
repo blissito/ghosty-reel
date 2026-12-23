@@ -3,5 +3,5 @@
 html, body { overflow: hidden; font-synthesis: none; }
 #root { position: absolute; left: 0; top: 0; overflow: hidden; }
 .s { opacity: 0; } .s.on { opacity: 1; }
-.o { position: absolute; } .w, .n { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.o { position: absolute; } .w, .v, .n { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .m { overflow: hidden; padding: 0.16em 0.06em; margin: -0.16em -0.06em; } .up { display: block; }

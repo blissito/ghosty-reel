@@ -9,12 +9,15 @@ direction({
   idea: "qué entiende quien lo ve y con qué imagen se cuenta",
   world: "dónde ocurre, de qué está hecho, qué luz y qué trazo tiene",
   camera: "qué hace la cámara de principio a fin",
+  motion: "cómo se mueve ESTE mundo: qué pesa, qué rebota, qué va preciso",
+  bounce: 0.7,   // cuánto se pasan las piezas antes de asentarse: 0 a 0.3 sobrio (salud, leyes, lujo) · 0.7 vivo · 1 a 1.5 juguetón
   sound: "qué debe sentir quien lo oye y qué música lo da",
   transitions: { precio: "qué objeto o movimiento lleva a esta escena" },   // una por cada escena, menos la primera
 });
 ```
 - Sale del tema, no de la costumbre: una ferretería no se cuenta como una florería. Piensa tres mundos distintos (material, época, escala, punto de vista) y quédate con el que explica mejor. Si tu idea sirve igual para otro negocio, todavía no es una idea.
 - **No repitas la misma receta**: título arriba, objeto al centro y botón abajo en cada escena es una plantilla. Cambia de escena a escena la escala, el lugar del texto, la distancia y el vacío.
+- **Antes de las escenas, busca cómo moverlo.** La casa tiene su galería, motion-lab: `recipes {query: "…"}` con lo que quieres contar (contar, separar, apilar, cruzar, interfaz, barras, cámara). Lee una o dos con `recipes {name}` y pasa su **mecánica** (qué se mueve, en qué orden, cuánto tarda) a tus piezas con lo de la sección «Movimiento». No copies su archivo ni su estilo: trae su propio reloj y no corre aquí.
 - `sound` decide `music`: un relato con trampa o misterio pide `tense` o `calm`; `playful` suena infantil, sólo si el tema lo es.
 - **Dibuja primero la escena más difícil** (la de las manos, el recipiente o el objeto raro) y mírala: ahí se decide si el estilo sirve. Las demás siguen a ésa.
 - Después elige `colors`, `fonts`, `captions` y `music` para ese mundo. Los colores salen de su logo, sus fotos o su producto.
@@ -59,8 +62,10 @@ scene("marea", { bg: "noche", label: "La marea", via: { by: "pan", to: "down" } 
 
 Opciones de todas: `name` · `hero: true` (el protagonista; uno por escena) · `depth` (1 se mueve con la cámara, 0 queda pegada al cuadro, entre 0 y 1 da profundidad) · `over: true` (encimar a propósito) · `uneven: true` (tarjetas disparejas a propósito) · `bleed: true` (cortar a propósito) · `turn` (giro) · `z`.
 
-**Moverlas.** `s.show(p, t, modo, {dur, sound})`: `fade pop drop left right up down grow`; textos también `rise wipe`; trazos `draw`; o `{x, y, scale, opacity}` de donde sale. `s.move(p, t, {x, y, scale, rotate, dur})` · `s.hide(p, t)` · `s.sway(p, {y: -10}, 2)` vaivén · `s.frame((t) => …)` · `s.tl.to/fromTo/set(…)` GSAP normal (dentro de un svg, `svgOrigin`).
+**Moverlas** (cuál y cuándo, en «Movimiento»). `s.show(p, t, modo, {dur, sound, bounce})`: `fade pop drop left right up down grow`; textos también `rise wipe letters`; trazos `draw`; o `{x, y, scale, opacity}` de donde sale. `s.move(p, t, {x, y, scale, rotate, dur})` · `s.hide(p, t)` · `s.sway(p, {y: -10}, 2)` vaivén · `s.frame((t) => …)` · `s.tl.to/fromTo/set(…)` GSAP normal (dentro de un svg, `svgOrigin`).
 Sonidos, con `sound:` o `s.cue(t, nombre)`: pop whoosh swish ding thud coin zip bloop tick rise slam. Sólo cuando algo los provoca.
+
+Luces, brillos y fondos llevan `decor: true`: no cuentan como contenido y pueden ir detrás de todo.
 
 **Volumen.** Una tarjeta o un objeto puede girar en 3D: `s.tl.fromTo(p.inner, {transformPerspective: 1400, rotationY: -50}, {rotationY: 0, duration: 0.9, ease: "power3.out", immediateRender: false}, t)`. Es la pieza plana vista en perspectiva; no hay modelos 3D.
 
@@ -69,6 +74,25 @@ Sonidos, con `sound:` o `s.cue(t, nombre)`: pop whoosh swish ding thud coin zip 
 **Sostener.** El motor deja 0.8 s a la vista la última acción antes de la transición. Lo que se mueve dentro de `s.paint` o `s.frame` no lo ve: di cuándo termina con `s.lands(t)`.
 
 **Cámara.** `s.camera(t, {x, y, zoom, rotate, dur})`: el punto del mundo que queda al centro. El mundo puede ser más grande que el cuadro. Giros de 90° como máximo. Los textos quedan pegados al cuadro: cuida que, al llegar la cámara, caigan sobre aire y no sobre líneas.
+
+### Movimiento
+Las entradas ya traen las curvas medidas de la casa: llegan rápido, se pasan un poco y se asientan con peso. No les pongas `ease` salvo que quieras otra cosa. Que entren no basta: **algo tiene que pasar después, mientras la voz habla.**
+
+| Qué es | Cómo se mueve |
+|---|---|
+| Algo con peso que aterriza | `s.show(p, t, "drop", {sound: "thud"})` |
+| Un botón, sello o aviso | `s.show(p, t, "pop")` |
+| Lo que viene de otro lado o hace pareja | `"left"` / `"right"` |
+| Una palabra o un nombre que debe pegar | `s.show(txt, t, "letters")`: cada letra llega estirada |
+| Una pantalla, tarjeta o lista | déjala puesta y ármala: `s.parts(p, "#barra, .fila", t, "up pop left right grow stretch fade", {gap: 0.09})` (uno solo de esos modos). Dale `id` o clase a cada parte del dibujo |
+| Un precio o dato | `s.count(txt, t)`, o dentro de un dibujo `s.count(p, t, {part: "#precio"})`. Escribe el número final |
+| Tocar un botón | `s.click(boton, t)`: el cursor llega, presiona, el botón cede y sale una onda. `t` es el instante del clic (desde `s.at(0.75)`). No dibujes el cursor a mano |
+| Algo recibe un golpe, afirma, cede o brinca | `s.react(p, t, "hit | nod | dip | jump", {amount})` (uno). Vuelve solo a su lugar |
+| Fondo, luces o cámara que respiran | `s.drift(p, {x: 24, y: 10})` por segundo, o `s.drift("camera", {scale: 0.012})`: nunca se frena y la empuja la música |
+
+- Cada movimiento tiene causa: el botón cede **porque** lo tocan; la tarjeta vecina hace `hit` **porque** otra aterriza a su lado. Pon la reacción 0.05 a 0.2 s después de lo que la provoca.
+- Contrasta: una acción grande por escena y las demás chicas. Si todo rebota igual, nada importa. No repitas la misma entrada en todas las piezas.
+- No escondas piezas con `opacity: 0` para sacarlas luego: usa `s.show`.
 
 ## 5. Transiciones: nunca un corte seco
 Siempre lleva la cámara o un objeto. `via` dice cómo se llega a la escena (`dur` de 0.4 a 2 s):
@@ -84,7 +108,9 @@ Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen má
 
 ## 6. Que se vea grande y vivo
 - El protagonista ocupa de veras el cuadro. Si sale chico, acerca la cámara o recorta el `view`. Se rechaza una franja vacía de casi media pantalla.
-- Ninguna escena llega vacía: el lugar, la mesa o el objeto grande van puestos sin `s.show`, y así viajan con ella; después entra lo demás.
+- Ninguna escena llega vacía: el lugar, la mesa, la tarjeta o el título van puestos **sin** `s.show`, y así viajan con ella; después entra lo demás. Las luces y los fondos no cuentan.
+- En vertical, los textos se quedan arriba de y 1230, pero el mundo llega hasta el borde de abajo: piso, mesa, ola, sombra, la misma pantalla que se sigue. Un tercio de cuadro vacío se siente sin terminar.
+- El subtítulo no cae encima de una tarjeta ni de un dibujo. Acomoda las piezas arriba de él, muévelo con `captions: {y}` o ponle caja con `bg`.
 - Cada escena cambia mientras la voz habla: reparte las acciones con `s.word`. Más de 2 s sin voz ni movimiento no sale.
 - Dibuja lo que cuenta la frase, reconocible y con partes que se mueven; no un ícono que aparece. Nada atraviesa a otra cosa por accidente.
 - No hace falta texto en todas las escenas. Cuando vaya, que aporte algo que el subtítulo no dice.
@@ -107,7 +133,8 @@ Van arriba, antes de las escenas:
 1. Dirección. 2. Guion con `see` y `point`. 3. Escenas, primero la más difícil.
 4. `node tools/build.mjs --check`: dice en un segundo qué falla y en qué escena, y cuánto durará.
 5. `look` y mira la hoja como quien no sabe nada del tema: ¿se entiende sin sonido?, ¿se lee?, ¿algo chico, vacío, cortado o encimado?, ¿hay dos tarjetas disparejas?, ¿se parece a cualquier otro video? Mira también, con `times`, la mitad de cada transición: ningún cuadro queda vacío. Corrige y vuelve a mirar.
+   **El movimiento no se ve en cuadros sueltos**: pide `look` con 6 `times` seguidos cada 0.08 s en la entrada más importante, y otros 6 en una reacción o clic. ¿Llega, se pasa y se asienta?, ¿algo responde?, ¿o sólo aparece?
 6. En cada contacto: ¿qué va delante y qué detrás?, ¿hay sombra donde se tocan?, ¿cabe?, ¿choca con un texto?
 
 Fotos de la persona: `assets/ref-1.jpg`…, grandes y en su proporción; el logo no se recorta ni se repinta.
-**No toques** `assets/engine.js`, `captions.js`, `base.css` ni `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes, bucles sin fin ni `!important`. Ghosty y otras marcas, sólo si las piden.
+**No toques** `assets/engine.js`, `curves.js`, `captions.js`, `base.css` ni `tools/`. Nada de ligas remotas, `<audio>`, azar, relojes, bucles sin fin ni `!important`. Ghosty y otras marcas, sólo si las piden.
