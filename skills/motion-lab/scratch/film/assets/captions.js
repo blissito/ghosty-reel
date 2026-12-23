@@ -11,7 +11,7 @@
   "use strict";
   const { min, max, abs, floor, exp, sin, cos } = Math, hash = (n) => { const x = sin(n * 127.1 + 11.7) * 43758.5453; return x - floor(x); };
   const shade = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
-  const L = (G.Captions = {}), ENTER = 0.13, SIDES = [[-1, 0.12], [0.1, 1], [1, -0.12], [-0.1, -1]];
+  const L = (G.Captions = {}), ENTER = 0.13, SIDES = [[-1, 0.12], [0.1, 1], [1, 0.12], [-0.1, 1]]; // izquierda, abajo, derecha, abajo: nunca por arriba, que cruza el dibujo y los títulos (bliss, 23-dic-2026)
   G.CaptionDefault = "comic";
 
   // relevo en movimiento (libreta Goku y Vegeta, v16): lo que se mueve lleva tres copias detrás
@@ -21,7 +21,7 @@
   };
   // a dónde se va el grupo entero, y de dónde llega cada palabra
   const leave = (c, line, out, tilt) => { if (!(out > 0)) return; const to = SIDES[(line.n + 2) % 4], go = out * out; c.translate(to[0] * go * 1250, to[1] * go * 1500); c.rotate(to[0] * go * tilt); c.scale(1 + abs(to[0]) * go * 0.9, 1 + abs(to[1]) * go * 0.9); };
-  const from = (line, row, rows, i) => (i ? [1, 0] : line.n % 2 ? [-1, 0] : [0, row ? 1 : rows > 1 ? -1 : 1]);
+  const from = (line, row, rows, i) => (i ? [1, 0] : line.n % 2 || (rows > 1 && !row) ? [-1, 0] : [0, 1]);
   // renglones y tamaño: si en uno queda chico, se apila en dos por el corte más parejo
   const layout = (texts, { width, wide, tall }, { one, two, big, gap, stack }) => {
     const len = (r) => r.reduce((s, w) => s + wide(w, 100), 0) + 100 * gap * (r.length - 1); let cut = 0;
