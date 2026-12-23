@@ -2,11 +2,22 @@
 
 Aquí no hay plantilla ni estilo de la casa. `film.html` llega **vacío** y tú decides cómo se ve, cómo se mueve y cómo se cuenta. El motor sólo pone la voz, los tiempos, los subtítulos, la cámara, las transiciones y las revisiones. Editas `lines.json` (lo que se dice) y `film.html` (lo que se ve).
 
+## 0. Lee las guías de la casa
+Son las mismas con que la casa hace sus propios videos. Léelas con `read` **antes de escribir**, no después:
+- `guias/guion.md` siempre: público, idea, pruebas de la idea, reglas de guion.
+- `guias/estilos.md` siempre: los estilos preferidos de la casa. Elige uno o combina dos, y dilo en `direction.world`. El estilo `casa` es sólo para Ghosty y FixterGeek.
+- `guias/interfaz.md` si el negocio es una app, un sitio o un sistema.
+- `guias/estilo.md` antes de `look`: adornos, texto, encimados, cruces de cámara.
+- `guias/curvas.md` al dirigir el movimiento; `guias/voz.md`, la parte de música y efectos.
+
+Ahí se habla de `ghosty video …`, `STORY.md`, `FUENTES.md`, `score.gen.js`, aprobaciones, cuotas y 30 a 60 s: **eso no aplica aquí**. Tú trabajas de corrido con la mesa, y la duración es la que pidió la persona. El criterio sí aplica completo. Si algo se contradice, manda esta GUÍA.
+
 ## 1. Primero la dirección
 Antes de dibujar, escribe la de **este** video. Sin ella no se arma.
 ```js
 direction({
   idea: "qué entiende quien lo ve y con qué imagen se cuenta",
+  twist: "qué espera quien lo ve y qué pasa en su lugar: el giro, el chiste o la sorpresa",
   world: "dónde ocurre, de qué está hecho, qué luz y qué trazo tiene",
   camera: "qué hace la cámara de principio a fin",
   motion: "cómo se mueve ESTE mundo: qué pesa, qué rebota, qué va preciso",
@@ -16,6 +27,8 @@ direction({
 });
 ```
 - Sale del tema, no de la costumbre: una ferretería no se cuenta como una florería. Piensa tres mundos distintos (material, época, escala, punto de vista) y quédate con el que explica mejor. Si tu idea sirve igual para otro negocio, todavía no es una idea.
+- **Con chiste.** Un anuncio que sólo enumera lo que hace el producto no se recuerda. Busca algo que pase: alguien quiere algo, se le complica de una manera exagerada pero verdadera, y se resuelve de golpe. El giro se **ve** (el estudio enorme que cabe en una laptop, el cable que no acaba nunca), no se explica. Escribe tres, quédate con el más inesperado que siga siendo cierto, y colócalo antes de la mitad.
+- **No repitas dibujo.** La misma pantalla con el mismo muñequito en cada escena es quedarse sin ideas y no se arma. Cambia de objeto, de escala o de punto de vista. Sólo el protagonista puede volver, con `cast: true`, y transformado.
 - **No repitas la misma receta**: título arriba, objeto al centro y botón abajo en cada escena es una plantilla. Cambia de escena a escena la escala, el lugar del texto, la distancia y el vacío.
 - **Antes de las escenas, busca cómo moverlo.** La casa tiene su galería, motion-lab: `recipes {query: "…"}` con lo que quieres contar (contar, separar, apilar, cruzar, interfaz, barras, cámara). Lee una o dos con `recipes {name}` y pasa su **mecánica** (qué se mueve, en qué orden, cuánto tarda) a tus piezas con lo de la sección «Movimiento». No copies su archivo ni su estilo: trae su propio reloj y no corre aquí.
 - `sound` decide `music`: un relato con trampa o misterio pide `tense` o `calm`; `playful` suena infantil, sólo si el tema lo es.
@@ -67,7 +80,14 @@ Sonidos, con `sound:` o `s.cue(t, nombre)`: pop whoosh swish ding thud coin zip 
 
 Luces, brillos y fondos llevan `decor: true`: no cuentan como contenido y pueden ir detrás de todo.
 
-**Volumen.** Una tarjeta o un objeto puede girar en 3D: `s.tl.fromTo(p.inner, {transformPerspective: 1400, rotationY: -50}, {rotationY: 0, duration: 0.9, ease: "power3.out", immediateRender: false}, t)`. Es la pieza plana vista en perspectiva; no hay modelos 3D.
+**3D de verdad sobre el dibujo.** Va en un lienzo transparente, encima o detrás de lo demás, y se mueve con `s.show`, `s.move` y las curvas como cualquier pieza. Un solo objeto 3D bien iluminado levanta una escena plana; úsalo para el protagonista.
+- `s.device("phone" | "laptop", {screen, view, x, y, w, h, color, face, tilt, spin})`: celular o laptop con **tu** pantalla adentro. `screen` es un dibujo SVG (0 0 480 1000 en celular, 0 0 1500 940 en laptop, u otro con `view`) o una foto de `assets/`. `s.screen(p, t, otra)` cambia la pantalla en ese instante: el botón se pone rojo, aparece EN VIVO, llega el mensaje. Para apps y sitios, prefiérelo a una tarjeta plana.
+- `s.model("microfono.glb", {x, y, w, h, face, tilt, spin, shadow})`: un objeto real. Búscalo con `model {query: "microphone"}` (en inglés, una palabra) y tráelo con `model {id, name}`. Comprueba en `look` que se reconoce.
+- `s.pose(p, t, {turn, tilt, roll, zoom, lift, dur, sound})`: gira (grados), acerca o levanta los dos anteriores. `face` es hacia dónde mira al llegar y `spin`, los grados que gira solo cada segundo. Gíralo cuando la voz lo nombra.
+- `s.three((T, k) => { …k.scene.add(…); return (t) => {…}; }, {x, y, w, h})`: lo que no exista, con three.js (`T.RoundedBoxGeometry`, `await k.load("x.glb")`, `k.fit(objeto)`). Todo en función de `t`.
+Hasta 6 piezas 3D por video. No mezcles una escena con textura y luz real con muñequitos planos al lado: se ven pobres.
+
+**Volumen.** Una tarjeta o un objeto puede girar en 3D: `s.tl.fromTo(p.inner, {transformPerspective: 1400, rotationY: -50}, {rotationY: 0, duration: 0.9, ease: "power3.out", immediateRender: false}, t)`. Es la pieza plana vista en perspectiva.
 
 **Tarjetas que van juntas.** Mismo ancho, mismo alto, misma línea y el mismo aire a cada lado del cuadro. Lo de adentro también: icono, título y texto a la misma altura en todas. Un título nunca queda encima de una tarjeta.
 
@@ -127,13 +147,14 @@ Van arriba, antes de las escenas:
 - `fonts({title, body})`, archivos de `assets/`: Poppins-ExtraBold, Poppins-SemiBold, Onest-SemiBold, Unbounded-ExtraBold (ancha, técnica), Anton (condensada, fuerte), AbrilFatface y Gloock (con remates), Fredoka-SemiBold (redonda), LuckiestGuy (cómic), Nunito-ExtraBold (suave), Pacifico (manuscrita). Todas `.ttf`.
 - `captions({y, size, font, color, active, bg, edge, round, words, upper})`. `bg: null` quita la caja; entonces pon `edge`, el contorno. Sin `active`, ninguna palabra cambia de color.
   `captions({style: "comic", colors: {pizza: "#ffb36b"}, big: ["pizza"]})`: letra de cómic que cae y se clava, 1 a 3 palabras a la vez. Va con lo chistoso, lo juguetón o lo muy enérgico; no con un anuncio sobrio ni elegante. `colors` pinta sólo las palabras que digas. Ocupa más alto: en vertical nada baja de y 1160; en cuadrado y horizontal, de y 810.
-- `music({mood, bpm})`: `warm pulse calm tense playful none`, de 60 a 150. Para una canción propia, guárdala como `assets/musica.mp3`.
+- **La canción es real y no es opcional.** Búscala por lo que dice `direction.sound` con `media {query: "funk alegre", kind: "music"}` (prueba dos o tres búsquedas: género, ánimo, instrumento), y tráela con `media {id, name: "musica"}`. Elige por ficha y BPM: 110 a 130 para vender con energía, 85 a 100 para algo cálido. Si ninguna va, `music {style: "drive", duration, name: "musica"}`. Nada de música de caricatura salvo que el tema sea de niños.
+  Luego `music({bpm})` con el BPM de su ficha, para que `s.beat` caiga con ella. Arranca sola donde ya suena llena; `music({bpm, from: 32})` elige otro segundo. Sin música, sólo a propósito: `music({mood: "none"})`.
 - `format("vertical")` 1080×1920: textos entre y 240 y 1230, subtítulos en y 1270; abajo de y 880 no pases de x 930. `"square"` 1080×1080 y `"wide"` 1920×1080: textos entre y 56 y 890, x desde 80, subtítulos en y 920. Al cambiar de formato, vuelve a acomodar cada escena para ese lienzo.
 
 ## 8. Pasos
-1. Dirección. 2. Guion con `see` y `point`. 3. Escenas, primero la más difícil.
+0. Guías. 1. Dirección y canción. 2. Guion con `see` y `point`. 3. Escenas, primero la más difícil.
 4. `node tools/build.mjs --check`: dice en un segundo qué falla y en qué escena, y cuánto durará.
-5. `look` y mira la hoja como quien no sabe nada del tema: ¿se entiende sin sonido?, ¿se lee?, ¿algo chico, vacío, cortado o encimado?, ¿hay dos tarjetas disparejas?, ¿se parece a cualquier otro video? Mira también, con `times`, la mitad de cada transición: ningún cuadro queda vacío. Corrige y vuelve a mirar.
+5. `look` y mira la hoja como quien no sabe nada del tema: ¿se entiende sin sonido?, ¿se lee?, ¿algo chico, vacío, cortado o encimado?, ¿hay dos tarjetas disparejas?, ¿se parece a cualquier otro video?, ¿dónde está el giro y se entiende sin sonido? Mira también, con `times`, la mitad de cada transición: ningún cuadro queda vacío. Corrige y vuelve a mirar.
    **El movimiento no se ve en cuadros sueltos**: pide `look` con 6 `times` seguidos cada 0.08 s en la entrada más importante, y otros 6 en una reacción o clic. ¿Llega, se pasa y se asienta?, ¿algo responde?, ¿o sólo aparece?
 6. En cada contacto: ¿qué va delante y qué detrás?, ¿hay sombra donde se tocan?, ¿cabe?, ¿choca con un texto?
 

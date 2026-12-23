@@ -41,7 +41,7 @@ const comic = /^captions\([\s\S]*?\bstyle\s*:\s*["']comic["']/m.test(bare) && fi
 // Cuánto dura cada clip de assets/ (s.clip): el motor no deja pedirle más video del que trae
 const probe = (f) => Number(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", `assets/${f}`], { encoding: "utf8" }).stdout) || 0;
 const clipLong = Object.fromEntries(files.filter((f) => /\.mp4$/i.test(f) && new RegExp(`["']${f.replace(/[.]/g, "\\.")}["']`).test(bare)).map((f) => [f, Math.round(probe(f) * 100) / 100]));
-const data = { voice, files, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body), ...(comic ? { caption: advance("KomikaAxis.ttf") } : {}) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
+const data = { voice, files, fonts, beats: {}, clips: clipLong, moods: MOODS, advance: { title: advance(fonts.title), body: advance(fonts.body), ...(comic ? { caption: advance("KomikaAxis.ttf") } : {}) }, capital: { title: capital(fonts.title), body: capital(fonts.body) } };
 
 // ---------- 5 · ensayo sin navegador: se corre el mismo guion con DOM y gsap simulados
 const curves = new vm.Script(read("assets/curves.js"), { filename: "curves.js" }), engine = new vm.Script(read("assets/engine.js"), { filename: "engine.js" }), drawn = comic ? new vm.Script(read("assets/captions.js"), { filename: "captions.js" }) : null;
@@ -80,7 +80,7 @@ const tag = (s) => s.replace(/<\/script/gi, "<\\/script"), html = `<!doctype htm
 <html lang="es" data-resolution="${RES}">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=${SW}, height=${SH}" />
-<script src="assets/gsap.min.js"></script>
+<script src="assets/gsap.min.js"></script>${f.solid ? '<script src="assets/three.js"></script>' : ""}
 <style>${read("assets/base.css")}${fontCss}${css}</style>
 </head>
 <body>

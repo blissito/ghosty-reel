@@ -11,7 +11,7 @@
     wide: { w: 1920, h: 1080, top: 56, bottom: 1024, cap: 920, side: 76 },
   };
   let shape = SHAPES[D.shape] ? D.shape : "vertical", Z = SHAPES[shape], W = Z.w, H = Z.h, BEAT = 0.5;
-  const scenes = [], stages = [], problems = [], warnings = [], cues = [], frames = [], clips = [], moves = [], touches = [];
+  const scenes = [], stages = [], problems = [], warnings = [], cues = [], frames = [], clips = [], moves = [], touches = [], solids = [];
   const fail = (s, m) => problems.push(s ? `escena "${s.id}": ${m}` : m), warn = (s, m) => warnings.push(s ? `escena "${s.id}": ${m}` : m);
   const r3 = (v) => +(+v).toFixed(3), short = (s, n = 34) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -52,7 +52,20 @@
   // llega y se asienta: lo que se pasa se topa en `px`, para que un viaje largo no rebote de más
   const settle = (dist, o, px = 34) => SC.ease("dropSettle", { amount: bouncy(o) * Math.min(1, px / (0.406 * Math.max(1, Math.abs(dist)))) });
   const decor = (e) => !!(e.o.decor || (e.o.bleed && e.o.over)); // luces y fondos: no cuentan como contenido
-  const DIRECTION = { motion: "cómo se mueve este mundo: qué pesa, qué rebota, qué va preciso", idea: "qué entiende quien lo ve y cómo se cuenta con imágenes", world: "dónde ocurre, de qué está hecho y qué luz tiene", camera: "qué hace la cámara a lo largo del video", sound: "qué debe sentir quien lo oye y qué música lo da" };
+  const DIRECTION = { twist: "qué espera quien lo ve y qué pasa en su lugar: el giro, el chiste o la sorpresa", motion: "cómo se mueve este mundo: qué pesa, qué rebota, qué va preciso", idea: "qué entiende quien lo ve y cómo se cuenta con imágenes", world: "dónde ocurre, de qué está hecho y qué luz tiene", camera: "qué hace la cámara a lo largo del video", sound: "qué debe sentir quien lo oye y qué música lo da" };
+
+  // un solo motor 3D para todas las piezas (el navegador permite pocos) y un cuarto de luces para que metal y vidrio tengan qué reflejar
+  let studio3 = null;
+  const studio = (T) => {
+    if (studio3) return studio3; const gl = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); gl.setPixelRatio(1); gl.setClearColor(0, 0); gl.outputColorSpace = T.SRGBColorSpace; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
+    const room = new T.Scene(), panel = (x, y, z, w, h, v) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(v, v, v), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+    room.background = new T.Color(0.32, 0.33, 0.36); panel(0, 5, 0, 6, 6, 5); panel(-5, 1, 2, 3, 5, 3.4); panel(5, 1.5, -1, 2, 5, 2.4); panel(0, 1, 6, 5, 2, 1.6);
+    const pm = new T.PMREMGenerator(gl); studio3 = { gl, env: pm.fromScene(room, 0.03).texture }; return studio3;
+  };
+
+  // las letras del video, para lo que se dibuja dentro de una pantalla 3D (una imagen SVG no ve las fuentes de la página)
+  let faces = null;
+  const fontFaces = () => (faces ??= Promise.all(Object.entries(D.fonts || {}).map(async ([k, f]) => { const b = new Uint8Array(await (await fetch("assets/" + f)).arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return `@font-face{font-family:"${k === "title" ? "Title" : "Body"}";src:url(data:font/ttf;base64,${btoa(s)})}`; })).then((a) => a.join("")));
 
   // ---------- transiciones: siempre lleva la cámara o un objeto. Empiezan `dur` antes de la escena y terminan en su inicio
   const clipOf = (s) => (s.clipped || []).map((c) => doc.getElementById(`gvclip-${c.k}`));
@@ -120,7 +133,7 @@
 
   // ---------- una escena: un renglón de voz
   class Scene {
-    constructor(id, o, build) { Object.assign(this, { id, o, build, els: [], done: 0, read: 0, alive: 0, modes: [] }); }
+    constructor(id, o, build) { this.drawn = []; Object.assign(this, { id, o, build, els: [], done: 0, read: 0, alive: 0, modes: [] }); }
     // --- tiempo
     beat(n = 0) { return r3(this.start + n * BEAT); }
     at(sec = 0) { return r3(this.start + sec); }
@@ -156,12 +169,71 @@
       e.inner.style.cssText += `;font-family:${font === "body" ? "Body" : "Title"},sans-serif;font-size:${size}px;line-height:${lead};letter-spacing:${track}em;color:${ink};text-align:${align};white-space:nowrap`; e.words = str.split(/\s+/).length; e.lines = lines; e.tall = size * lead; return e;
     }
     _frame(o, w, h) { w = o.w || w; h = o.h || (o.w && !h ? o.w : h || w); return { x: (o.x ?? W / 2) - w / 2, y: (o.y ?? H / 2) - h / 2, w, h }; }
-    svg(markup, o = {}) { const b = this._frame(o, 600), raw = /^\s*<svg/i.test(markup); return this._put("svg", b, "", raw ? tint(markup).replace(/<svg/i, '<svg width="100%" height="100%"') : `<svg viewBox="${o.view || `0 0 ${r3(b.w)} ${r3(b.h)}`}" width="100%" height="100%" style="display:block;overflow:visible">${tint(markup)}</svg>`, o); }
+    svg(markup, o = {}) { this.drawn.push({ key: String(markup).replace(/#[0-9a-f]{3,8}\b|[-\d.,\s]+/gi, ""), o }); const b = this._frame(o, 600), raw = /^\s*<svg/i.test(markup); return this._put("svg", b, "", raw ? tint(markup).replace(/<svg/i, '<svg width="100%" height="100%"') : `<svg viewBox="${o.view || `0 0 ${r3(b.w)} ${r3(b.h)}`}" width="100%" height="100%" style="display:block;overflow:visible">${tint(markup)}</svg>`, o); }
     html(markup, o = {}) { return this._put("html", this._frame(o, 600), "", tint(markup), o); }
     rect(o = {}) { return this._put("rect", this._frame(o, 400, 200), `background:${o.color ? color(this, o.color, "rect") : "transparent"};border-radius:${o.round || 0}px`, "", o); }
     photo(file, o = {}) { this._file(file); return this._put("photo", this._frame(o, 640), `overflow:hidden;border-radius:${o.round || 0}px`, `<img src="assets/${file}" style="display:block;width:100%;height:100%;object-fit:${o.fit || "cover"};object-position:${o.focus || "50% 50%"}">`, { ...o, name: o.name || file }); }
     // lienzo propio: draw(ctx, segundos desde el inicio de la escena, { W, H }) se llama en cada cuadro
     paint(draw, o = {}) { const b = this._frame(o, W, H), e = this._put("paint", b, "", `<canvas width="${Math.round(b.w)}" height="${Math.round(b.h)}" style="display:block;width:100%;height:100%"></canvas>`, o), cv = e.querySelector("canvas"), x = cv && cv.getContext("2d"); if (x) this.frame((t) => { x.clearRect(0, 0, b.w, b.h); draw(x, Math.max(0, t - this.start), { W: b.w, H: b.h }); }); return e; }
+    // 3D de verdad sobre el dibujo: three.js en un lienzo transparente. build(T, k) arma el mundo y regresa (t) => …, que se llama en cada
+    // cuadro con los segundos desde que abre la escena. k: { scene, camera, W, H, load(archivo.glb), fit(objeto) }
+    three(build, o = {}) {
+      const b = this._frame(o, W, H), pad = 1 + 2 * (o.pad || 0), w = Math.round(b.w * pad), h = Math.round(b.h * pad), e = this._put("three", b, "", `<canvas width="${w}" height="${h}" style="position:absolute;left:${-50 * (pad - 1)}%;top:${-50 * (pad - 1)}%;width:${100 * pad}%;height:${100 * pad}%"></canvas>`, o); this.alive++; solids.push(e); if (solids.length > 6) fail(this, "hay más de 6 piezas 3D; el video tardaría demasiado");
+      const T = G.THREE; if (!T) return e; // en el ensayo no hay 3D: se revisa sólo el acomodo
+      const S3 = studio(T), scene = new T.Scene(), camera = new T.PerspectiveCamera((2 * Math.atan(Math.tan(((o.fov || 28) * Math.PI) / 360) * pad) * 180) / Math.PI, w / h, 0.05, 100), ctx = e.querySelector("canvas").getContext("2d"), key = new T.DirectionalLight(0xffffff, 2.2), rim = new T.DirectionalLight(0xffffff, 1.4);
+      camera.position.set(0, 0.35, 4.6); camera.lookAt(0, 0, 0); key.position.set(-2.5, 4, 4); rim.position.set(3, 2, -4); scene.environment = S3.env; scene.add(key, rim);
+      const k = { scene, camera, key, rim, W: w, H: h, load: (f) => { this._file(f); return new T.GLTFLoader().loadAsync("assets/" + f).then((g) => g.scene); },
+        // centra el objeto y lo deja de tamaño 1 (su lado más largo), para no adivinar en qué unidades viene
+        fit(obj) { const box = new T.Box3().setFromObject(obj), size = box.getSize(new T.Vector3()), mid = box.getCenter(new T.Vector3()), g = new T.Group(), f = 1 / Math.max(size.x, size.y, size.z, 1e-6); obj.position.sub(mid); g.add(obj); g.scale.setScalar(f); g.userData.size = size.multiplyScalar(f); const out = new T.Group(); out.add(g); out.userData.size = g.userData.size; return out; } };
+      let step = null, now = this.start; const draw = (t) => { now = t; if (!step) return; step(Math.max(0, t - this.start)); S3.gl.setSize(w, h, false); S3.gl.render(scene, camera); ctx.clearRect(0, 0, w, h); ctx.drawImage(S3.gl.domElement, 0, 0, w, h); };
+      const ready = Promise.resolve().then(() => build(T, k)).then((f) => { step = typeof f === "function" ? f : () => {}; draw(now); }).catch((err) => { console.error(`escena "${this.id}", 3D: ${err.message}`); ctx.fillStyle = "#ff00aa"; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#ffffff"; ctx.font = "600 34px sans-serif"; ctx.fillText(`3D: ${String(err.message).slice(0, 60)}`, 20, 60); });
+      ((G.__hf ??= {}).buildReady ??= {})[`solid${solids.length}`] = ready; G.addEventListener("hf-seek", (ev) => ev.detail && ev.detail.waitUntil && ev.detail.waitUntil(ready));
+      frames.push({ s: this, fn: draw }); return e;
+    }
+    // un objeto .glb de assets/, iluminado y con sombra. Pose en grados; `spin`: cuánto gira solo por segundo
+    model(file, o = {}) {
+      this._file(file); if (!/\.glb$/i.test(file)) fail(this, `s.model("${file}"): sólo archivos .glb de assets/`);
+      return this._posed((T, k) => k.load(file), { ...o, name: o.name || file });
+    }
+    // un celular o una laptop en 3D con TU pantalla adentro: `screen` es un dibujo SVG (con `view` de su tamaño) o una foto de assets/.
+    // s.screen(pieza, t, otraPantalla) la cambia
+    device(kind, o = {}) {
+      const SHAPE = { phone: { w: 0.48, h: 1, view: "0 0 480 1000" }, laptop: { w: 1.5, h: 0.94, view: "0 0 1500 940" } }[kind]; if (!SHAPE) { fail(this, `device: "${kind}" no existe; usa "phone" o "laptop"`); return this.device("phone", o); }
+      const screens = [], view = o.view || SHAPE.view; let mat = null;
+      const e = this._posed(async (T, k) => {
+        const paint = async (src) => {
+          const c = G.document.createElement("canvas"); c.width = kind === "phone" ? 720 : 1500; c.height = Math.round((c.width * SHAPE.h) / SHAPE.w); const x = c.getContext("2d"); let url = "assets/" + src;
+          if (/</.test(src)) { const face = await fontFaces(), body = tint(src); url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${view}" width="${c.width}" height="${c.height}" preserveAspectRatio="xMidYMid slice"><style>${face}</style>${body}</svg>`); }
+          const img = new G.Image(); img.src = url; await img.decode(); const f = Math.max(c.width / img.width, c.height / img.height); x.drawImage(img, (c.width - img.width * f) / 2, (c.height - img.height * f) / 2, img.width * f, img.height * f);
+          const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+        for (const q of screens) q.tex = await paint(q.src);
+        const shell = new T.MeshStandardMaterial({ color: new T.Color(o.color ? col(o.color) : "#23262b"), metalness: 0.75, roughness: 0.32 }), dark = new T.MeshStandardMaterial({ color: 0x08090b, metalness: 0.2, roughness: 0.25 }), g = new T.Group(); mat = new T.MeshBasicMaterial({ toneMapped: false });
+        const slab = (w, h, d, r, m) => new T.Mesh(new T.RoundedBoxGeometry(w, h, d, 6, r), m), glass = (w, h, r) => { const p = new T.Shape(), a = w / 2, b = h / 2; p.moveTo(-a + r, -b); p.lineTo(a - r, -b); p.quadraticCurveTo(a, -b, a, -b + r); p.lineTo(a, b - r); p.quadraticCurveTo(a, b, a - r, b); p.lineTo(-a + r, b); p.quadraticCurveTo(-a, b, -a, b - r); p.lineTo(-a, -b + r); p.quadraticCurveTo(-a, -b, -a + r, -b); const q = new T.ShapeGeometry(p, 10), P = q.attributes.position, U = q.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / w + 0.5, P.getY(i) / h + 0.5); return new T.Mesh(q, mat); };
+        if (kind === "phone") { const f = glass(0.48, 1, 0.055), rim = slab(0.505, 1.025, 0.052, 0.025, dark); f.position.z = 0.0325; g.add(slab(0.53, 1.05, 0.056, 0.027, shell), rim, f); rim.position.z = 0.0035; const b = slab(0.012, 0.13, 0.02, 0.005, shell); b.position.set(0.268, 0.18, 0); g.add(b); }
+        else { const lid = new T.Group(), f = glass(1.5, 0.94, 0.02), edge = slab(1.545, 0.985, 0.022, 0.011, dark); f.position.z = 0.0145; edge.position.z = 0.002; lid.add(slab(1.57, 1.01, 0.024, 0.012, shell), edge, f); lid.position.set(0, 0.52, -0.52); lid.rotation.x = -0.2; const base = slab(1.57, 0.045, 1.04, 0.02, shell), keys = slab(1.36, 0.01, 0.46, 0.005, dark), pad = slab(0.46, 0.008, 0.28, 0.004, new T.MeshStandardMaterial({ color: 0x3a3e45, metalness: 0.5, roughness: 0.45 })); keys.position.set(0, 0.021, -0.17); pad.position.set(0, 0.021, 0.3); lid.position.y = 0.5; g.add(lid, base, keys, pad);
+          for (let r = 0; r < 5; r++) for (let i = 0; i < 13; i++) { const q = slab(0.088, 0.012, 0.072, 0.005, new T.MeshStandardMaterial({ color: 0x1d2025, roughness: 0.6 })); q.position.set(-0.612 + i * 0.102, 0.03, -0.352 + r * 0.09); g.add(q); } }
+        return g;
+      }, { face: kind === "phone" ? -22 : -28, tilt: kind === "phone" ? 4 : 10, ...o, name: o.name || kind }, (t) => { let q = screens[0]; for (const x of screens) if (t >= x.t) q = x; if (mat && q && mat.map !== q.tex) { mat.map = q.tex; mat.needsUpdate = true; } });
+      e.swap = (t, src) => { if (!String(src || "").trim()) fail(this, `${e.name}: falta screen, el dibujo o la foto que va en la pantalla`); else if (!/</.test(src)) this._file(src); screens.push({ t, src: String(src) }); screens.sort((a, b) => a.t - b.t); }; e.swap(-1, o.screen); return e;
+    }
+    screen(e, t, src) { if (!this._ok(e, "screen")) return e; if (!e.swap) { fail(this, "s.screen(…) es para una pieza hecha con s.device(…)"); return e; } t = this._time(t, "screen"); e.swap(t, src); this._busy(t, 0.2); return e; }
+    _posed(make3, o, each) {
+      const poses = [], base = { turn: o.face ?? -25, tilt: o.tilt ?? 8, roll: o.roll ?? 0, zoom: o.zoom ?? 1, lift: 0 }, rad = Math.PI / 180;
+      const at = (t) => { const P = { ...base }; for (const q of poses) { if (t < q.t) break; const u = q.ease(Math.min(1, (t - q.t) / q.d)); for (const n in q.to) P[n] += (q.to[n] - P[n]) * u; } return P; };
+      const e = this.three(async (T, k) => {
+        const m = k.fit(await make3(T, k)), foot = -m.userData.size.y / 2, body = new T.Group(); body.add(m); k.scene.add(body);
+        const c = G.document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"), r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, "rgba(0,0,0,0.5)"); r.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+        const shade = new T.Mesh(new T.PlaneGeometry(m.userData.size.x * 1.35 + 0.25, m.userData.size.z * 1.35 + 0.35), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = foot - 0.012; shade.visible = o.shadow !== false; k.scene.add(shade);
+        const z = m.userData.size, tan = Math.tan(((o.fov || 28) * rad) / 2), deep = Math.hypot(z.x, z.z) / 2, far = Math.max((z.y / 2 + 0.05) / tan, deep / (tan * (k.W / k.H))) * 1.07 + deep * 0.8; k.camera.position.set(0, far * 0.16, far); k.camera.lookAt(0, 0, 0);
+        return (t) => { if (each) each(t + this.start); const P = at(t + this.start); body.rotation.set(P.tilt * rad, (P.turn + (o.spin || 0) * t) * rad, P.roll * rad); body.position.y = P.lift; body.scale.setScalar(P.zoom); shade.material.opacity = Math.max(0, 1 - Math.abs(P.lift) * 1.6); shade.scale.setScalar(P.zoom * (1 + Math.abs(P.lift) * 0.5)); };
+      }, { pad: 0.22, ...o });
+      e.poses = poses; return e;
+    }
+    // gira, acerca, inclina o levanta un s.model con las curvas de la casa
+    pose(e, t, to = {}) {
+      if (!this._ok(e, "pose")) return e; if (!e.poses) { fail(this, "s.pose(…) es para una pieza hecha con s.model(…) o s.device(…)"); return e; } t = this._time(t, "pose"); const { dur, curve, sound, ...go } = to; for (const k in go) if (!["turn", "tilt", "roll", "zoom", "lift"].includes(k)) { fail(this, `pose: "${k}" no existe; usa turn, tilt, roll (grados), zoom o lift`); delete go[k]; }
+      const d = dur || 0.9, big = Math.max(...["turn", "tilt", "roll"].map((k) => Math.abs(go[k] || 0)), 40); e.poses.push({ t, d, to: go, ease: curve ? SC.ease(curve) : settle(big, {}, 9) }); e.poses.sort((a, b) => a.t - b.t); this._busy(t, d); if (sound) cue(t, sound, e.c.x / W); return e;
+    }
     // video del cliente: va debajo de la escena; build.mjs lo escribe como <video> fijo
     clip(file, o = {}) {
       this._file(file); if (!/\.mp4$/i.test(file)) { fail(this, `s.clip("${file}"): sólo videos .mp4 de assets/`); return null; } if (this.clipped || this.stage.scenes.length > 1) { fail(this, "cada clip va solo en su propia escena, sin via stay"); return null; }
@@ -413,6 +485,12 @@
   // ---------- armado
   let done = false;
   const early = (name) => { if (scenes.length) fail(null, `${name}(…) va arriba de film.html, antes de las escenas`); };
+  // el mismo dibujo en tres lugares distintos es quedarse sin ideas; sólo el protagonista del video (cast: true) puede volver
+  function again() {
+    const at = new Map(), cast = new Map(); for (const s of scenes) for (const d of s.drawn) { if (d.key.length < 160 || d.o.decor) continue; if (d.o.cast) { cast.set(d.key, d.o.name || "sin nombre"); continue; } if (!at.has(d.key)) at.set(d.key, new Map()); at.get(d.key).set(s.stage, { s, d }); }
+    if (new Set(cast.values()).size > 1) fail(null, `cast: true es para un solo protagonista y lo llevan ${[...new Set(cast.values())].join(", ")}`);
+    for (const m of at.values()) if (m.size > 2) { const v = [...m.values()]; fail(v[2].s, `el dibujo "${v[2].d.o.name || "svg"}" ya salió en ${v.slice(0, 2).map((q) => `"${q.s.id}"`).join(" y ")}; cuenta esta frase con otra imagen (otro objeto, otra escala, otro punto de vista), o llévalo de una a otra con via carry`); }
+  }
   const Film = {
     direction(o = {}) { early("direction"); dir = o; },
     colors(o = {}) { for (const k in o) if (!isHex(o[k])) fail(null, `colors: ${k} debe ser un color como "#3a5f7d"`); Object.assign(C, o); return C; },
@@ -424,7 +502,7 @@
     finish() {
       if (done) return; done = true; if (!scenes.length) throw new Error("film.html no tiene escenas todavía");
       if (!dir) fail(null, "falta direction({ idea, world, camera, transitions }): la dirección de ESTE video se escribe antes que las escenas"); else { for (const k in DIRECTION) if (String(dir[k] || "").trim().split(/\s+/).length < 6) fail(null, `direction: falta ${k} (${DIRECTION[k]}), en una frase completa`); for (const s of scenes.slice(1)) if (!String((dir.transitions || {})[s.id] || "").trim()) fail(null, `direction.transitions: falta "${s.id}": qué objeto o movimiento de cámara lleva a esa escena`); }
-      if (!scored && !D.files.some((f) => /^musica\.(mp3|m4a|wav|ogg)$/i.test(f))) fail(null, "falta music({ mood, bpm }): elige la música por lo que dice direction.sound; no hay una de entrada");
+      if (score.mood !== "none" && !D.files.some((f) => /^musica\.(mp3|m4a|wav|ogg)$/i.test(f))) fail(null, 'falta la canción (assets/musica.mp3). Búscala por lo que dice direction.sound con media {query, kind: "music"} y tráela con media {id, name: "musica"}; si ninguna va, hazla con music {style, duration, name: "musica"}. Luego music({ bpm }) con su BPM. Sin música sólo a propósito: music({ mood: "none" })');
       let at = 0; scenes.forEach((s, i) => {
         const v = s.o.voice === false ? null : D.voice[s.o.voice || s.id]; if (!v && s.o.voice !== false) fail(s, `no tiene voz: falta el renglón "${s.o.voice || s.id}" en lines.json (o pon voice: false)`);
         s.index = i; s.via = i ? s.o.via || {} : {}; let T = VIA[s.via.by]; if (i && !T) { fail(s, `via: { by } dice cómo se llega a esta escena: ${Object.keys(VIA).join(", ")}${s.via.by ? `. "${s.via.by}" no existe` : ""}`); T = VIA.pan; s.via = { by: "pan" }; }
@@ -443,14 +521,14 @@
         if (s.ride && !s.rider && scenes[i + 1].via.by === "carry") fail(scenes[i + 1], `via carry: en "${s.id}" ninguna pieza tiene name: "${s.ride}"`); else if (s.rider && s.rider !== s.taken && !s.rider.shown) fail(s, `"${s.ride}" viaja a la escena que sigue: dale entrada con s.show(…)`); captions(s);
       });
       stages.forEach((g) => { g.film(); review(g); crossed(g); paired(g); const last = g.scenes[g.scenes.length - 1], n = scenes[last.index + 1]; if (n) { if (last.fadeAfter) tl.to(g.node, { opacity: 0, duration: last.fadeAfter }, n.start); else tl.set(g.node, { opacity: 0 }, n.start + 0.02); const e = last.taken; if (e && last.rider !== e) tl.set(e, { opacity: 0 }, n.start + 0.02); } });
-      lively();
+      lively(); again();
       // los clips se ven sólo en su escena. En la nube los pinta HyperFrames; en la vista previa los mueve este reloj
       const live = clips.map((c) => { const wrap = doc.getElementById(`gvclip-${c.k}`); tl.set(wrap, { opacity: 1 }, c.start); tl.set(wrap, { opacity: 0 }, c.end); return { c, v: doc.getElementById(`gvclip-${c.k}-v`) }; }), robot = !!(G.navigator && G.navigator.webdriver); let lastT = -1;
       const roll = (t) => { const step = t - lastT; lastT = t; if (robot) return; for (const { c, v } of live) { if (!v || typeof v.pause !== "function") continue; const on = t >= c.start && t < c.end, want = c.from + t - c.start; if (!on) { if (!v.paused) v.pause(); if (t < c.start && c.start - t < 1.2 && Math.abs((v.currentTime || 0) - c.from) > 0.05 && !v.seeking) v.currentTime = c.from; continue; } if (Math.abs((v.currentTime || 0) - want) > 0.3) v.currentTime = want; if (step > 0 && step < 0.25) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); } };
       const clock = { t: 0 }; tl.fromTo(clock, { t: 0 }, { t: total, duration: total, ease: "none", onUpdate() { for (const f of frames) if (clock.t >= f.s.start - f.s.pre - 0.05 && clock.t <= f.s.stage.scenes[f.s.stage.scenes.length - 1].next + 1) f.fn(clock.t); if (live.length) roll(clock.t); } }, 0); for (const f of frames) f.fn(f.s.start);
       if (touches.length > 8) fail(null, `hay ${touches.length} touch y caben 8; deja los que más importan`); const near = touches.map(closeup).sort((a, b) => a.t - b.t);
       G.__timelines = G.__timelines || {}; G.__timelines.main = tl;
-      G.__film = { shape, width: W, height: H, seconds: total, beat: BEAT, music: score, problems, warnings, cues, frames, clips, moves, touches: near, scenes: scenes.map((s) => ({ id: s.id, label: s.o.label || s.id, start: s.start, end: s.end, next: s.next, pre: s.pre, via: s.via.by || null, voice: s.voice ? s.o.voice || s.id : null, voiceAt: s.voiceAt, voiceEnd: r3(s.voiceEnd), read: r3(Math.max(0, s.read - s.start)), done: r3(Math.max(0, s.done - s.start)), late: s.els.filter((e) => e.kind === "text").map((e) => [e.name, r3(e.box.t0 - s.start)]) })) };
+      G.__film = { shape, width: W, height: H, seconds: total, beat: BEAT, music: score, solid: solids.length > 0, problems, warnings, cues, frames, clips, moves, touches: near, scenes: scenes.map((s) => ({ id: s.id, label: s.o.label || s.id, start: s.start, end: s.end, next: s.next, pre: s.pre, via: s.via.by || null, voice: s.voice ? s.o.voice || s.id : null, voiceAt: s.voiceAt, voiceEnd: r3(s.voiceEnd), read: r3(Math.max(0, s.read - s.start)), done: r3(Math.max(0, s.done - s.start)), late: s.els.filter((e) => e.kind === "text").map((e) => [e.name, r3(e.box.t0 - s.start)]) })) };
     },
   };
   G.Film = Film; for (const k of ["direction", "colors", "fonts", "captions", "music", "format", "scene"]) G[k] = Film[k];
