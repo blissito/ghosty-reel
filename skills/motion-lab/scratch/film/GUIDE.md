@@ -80,11 +80,11 @@ Las entradas ya traen las curvas medidas de la casa: llegan rápido, se pasan un
 
 | Qué es | Cómo se mueve |
 |---|---|
-| Algo con peso que aterriza | `s.show(p, t, "drop", {sound: "thud"})` |
+| Algo con peso que aterriza | `s.show(p, t, "drop", {sound: "thud"})`, si no hay un título arriba en su camino |
 | Un botón, sello o aviso | `s.show(p, t, "pop")` |
 | Lo que viene de otro lado o hace pareja | `"left"` / `"right"` |
 | Una palabra o un nombre que debe pegar | `s.show(txt, t, "letters")`: cada letra llega estirada |
-| Una pantalla, tarjeta o lista | déjala puesta y ármala: `s.parts(p, "#barra, .fila", t, "up pop left right grow stretch fade", {gap: 0.09})` (uno solo de esos modos). Dale `id` o clase a cada parte del dibujo |
+| Una pantalla, tarjeta o lista | déjala puesta y ármala: `s.parts(p, "#barra, .fila", t, "up pop left right grow stretch fade", {gap: 0.09})` (uno solo de esos modos). Dale `id` o clase a cada parte del dibujo. Deja algo puesto desde el inicio (la barra, el título): una tarjeta hueca se siente rota |
 | Un precio o dato | `s.count(txt, t)`, o dentro de un dibujo `s.count(p, t, {part: "#precio"})`. Escribe el número final |
 | Tocar un botón | `s.click(boton, t)`: el cursor llega, presiona, el botón cede y sale una onda. `t` es el instante del clic (desde `s.at(0.75)`). No dibujes el cursor a mano |
 | Algo recibe un golpe, afirma, cede o brinca | `s.react(p, t, "hit | nod | dip | jump", {amount})` (uno). Vuelve solo a su lugar |

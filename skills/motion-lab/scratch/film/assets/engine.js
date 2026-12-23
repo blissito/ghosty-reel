@@ -232,7 +232,7 @@
         // el peso: lo que viaja llega estirado y se aplasta al tocar su lugar
         if (curved && !o.ease && bouncy(o) > 0) { const q = bouncy(o); if (how === "drop") this._react(e, land, { scaleY: 1 - 0.16 * q, scaleX: 1 + 0.09 * q }, "turnNod", 0.611, "50% 100%"); else if (how === "left" || how === "right") this._react(e, land, { scaleX: 1 - 0.07 * q, skewX: (how === "left" ? 1 : -1) * 2.4 * q }, "turnNod", 0.611, how === "left" ? "100% 100%" : "0% 100%"); }
       }
-      if (!e.shown) { e.box.t0 = t; e.shown = true; } if (!decor(e)) this.modes.push(typeof how === "string" ? how : "propio"); this._busy(t, d); if (e.kind === "text") this.read = Math.max(this.read, t + Math.min(d, 0.5)); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
+      if (how === "drop") e.box.fell = t; if (!e.shown) { e.box.t0 = t; e.shown = true; } if (!decor(e)) this.modes.push(typeof how === "string" ? how : "propio"); this._busy(t, d); if (e.kind === "text") this.read = Math.max(this.read, t + Math.min(d, 0.5)); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
     }
     // sale de su sitio y vuelve solo, con una curva medida. Va en su propia capa: no pelea con la entrada ni con s.move
     _react(e, t, to, curve, d, origin = "50% 50%") { const from = {}; for (const k in to) from[k] = k.startsWith("scale") ? 1 : 0; tween(e.hit, from, { ...to, duration: d, ease: SC.ease(curve), transformOrigin: origin, overwrite: false }, t); }
@@ -249,8 +249,9 @@
       if (!this._ok(e, "parts")) return e; t = this._time(t, "parts"); const IN = { up: { y: o.by || 40, opacity: 0 }, down: { y: -(o.by || 40), opacity: 0 }, left: { x: -(o.by || 60), opacity: 0 }, right: { x: o.by || 60, opacity: 0 }, pop: { scale: 0 }, grow: { scaleY: 0 }, stretch: { scaleX: 0 }, fade: { opacity: 0 } }, b = { ...IN[how] }; if (!IN[how]) { fail(this, `parts: "${how}" no existe; usa ${Object.keys(IN).join(", ")}`); return e; }
       const L = String(sel).split(",").flatMap((q) => { const got = [...e.querySelectorAll(q.trim())]; if (!got.length) fail(this, `parts: ${e.name} no tiene "${q.trim()}" adentro; ponle ese id o clase al dibujo`); return got; }); if (!L.length) return e;
       const gap = o.gap ?? 0.09, d = o.dur || 0.6, ease = o.ease || (how === "pop" ? SC.ease("popRing", { amount: 0.6 * bouncy(o) }) : how === "fade" ? "none" : SC.ease("dropSettle", { amount: 0.3 * bouncy(o) })), to = {}; for (const k in b) if (k !== "opacity") to[k] = k.startsWith("scale") ? 1 : 0;
-      const origin = o.origin || { grow: "50% 100%", stretch: "0% 50%" }[how] || "50% 50%"; if (b.opacity != null) { tl.fromTo(L, { opacity: 0 }, { opacity: 1, duration: how === "fade" ? d : 0.18, ease: "none", stagger: gap, immediateRender: true }, t); delete b.opacity; }
-      if (Object.keys(b).length) tl.fromTo(L, b, { ...to, duration: d, ease, transformOrigin: origin, stagger: gap, immediateRender: true }, t);
+      // el origen se fija antes de achicar: en un SVG, GSAP lo compensa y la parte terminaría corrida
+      const origin = o.origin || { grow: "50% 100%", stretch: "0% 50%" }[how] || "50% 50%"; G.gsap.set(L, { transformOrigin: origin, smoothOrigin: false }); if (b.opacity != null) { tl.fromTo(L, { opacity: 0 }, { opacity: 1, duration: how === "fade" ? d : 0.18, ease: "none", stagger: gap, immediateRender: true }, t); delete b.opacity; }
+      if (Object.keys(b).length) tl.fromTo(L, b, { ...to, duration: d, ease, stagger: gap, immediateRender: true }, t);
       this.alive++; this._busy(t, d + gap * (L.length - 1)); if (o.sound) cue(t, o.sound, e.c.x / W); return e;
     }
     // algo le pasa: un golpe (hit), un sí con la cabeza (nod), un apretón (dip) o un brinco (jump). Vuelve solo a su lugar
@@ -378,6 +379,8 @@
     const still = !g.cams.length, B = g.pieces; for (const b of B) {
       const o = b.o, s = b.el.owner; if (b.t1 - b.t0 < 0.25) continue; const L = b.x, R = b.x + b.w, T = b.y, U = b.y + b.h;
       if (b.kind !== "text") { if (still && !o.bleed && b.w < W * 0.94 && b.h < H * 0.94 && (L < -2 || R > W + 2 || T < -2 || U > H + 2)) fail(s, `${b.name} sale cortado por la orilla (x ${Math.round(L)} a ${Math.round(R)}, y ${Math.round(T)} a ${Math.round(U)}); muévelo, o pon bleed: true si se corta a propósito`);
+        // lo que cae del cielo no atraviesa un título
+        if (b.fell && !b.o.over) for (const x of B) { if (x.kind === "text" && !decor(x.el) && x.t0 <= b.fell + 0.7 && x.t1 > b.fell && x.y < b.y && x.x < b.x + b.w && x.x + x.w > b.x) { fail(s, `${b.name} cae encima de «${short(x.name)}» en su camino; que entre con "up", "left" o "right", o que el título salga después`); break; } }
         // el subtítulo tampoco cae encima de una tarjeta o un dibujo: se cruzan las letras
         if (!decor(b.el) && b.w > 140 && b.w < W * 0.94) for (const q of g.scenes) { const c = q.cap; if (!c || !q.words || b.t0 >= q.voiceEnd || b.t1 <= q.start || U < c.top + 10 || T > c.low - 10 || R < (W - c.max) / 2 || L > (W + c.max) / 2) continue; const m = `el subtítulo (y ${c.top} a ${Math.round(c.low)}) cae encima de ${b.name}, que va de y ${Math.round(T)} a ${Math.round(U)}`; if (still && !c.bg && !CAP.style) fail(q, `${m}: acomoda la pieza arriba de y ${c.top - 20}, mueve el subtítulo con captions: { y } o ponle caja con captions({ bg })`); else warn(q, `${m}: míralo en los cuadros`); }
         continue; }
