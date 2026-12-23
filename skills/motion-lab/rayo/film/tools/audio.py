@@ -109,6 +109,18 @@ def analyze():
     print(json.dumps(res, ensure_ascii=False))
 
 # ---------- mezcla
+def swell(x, lead):
+    # La canción llega de lejos: dos compases antes de pintarse suena bajita y apagada, y se abre poco a poco
+    # hasta quedar completa. Se mezclan tres versiones, de la más apagada a la original, para que no haya un salto.
+    if not lead: return x
+    m = min(len(x), lead + SR); h = x[:m]; X = np.fft.rfft(h, axis=0); f = np.fft.rfftfreq(m, 1 / SR)
+    dull = [np.fft.irfft(X / np.sqrt(1 + (f / c) ** 4)[:, None], m, axis=0) for c in (350, 1400)]
+    u = np.clip(np.arange(m) / lead, 0, 1); lvl = 10 ** ((-26 + 24 * u ** .8) / 20) * np.minimum(1, u * 6)
+    tail = np.clip((np.arange(m) - lead) / (.5 * SR), 0, 1); lvl = lvl * (1 - tail) + tail          # los últimos 2 dB, ya pintado
+    a = np.clip(u / .6, 0, 1); b = np.clip((u - .5) / .5, 0, 1) ** 1.5
+    y = (dull[0] * (1 - a)[:, None] + dull[1] * a[:, None]) * (1 - b)[:, None] + h * b[:, None]
+    out = x.copy(); out[:m] = y * lvl[:, None]; return out
+
 def mix():
     F = json.load(open(sys.argv[2])); N = int(SR * F["seconds"]); X = np.zeros((N, 2)); rms = lambda x: np.sqrt((x ** 2).mean() + 1e-12); db = lambda v: 10 ** (v / 20)
     def put(t, x):
@@ -133,13 +145,15 @@ def mix():
         e = envelope(v, .05); v *= db(-16.8) / rms(v[e > .08 * e.max()]); i = int(s["voiceAt"] * SR); v = v[:max(0, N - i)]; V[i:i + len(v)] += v
     w = int(SR * .05); on = (np.sqrt(np.convolve(V ** 2, np.ones(w) / w, "same")) > .015).astype(float); h = int(SR * .18); c = np.cumsum(np.pad(on, (h + 1, h))); on = np.clip((c[2 * h:2 * h + N] - c[:N]) / (2 * h) * 2, 0, 1)
     # Música desde que el video se pinta; con voz encima, baja
-    n = N - int(F["bedAt"] * SR); bed = song(n)
+    at = int(F["bedAt"] * SR); lead = min(at, 4 * SR); n = N - at; bed = song(n + lead)
     if bed is None:
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", F["bed"], "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
         if r.returncode or not r.stdout: sys.exit("no pude leer la música: " + r.stderr.decode()[:160])
         bed = np.frombuffer(r.stdout, "<f4").astype(float).reshape(-1, 2)[:n].copy()
+        bed = np.concatenate([bed[8 * SR - lead:8 * SR], bed])                                    # sus compases 3 y 4 llevan de vuelta al primero
         k = min(len(bed), int(1.2 * SR)); bed[-k:] *= np.linspace(1, 0, k)[:, None]                # la canción se despide, no se corta
-    Y = np.zeros((N, 2)); i = N - n; Y[i:i + len(bed)] = bed * db(-17) / rms(bed); y = X * (1 - .4 * on)[:, None] + Y * db(-8.5 * on)[:, None] + V[:, None]
+    bed = swell(bed * db(-17) / rms(bed[lead:]), lead)
+    Y = np.zeros((N, 2)); i = at - lead; Y[i:i + len(bed)] = bed; y = X * (1 - .4 * on)[:, None] + Y * db(-8.5 * on)[:, None] + V[:, None]
     k = int(.35 * SR); y[-k:] *= np.linspace(1, 0, k)[:, None]
     enc = lambda gain, out: subprocess.run(["ffmpeg", "-hide_banner", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", f"volume={gain}dB,alimiter=limit=0.84:level=0" + (",ebur128" if out == "-" else ""), *(["-f", "null", "-"] if out == "-" else ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])], input=y.astype("<f4").tobytes(), capture_output=True)
     r = enc(0, "-"); m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr.decode()); gain = max(-12, min(12, -15 - float(m[-1]))) if m else 0
