@@ -44,11 +44,11 @@ Cada renglón de `lines.json` es una escena: `{id, text, say, see, point}`.
 La voz dice lo que el dibujo no puede: el dato, la causa, la consecuencia, la razón. Nunca describas la imagen ni la cámara («entramos», «aquí vemos», «se enciende»). Si quitas una frase y no se pierde nada, sobra.
 - Un solo hilo: algo que le pasa a quien lo ve, por qué pasa, qué cambia, qué hacer. Cada escena empuja a la siguiente.
 - El arranque puede ser pregunta, dato, contradicción o reto; el cierre, una acción, una respuesta o la imagen del inicio transformada. No hay fórmula obligatoria.
-- Nunca inventes precios, cifras, fechas, direcciones, teléfonos ni promesas. Frases completas que se entienden solas, de tú.
+- Nunca inventes precios, cifras, fechas, direcciones, teléfonos ni promesas. «Desde» va sólo en el precio que lo trae: «desde $49 por transmisión o $99 al mes» no es «desde $99». Frases completas que se entienden solas, de tú.
 
 ## 3. El gancho: el primer cuadro es la portada
 La primera escena lleva `s.hook("…")`: el gancho completo, grande y **solo**. Es la miniatura en WhatsApp y en las redes. Diez palabras o menos. La escena entra después (desde `s.at(0.95)`), y el motor detiene lo que se asome antes. Un fondo hecho con `s.paint` puede ir detrás con `veil: 14` (desenfocado).
-`s.hook(texto, {size, align, x, y, w, h, color, accent, accentColor, font, upper, lead, then, until})`. `then`: `"stay"` se queda, `"leave"` se va, `{x, y, scale}` se acomoda como título. `until` (mínimo 0.9) es cuándo.
+`s.hook(texto, {size, align, x, y, w, h, color, accent, accentColor, font, upper, lead, then, until})`. `then`: `"stay"` se queda, `"leave"` se va, `{x, y, scale}` se acomoda como título. `until` (mínimo 0.9) es cuándo. Con `align: "center"`, `x` es el centro; si también das `w`, `x` es la orilla izquierda de esa caja.
 
 ## 4. Escenas
 ```js
@@ -107,7 +107,7 @@ Las entradas ya traen las curvas medidas de la casa: llegan rápido, se pasan un
 | Una pantalla, tarjeta o lista | déjala puesta y ármala: `s.parts(p, "#barra, .fila", t, "up pop left right grow stretch fade", {gap: 0.09})` (uno solo de esos modos). Dale `id` o clase a cada parte del dibujo. Deja algo puesto desde el inicio (la barra, el título): una tarjeta hueca se siente rota |
 | Un precio o dato | `s.count(txt, t)`, o dentro de un dibujo `s.count(p, t, {part: "#precio"})`. Escribe el número final |
 | Tocar un botón | `s.click(boton, t)`: el cursor llega, presiona, el botón cede y sale una onda. `t` es el instante del clic (desde `s.at(0.75)`). No dibujes el cursor a mano ni le sumes un círculo de color encima: taparía lo que se tocó. Después del clic, que algo cambie: el botón pasa a rojo, la sala dice EN VIVO |
-| Algo recibe un golpe, afirma, cede o brinca | `s.react(p, t, "hit | nod | dip | jump", {amount})` (uno). Vuelve solo a su lugar |
+| Algo recibe un golpe, afirma, cede o brinca | `s.react(p, t, "hit | nod | dip | jump", {amount})` (uno). `amount`: 1 normal, 2 máximo. Vuelve solo a su lugar |
 | Fondo, luces o cámara que respiran | `s.drift(p, {x: 24, y: 10})` por segundo, o `s.drift("camera", {scale: 0.012})`: nunca se frena y la empuja la música |
 
 - Cada movimiento tiene causa: el botón cede **porque** lo tocan; la tarjeta vecina hace `hit` **porque** otra aterriza a su lado. Pon la reacción 0.05 a 0.2 s después de lo que la provoca.
