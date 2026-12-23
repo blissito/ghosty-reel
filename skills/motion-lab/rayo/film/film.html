@@ -1,0 +1,24 @@
+<!-- Aquí se edita el video. Lee GUIDE.md. Ejemplo: Yivi le pone vida a un video vacío. -->
+<script>
+colors({
+  sky: "#4d49ad",    // el espacio, siempre oscuro: los títulos van en crema encima
+  planet: "#b9b3f2", // el planeta de abajo
+  screen: "#87d8c8", // el video del celular cuando se pinta: el color del negocio
+  button: "#ffc861", // el botón del cierre
+  extra: "#ff8d7a",  // el planeta de atrás
+});
+video({ mood: "playful" });
+
+scene("portada", { type: "gancho", label: "Portada", lines: ["¿Tu video", "se siente", "plano?"] });
+
+scene("baja", { type: "baja", label: "Yivi baja las cosas", title: ["Yivi lo arma", "cosa por cosa"], things: [
+  { what: "taza", color: "#ff8d7a" },
+  { sign: "CAFÉ", color: "#fff8ec" },
+  { sign: "RECIÉN", color: "#8483e0" },
+  { sign: "HECHO", color: "#ff8d7a" },
+] });
+
+scene("color", { type: "color", label: "Se pinta" });
+
+scene("cierre", { type: "cierre", label: "Cierre", title: ["Cuéntale tu idea", "y haz el tuyo"], button: "video.ghosty.studio" });
+</script>

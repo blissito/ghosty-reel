@@ -1,0 +1,8 @@
+{
+  "calls": {
+    "scene": { "settings": ["type", "seconds", "voice"], "fields": {
+      "button": { "say": "Cambié el botón a «{value}»" }
+    } },
+    "video": { "fields": { "mood": { "say": "Cambié la música" } } }
+  }
+}
