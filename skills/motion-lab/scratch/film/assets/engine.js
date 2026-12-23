@@ -411,12 +411,13 @@
   const drawn = () => { const st = (G.Captions || {})[CAP.style]; return st && st.draw ? st : null; }, plain = (w) => norm(w).replace(/[^a-z0-9]/g, "");
   // Los colores salen de `colors({…})`: los que se leen sobre negro y no son grises. Una palabra por grupo: el dato, el nombre o la más larga
   const vivid = () => { const hex = [...new Set(Object.values(C).map((v) => String(v).toLowerCase()))].filter((v) => { if (!/^#[0-9a-f]{6}$/.test(v) || contrast(v, "#000000") < 5) return false; const q = [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16)); return Math.max(...q) - Math.min(...q) > 70; }); return hex.slice(0, 3); };
-  const weight = (w, k) => (WEAK.has(norm(w)) ? 0 : /\d/.test(w) ? 9 : k && /^[A-ZÁÉÍÓÚÑ]/.test(w) ? 8 : plain(w).length >= 6 ? 1 + plain(w).length / 10 : 0);
+  const BRAND = { youtube: "#ff5a4f", facebook: "#6fb0ff" }, SPELLED = new Set(["diagonal", "arroba", "guion", "punto"]); // las marcas van en su color; una dirección deletreada no lleva
+  const weight = (w, k) => (WEAK.has(norm(w)) || SPELLED.has(plain(w)) ? 0 : BRAND[plain(w)] ? 10 : /\d/.test(w) ? 9 : k && /^[A-ZÁÉÍÓÚÑ]/.test(w) ? 8 : plain(w).length >= 6 ? 1 + plain(w).length / 10 : 0);
   // los grupos de una escena: qué palabras, de cuándo a cuándo y cuánto tardan en irse. La que sale termina antes de que entre la que sigue
   function capGroups(s, c, style) {
     const at = (t) => s.voiceAt + t, wide = (str, size) => widthOf(str, size, "caption"), width = Math.min(W - 260, 1200), own = Object.keys(c.colors || {}).length, hot = Object.fromEntries(Object.entries(c.colors || {}).map(([k, v]) => [plain(k), col(v)])), pal = own ? [] : vivid(), big = new Set((c.big || []).map(plain)), first = s.start + (s.hooked ? 1.6 : 0.02);
     const L = captionLines(s.words, { words: c.words && c.words < style.words ? c.words : style.words, size: 100, max: width / 1.1, font: "caption" }).map((ws, n) => { const start = Math.max(at(ws[0][1]) - 0.05, first), marks = ws.map((w, k) => weight(w[0], n || k)), top = Math.max(...marks);
-      return { n, start, end: at(ws[ws.length - 1][2]) + 0.35, last: at(ws[ws.length - 1][1]), words: ws.map((w, k) => ({ text: w[0], at: Math.max(at(w[1]), start + 0.05), big: big.has(plain(w[0])), color: hot[plain(w[0])] || (pal.length && top && k === marks.indexOf(top) ? pal[n % pal.length] : null) })) }; });
+      return { n, start, end: at(ws[ws.length - 1][2]) + 0.35, last: at(ws[ws.length - 1][1]), words: ws.map((w, k) => ({ text: w[0], at: Math.max(at(w[1]), start + 0.05), big: big.has(plain(w[0])), color: hot[plain(w[0])] || (!own && top && k === marks.indexOf(top) ? BRAND[plain(w[0])] || pal[n % pal.length] || null : null) })) }; });
     L.forEach((l, i) => { const next = L[i + 1] ? L[i + 1].start : s.end; l.leave = Math.min(0.15, Math.max(0.067, (next - l.last) * 0.35)); l.end = Math.min(l.end, next - l.leave); });
     return { L: L.filter((l) => l.end - l.start > 0.1), o: { tall: shape === "vertical", width, wide, x: shape === "vertical" ? W / 2 - 20 : W / 2 } };
   }

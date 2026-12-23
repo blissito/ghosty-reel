@@ -31,7 +31,7 @@
   const place = (words, texts, fit, { wide }, gap, step) => { const put = []; let k = 0; fit.rows.forEach((r, n) => { let at = (-fit.lens[n] * fit.S) / 200; r.forEach((text, i) => { const m = wide(text, fit.S); put.push({ ...words[k++], text, m, row: n, i, x: at + m / 2, y: (n - (fit.rows.length - 1)) * step }); at += m + fit.S * gap; }); }); return put; };
 
   // ---------- comic: cae enorme, se clava, letras chuecas que tiemblan y bloque negro pesado
-  const C = { one: 165, two: 150, gap: 0.36, stack: 135 }, loud = (line) => line.words.map((w) => w.text.toUpperCase().replace(/[.,;:]+$/, "")), fitC = (line, o) => layout(loud(line), o, { ...C, big: line.words.some((w) => w.big) }), up = (S) => 0.6 * max(0, S - 165);
+  const C = { one: 165, two: 150, gap: 0.36, stack: 135 }, loud = (line) => line.words.map((w) => w.text.toUpperCase().replace(/[«»"“”]/g, "").replace(/[.,;:]+$/, "")), fitC = (line, o) => layout(loud(line), o, { ...C, big: line.words.some((w) => w.big) }), up = (S) => 0.6 * max(0, S - 165);
   L.comic = { font: "KomikaAxis.ttf", words: 3,
     size(line, o) { const f = fitC(line, o); return { above: 0.6 * f.S + up(f.S) + (f.rows.length - 1) * f.S * 1.12, below: 118 }; },
     draw: relay((c, o) => {
@@ -49,7 +49,7 @@
     }) };
 
   // ---------- clean: el mismo relevo, sobrio. Letra del video, derecha, sin temblor y con un asiento corto
-  const N = { one: 118, two: 96, gap: 0.28, stack: 80 }, calm = (line) => line.words.map((w) => w.text.replace(/[.,;:]+$/, "")), fitN = (line, o) => layout(calm(line), o, N);
+  const N = { one: 118, two: 96, gap: 0.28, stack: 80 }, calm = (line) => line.words.map((w) => w.text.replace(/[«»"“”]/g, "").replace(/[.,;:]+$/, "")), fitN = (line, o) => layout(calm(line), o, N);
   L.clean = { font: "body", words: 4,
     size(line, o) { const f = fitN(line, o); return { above: 70 + (f.rows.length - 1) * f.S * 1.16, below: 70 }; },
     draw: relay((c, o) => {
