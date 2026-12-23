@@ -271,7 +271,7 @@
       if (str && typeof str === "object") {
         const e = str; if (!this._ok(e, "hook")) return null; if (this.index) { fail(this, "s.hook() sólo va en la primera escena"); return e; } if (this.hooked) { fail(this, "un solo s.hook()"); return e; }
         const tall = Math.max(0, ...(e.ink || []).map((i) => (i.low - i.top) * e.box.h)); if (e.kind === "svg" && tall < 70) fail(this, `la portada ${e.name} ${tall ? `trae letras de ${Math.round(tall)} px y en la miniatura no se leen; súbelas a 90 o más` : "no trae palabras: escribe el gancho dentro del dibujo con <text>"}`);
-        this.hooked = e; this.cover = true; this.hero = true; this.read = Math.max(this.read, 0.01); return e;
+        this.hooked = e; this.cover = e.kind !== "text"; this.hero = true; this.read = Math.max(this.read, 0.01); return e;
       }
       if (this.index) { fail(this, "s.hook() sólo va en la primera escena"); return null; } if (this.hooked) { fail(this, "un solo s.hook()"); return this.hooked; }
       const font = o.font === "body" ? "body" : "title", track = o.track || 0, lead = o.lead || 1.06, align = o.align || "left", max = o.w || W - 2 * (Z.side + 20), tall = Math.min(o.h || 900, (this.words && this.cap ? this.cap.top - 30 : Z.bottom) - Z.top); str = String(str || " "); if (o.upper) str = str.toUpperCase();
@@ -366,7 +366,7 @@
     drift(e, by = { scale: 0.012 }, kick = 0.5) {
       const cam = e === "camera"; if (!cam && !this._ok(e, "drift")) return e; const el = cam ? this.stage.air : e.querySelector(".w"); if (el.drifting) { fail(this, "un solo s.drift por pieza o por toma"); return e; } el.drifting = true;
       const a = r3(this.start - this.pre), d = r3(this.next - a), beats = []; for (let b = 0; b * BEAT * 2 < d; b++) beats.push(b * BEAT * 2); const go = (u) => { let x = u * (1 - kick); for (const b of beats) { const q = (u - b) / 0.426; if (q > 0) x += kick * BEAT * 2 * (q >= 1 ? 1 : 1 - 2 ** (-10 * q)); } return x; }, whole = go(d), from = {}, to = {};
-      for (const k in by) { from[k] = k.startsWith("scale") ? 1 : 0; to[k] = from[k] + by[k] * whole; if (k.startsWith("scale") ? to[k] > 1.3 || to[k] < 0.75 : k !== "rotation" && Math.abs(to[k]) > 900) fail(this, `drift: en ${d} s se iría demasiado lejos (${k} ${r3(to[k])}); bájale`); } tween(el, from, { ...to, duration: d, ease: (p) => go(p * d) / whole, transformOrigin: "50% 50%" }, a, !this.index); return e;
+      for (const k in by) { from[k] = k.startsWith("scale") ? 1 : 0; to[k] = from[k] + by[k] * whole; if (k.startsWith("scale") ? to[k] > 1.3 || to[k] < 0.75 : k !== "rotation" && Math.abs(to[k]) > 900) fail(this, `drift: en ${d} s se iría demasiado lejos (${k} ${r3(to[k])}); bájale`); } if (!cam && e.o && e.o.bleed && !("scale" in by) && (to.x || to.y)) from.scale = to.scale = r3(1 + 2 * Math.max(Math.abs(to.x || 0) / e.box.w, Math.abs(to.y || 0) / e.box.h)); tween(el, from, { ...to, duration: d, ease: (p) => go(p * d) / whole, transformOrigin: "50% 50%" }, a, !this.index); return e;
     }
     place(e, t, o) { // mueve la pieza y deja anotado dónde quedó
       const k = o.scale ?? e.at.scale, turn = o.rotate ?? e.at.rotation, c = { x: o.x ?? e.c.x, y: o.y ?? e.c.y }, to = { x: c.x - e.home.x, y: c.y - e.home.y, scale: k, rotation: turn }; if (Math.abs(turn - e.at.rotation) > 90) fail(this, `${e.name} gira más de 90° de un jalón; pártelo`);
