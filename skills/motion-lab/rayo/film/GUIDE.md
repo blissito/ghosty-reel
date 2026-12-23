@@ -56,7 +56,7 @@ scene("mira", { type: "libre", label: "El ojo", title: ["Ahora lo ves", "clarito
 Salen en el orden de la lista. En `baja` va por lo menos un objeto; primero el objeto, luego los letreros en el orden en que se leen.
 
 - **Letrero:** `{ sign: "RECIÉN", color: "#8483e0" }`. De 3 a 12 letras; juntos forman una frase corta: CAFÉ / RECIÉN / HECHO.
-- **Objeto de la casa:** `{ what: "taza", color: "#ff8d7a" }`. Hay: taza, botella, bolsa, caja, regalo, maceta, libro, pastel, pesa, pelota, casa, corazon, estrella, hueso, diente, camara, llave, playera.
+- **Objeto de la casa:** `{ what: "taza", color: "#ff8d7a" }`. Hay: taza, botella, bolsa, caja, regalo, maceta, libro, pastel, pesa, pelota, casa, corazon, estrella, hueso, diente, camara, llave, playera, lentes, ojo.
 - **Foto de la persona:** `{ photo: "ref-1.jpg", name: "la terraza" }`. Sale completa, con marco; `frame: false` si es un PNG recortado.
 - **Modelo 3D de la persona:** `{ model: "silla.glb", name: "silla", turn: 30 }`.
 - **Lo que no está en la lista, ármalo con piezas:**
@@ -69,7 +69,7 @@ Salen en el orden de la lista. En `baja` va por lo menos un objeto; primero el o
 ```
 `shape`: caja, bola, cilindro, cono o aro · `size`: [ancho, alto, fondo] · `at`: el centro de la pieza [x, y, z], con el piso en y = 0 · `turn`: giro en grados. De 4 a 12 piezas gorditas y que se toquen; el tamaño final se ajusta solo.
 
-El objeto es lo que dice de qué es el negocio: que se reconozca de un vistazo. Si nada de la lista le queda, ármalo; no pongas uno que no tenga que ver.
+El objeto es lo que dice de qué es el negocio: que se reconozca de un vistazo. Si nada de la lista le queda, ármalo; no pongas uno que no tenga que ver. Si dos cosas van juntas, que casen: lentes para dos ojos, dos zapatos para dos pies.
 
 ## Colores
 `colors({ sky, planet, screen, button, extra })`, siempre `#rrggbb`. `sky` es el espacio: **oscuro**, porque los títulos van en crema encima. `screen` es el color del negocio: el del video cuando se pinta. `planet` claro. Los letreros se distinguen entre sí y del espacio; la letra oscura o clara se escoge sola.
