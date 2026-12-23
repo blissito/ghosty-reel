@@ -47,7 +47,7 @@ El objeto es lo que dice de qué es el negocio: que se reconozca de un vistazo. 
 `colors({ sky, planet, screen, button, extra })`, siempre `#rrggbb`. `sky` es el espacio: **oscuro**, porque los títulos van en crema encima. `screen` es el color del negocio: el del video cuando se pinta. `planet` claro. Los letreros se distinguen entre sí y del espacio; la letra oscura o clara se escoge sola.
 
 ## Música
-`video({ mood })`: `"playful"`, `"warm"` o `"urgent"`. Entra cuando el video se pinta; antes sólo suenan el saludo de Yivi, su rayo y una nota por cada cosa que se posa.
+`video({ mood })`: `"playful"`, `"warm"` o `"urgent"`. Cada uno es una canción real, grabada por un artista y de dominio público (CC0: se puede usar en anuncios y no hay que dar crédito): juguetón = «Everything is groovy» de Komiku; cálido = «After Party» de Loyalty Freak Music; urgente = «Road 2 Fight» de Komiku. Entra cuando el video se pinta; antes sólo suenan el saludo de Yivi, su rayo y una nota por cada cosa que se posa.
 
 ## Voz (sólo si la piden)
 `lines.json` empieza vacío (`[]`) y así se queda. Si piden voz: agrega `{"id","text","say"}` (en `say`, números y siglas con letras) con el **mismo `id` de su escena**. La escena se alarga hasta que quepa la frase.

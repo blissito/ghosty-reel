@@ -1,7 +1,7 @@
 # rayo · audio. No se edita. Lo llama build.mjs:
 #   audio.py analyze   lee voice/<id>.wav y dice cuánto dura y en qué segundo cae cada palabra
 #   audio.py mix       pocos sonidos (el saludo de Yivi, su rayo una vez, una nota por cosa), la música desde que se pinta y la voz, si hay
-# Todo es propio: la música sale de tools/music.mjs y los sonidos son la voz original de Yivi. Sin derechos de nadie.
+# La música son grabaciones CC0 (dominio público): assets/bed-<ánimo>.mp3. Los sonidos son la voz original de Yivi.
 import difflib, json, os, re, subprocess, sys, unicodedata
 import numpy as np
 
@@ -137,7 +137,8 @@ def mix():
     if bed is None:
         r = subprocess.run(["ffmpeg", "-v", "error", "-i", F["bed"], "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
         if r.returncode or not r.stdout: sys.exit("no pude leer la música: " + r.stderr.decode()[:160])
-        bed = np.frombuffer(r.stdout, "<f4").astype(float).reshape(-1, 2)[:n]
+        bed = np.frombuffer(r.stdout, "<f4").astype(float).reshape(-1, 2)[:n].copy()
+        k = min(len(bed), int(1.2 * SR)); bed[-k:] *= np.linspace(1, 0, k)[:, None]                # la canción se despide, no se corta
     Y = np.zeros((N, 2)); i = N - n; Y[i:i + len(bed)] = bed * db(-17) / rms(bed); y = X * (1 - .4 * on)[:, None] + Y * db(-8.5 * on)[:, None] + V[:, None]
     k = int(.35 * SR); y[-k:] *= np.linspace(1, 0, k)[:, None]
     enc = lambda gain, out: subprocess.run(["ffmpeg", "-hide_banner", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", f"volume={gain}dB,alimiter=limit=0.84:level=0" + (",ebur128" if out == "-" else ""), *(["-f", "null", "-"] if out == "-" else ["-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])], input=y.astype("<f4").tobytes(), capture_output=True)

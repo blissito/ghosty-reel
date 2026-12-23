@@ -7,6 +7,9 @@ assets/spring-curves.js
 assets/base.css
 assets/Poppins-ExtraBold.ttf
 assets/hello.mp3
+assets/bed-playful.mp3
+assets/bed-warm.mp3
+assets/bed-urgent.mp3
 assets/beam.mp3
 assets/note-1.mp3
 assets/note-2.mp3

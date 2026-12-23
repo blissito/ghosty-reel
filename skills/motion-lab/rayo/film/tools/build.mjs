@@ -56,11 +56,10 @@ Film.finish();
 const resume = f.scenes.map((s) => `  ${String(r1(s.start)).padStart(5)} s  ${s.id} (${r1(s.next - s.start)} s)`).join("\n"), tail = `${f.seconds} s · ${f.scenes.length} escenas · ${f.things.length} cosas\n${resume}${notes.length ? "\nAVISOS\n" + notes.slice(0, 10).map((n) => "- " + n).join("\n") : ""}`;
 if (only) { console.log("Todo en orden. " + tail); process.exit(0); }
 
-// ---------- 6 · audio y ficha. La música entra cuando el video se pinta y remata con el brinco del cierre
-const { synthBed, wav } = await import("./music.mjs"), { COLOR, CTA, drops, FALL, IN } = f.T, bar = f.seconds - COLOR;
-writeFileSync(".bed.wav", wav(synthBed({ seconds: bar, cuts: [0, CTA - COLOR], events: [] }, { mood: f.mood })));
-writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, bed: ".bed.wav", bedAt: COLOR, hello: IN + 0.7, beam: drops[0] + 0.05, notes: drops.map((d) => d + FALL - 0.01), scenes: f.scenes.map((s) => ({ voice: s.voice, voiceAt: s.voiceAt, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
-try { py("mix", ".mix.json"); } finally { rmSync(".mix.json", { force: true }); rmSync(".bed.wav", { force: true }); }
+// ---------- 6 · audio y ficha. La música es la grabación del ánimo elegido (assets/bed-*.mp3, a 120 pulsos) y entra en su primer golpe cuando el video se pinta
+const { COLOR, drops, FALL, IN } = f.T;
+writeFileSync(".mix.json", JSON.stringify({ seconds: f.seconds, bed: `assets/bed-${f.mood}.mp3`, bedAt: COLOR, hello: IN + 0.7, beam: drops[0] + 0.05, notes: drops.map((d) => d + FALL - 0.01), scenes: f.scenes.map((s) => ({ voice: s.voice, voiceAt: s.voiceAt, from: s.voice ? voice[s.voice].from : 0, speech: s.voice ? voice[s.voice].seconds : 0 })) }));
+try { py("mix", ".mix.json"); } finally { rmSync(".mix.json", { force: true }); }
 writeFileSync("index.html", html);
 writeFileSync("film.json", JSON.stringify({ shape: "vertical", shapes: ["vertical"], seconds: f.seconds, width: 1080, height: 1920, marks: f.scenes.map((s) => ({ t: s.start, label: s.label })) }, null, 1));
 console.log("Listo. " + tail);
