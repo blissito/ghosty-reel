@@ -86,12 +86,13 @@ Las entradas ya traen las curvas medidas de la casa: llegan rápido, se pasan un
 | Una palabra o un nombre que debe pegar | `s.show(txt, t, "letters")`: cada letra llega estirada |
 | Una pantalla, tarjeta o lista | déjala puesta y ármala: `s.parts(p, "#barra, .fila", t, "up pop left right grow stretch fade", {gap: 0.09})` (uno solo de esos modos). Dale `id` o clase a cada parte del dibujo. Deja algo puesto desde el inicio (la barra, el título): una tarjeta hueca se siente rota |
 | Un precio o dato | `s.count(txt, t)`, o dentro de un dibujo `s.count(p, t, {part: "#precio"})`. Escribe el número final |
-| Tocar un botón | `s.click(boton, t)`: el cursor llega, presiona, el botón cede y sale una onda. `t` es el instante del clic (desde `s.at(0.75)`). No dibujes el cursor a mano |
+| Tocar un botón | `s.click(boton, t)`: el cursor llega, presiona, el botón cede y sale una onda. `t` es el instante del clic (desde `s.at(0.75)`). No dibujes el cursor a mano ni le sumes un círculo de color encima: taparía lo que se tocó. Después del clic, que algo cambie: el botón pasa a rojo, la sala dice EN VIVO |
 | Algo recibe un golpe, afirma, cede o brinca | `s.react(p, t, "hit | nod | dip | jump", {amount})` (uno). Vuelve solo a su lugar |
 | Fondo, luces o cámara que respiran | `s.drift(p, {x: 24, y: 10})` por segundo, o `s.drift("camera", {scale: 0.012})`: nunca se frena y la empuja la música |
 
 - Cada movimiento tiene causa: el botón cede **porque** lo tocan; la tarjeta vecina hace `hit` **porque** otra aterriza a su lado. Pon la reacción 0.05 a 0.2 s después de lo que la provoca.
 - Contrasta: una acción grande por escena y las demás chicas. Si todo rebota igual, nada importa. No repitas la misma entrada en todas las piezas.
+- Un dato entra con su palabra, `s.word(…)`, nunca con un segundo fijo: si el precio sale antes de que se diga, se siente desfasado.
 - No escondas piezas con `opacity: 0` para sacarlas luego: usa `s.show`.
 
 ## 5. Transiciones: nunca un corte seco
