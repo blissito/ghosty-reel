@@ -1,17 +1,25 @@
 // Convierte los .obj de Quaternius (CC0) en .glb chicos con nuestro suavizado y colores.
 // Uso: node pack.mjs <carpeta con obj/mtl> <carpeta de salida>. La lista vive en list.json.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-const [src, dst] = process.argv.slice(2), LIST = JSON.parse(readFileSync(new URL("./list.json", import.meta.url), "utf8"));
+const [src, dst] = process.argv.slice(2), LIST = JSON.parse(readFileSync(process.argv[4] ?? new URL("./list.json", import.meta.url), "utf8"));
 // Los colores de los .obj vienen apagados: cada nombre de material tiene el suyo en nuestra paleta
 const HOUSE = { White: "#fffaf0", Yellow: "#ffd45e", Cheese: "#ffc93d", LightYellow: "#f0b46a", Light: "#f6cf94", LightBeige: "#f8dfa8", Beige: "#fff1dc", Brown: "#c07a45", DarkBrown: "#80503a", LightBrown: "#c99b74", Red: "#f2604f", DarkRed: "#d9483f", Orange: "#ff9450", Green: "#7cc56a", LightGreen: "#7cc56a", PaleGreen: "#a8d977", DarkGreen: "#4a9d66", PalePink: "#ff9fc0", PalePink2: "#b58ce8", Pink: "#ff9fc0", Blue: "#6fa8f0", Grey: "#5a5c72", DarkGrey: "#33343f", Black: "#33343f", Syrup: "#b5622f", Eyes: "#191a20", Eyes_Black: "#191a20", Eye_Black: "#191a20", Eyes_Pupil: "#191a20", Eyes_White: "#ffffff", Eye_White: "#ffffff", Eye_Lighter: "#8a5a3c", Main: "#c98552", Main_Light: "#fff1dc", Main_Dark: "#8a5a3c", Hooves: "#5e4a40", Horns: "#f3e3c7", Muzzle: "#f0a58c", Hair: "#5e3b2c" };
 mkdirSync(dst, { recursive: true });
 const toHex = (c) => "#" + c.map((v) => Math.round(255 * Math.min(1, Math.max(0, v)) ** (1 / 2.2)).toString(16).padStart(2, "0")).join("");
 const sub = (a, b) => a.map((v, i) => v - b[i]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.hypot(...a) || 1e-9, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+// Parte una cara en triángulos recortando orejas: las caras con hueco (una pared con ventanas) no aguantan un abanico
+function cut(q, V) {
+  if (q.length === 3) return [q]; const n = [0, 0, 0]; q.forEach((i, k) => { const a = V[i], b = V[q[(k + 1) % q.length]]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); });
+  const ax = n.map(Math.abs), k = ax.indexOf(Math.max(...ax)), s = Math.sign(n[k]) || 1, f = (i) => [V[i][(k + 1) % 3] * s, V[i][(k + 2) % 3]], area = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]), left = [...q], out = [];
+  while (left.length > 3) { let best = -1, bestQ = -1e9; for (let i = 0; i < left.length; i++) { const A = left[(i + left.length - 1) % left.length], B = left[i], C = left[(i + 1) % left.length], a = f(A), b = f(B), c = f(C), w = area(a, b, c); if (w < -1e-10) continue; if (left.some((p) => { if (p === A || p === B || p === C) return false; const x = f(p); if ([a, b, c].some((r) => Math.hypot(r[0] - x[0], r[1] - x[1]) < 1e-7)) return false; return area(a, b, x) >= -1e-10 && area(b, c, x) >= -1e-10 && area(c, a, x) >= -1e-10; })) continue; const d = (r, t) => Math.hypot(r[0] - t[0], r[1] - t[1]), score = w / (d(a, b) ** 2 + d(b, c) ** 2 + d(c, a) ** 2 + 1e-12); if (score > bestQ) { bestQ = score; best = i; } }
+    if (best < 0) best = 1; const L = left.length; out.push([left[(best + L - 1) % L], left[best], left[(best + 1) % L]]); left.splice(best, 1); }
+  return [...out, left];
+}
 for (const [name, d] of Object.entries(LIST)) {
   const CREASE = Math.cos(((d.crease ?? 50) * Math.PI) / 180); // cuántos grados puede quebrarse y aún verse redondo
   const base = `${src}/${d.pack}__${d.file}`; if (!existsSync(base + ".obj")) { console.log("falta", name, base); continue; }
   const colors = {}; let cur; for (const l of (existsSync(base + ".mtl") ? readFileSync(base + ".mtl", "utf8") : "").split(/\r?\n/)) { const p = l.trim().split(/\s+/); if (p[0] === "newmtl") cur = p.slice(1).join(" "); if (p[0] === "Kd") colors[cur] = toHex(p.slice(1).map(Number)); }
-  const V = [], tris = []; let m = "x"; for (const l of readFileSync(base + ".obj", "utf8").split(/\r?\n/)) { const p = l.trim().split(/\s+/); if (p[0] === "v") V.push(p.slice(1, 4).map(Number)); if (p[0] === "usemtl") m = p.slice(1).join(" "); if (p[0] === "f") { const q = p.slice(1).map((x) => { const i = parseInt(x); return i < 0 ? V.length + i : i - 1; }); for (let i = 1; i + 1 < q.length; i++) tris.push({ m, v: [q[0], q[i], q[i + 1]] }); } }
+  const V = [], tris = []; let m = "x"; for (const l of readFileSync(base + ".obj", "utf8").split(/\r?\n/)) { const p = l.trim().split(/\s+/); if (p[0] === "v") V.push(p.slice(1, 4).map(Number)); if (p[0] === "usemtl") m = p.slice(1).join(" "); if (p[0] === "f") { const q = p.slice(1).map((x) => { const i = parseInt(x); return i < 0 ? V.length + i : i - 1; }); for (const v of cut(q, V)) tris.push({ m, v }); } }
   // Ojos para los que no traen: eyes = [qué tan adelante, qué tan alto, tamaño], de 0 a 1 del modelo; el costado lo encuentra un rayo de lado a lado
   if (d.eyes) { const use = [...new Set(tris.flatMap((t) => t.v))], mm = (k) => { const q = use.map((i) => V[i][k]); return [Math.min(...q), Math.max(...q)]; }, [x0, x1] = mm(0), [y0, y1] = mm(1), [z0, z1] = mm(2), [ez, ey, er, front] = d.eyes, R = er * (z1 - z0), y = y0 + ey * (y1 - y0); let z = z0 + ez * (z1 - z0), side = 0;
     // front = qué tan separados van (0 a 1 del ancho) en una cara que mira de frente: el rayo va de adelante hacia atrás

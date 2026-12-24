@@ -288,5 +288,171 @@
 0.85,
 0.022
 ]
+},
+"pezpayaso": {
+"pack": "cutefish",
+"file": "ZebraClownFish",
+"turn": 68,
+"crease": 65,
+"colors": {
+"Eyes": "#191a20",
+"ZebraClownFish_Light": "#fffaf0",
+"ZebraClownFish_Main": "#ff8a45"
+}
+},
+"pezloro": {
+"pack": "cutefish",
+"file": "ParrotFish",
+"turn": 68,
+"crease": 65,
+"colors": {
+"Eyes": "#191a20",
+"ParrotFish_Main": "#4fc3c0",
+"ParrotFish_Light": "#ffd45e",
+"ParrotFish_Fins": "#ff8fb0",
+"ParrotFish_Teeth": "#fffaf0"
+}
+},
+"pezmariposa": {
+"pack": "cutefish",
+"file": "ButterflyFish",
+"turn": 92,
+"crease": 65,
+"colors": {
+"Eyes": "#191a20",
+"Butterfly_Main": "#ffd45e",
+"Butterfly_Light": "#fffaf0",
+"Butterfly_Dark": "#33343f"
+}
+},
+"atun": {
+"pack": "cutefish",
+"file": "Tuna",
+"turn": 68,
+"crease": 65,
+"colors": {
+"Eyes": "#191a20",
+"Tuna_Main": "#a9bccf",
+"Tuna_Top": "#3f6fa8",
+"Tuna_Dark": "#2f4f7c",
+"Tuna_Fins": "#ffd45e"
+}
+},
+"ambulancia": {
+"pack": "publictransport",
+"file": "Ambulance",
+"turn": 58,
+"crease": 40,
+"colors": {
+"Windows": "#9fd8f0",
+"Bumper": "#5a5c72",
+"Lights": "#fff3c4",
+"Details": "#33343f",
+"Wheel": "#33343f",
+"Black": "#33343f",
+"White": "#fffaf0",
+"Red": "#f2604f",
+"Grey": "#33343f",
+"Material": "#33343f"
+}
+},
+"escolar": {
+"pack": "publictransport",
+"file": "SchoolBus",
+"turn": 58,
+"crease": 40,
+"colors": {
+"Windows": "#9fd8f0",
+"Bumper": "#5a5c72",
+"Lights": "#fff3c4",
+"Details": "#33343f",
+"Wheel": "#33343f",
+"Black": "#33343f",
+"Yellow": "#ffc53d"
+}
+},
+"autobus": {
+"pack": "publictransport",
+"file": "Bus",
+"turn": 58,
+"crease": 40,
+"colors": {
+"Windows": "#9fd8f0",
+"Bumper": "#5a5c72",
+"Lights": "#fff3c4",
+"Details": "#33343f",
+"Wheel": "#33343f",
+"Black": "#33343f",
+"Top": "#fffaf0",
+"Bottom": "#4fb3a5",
+"Material": "#33343f"
+}
+},
+"tren": {
+"pack": "publictransport",
+"file": "Train",
+"turn": 58,
+"crease": 40,
+"colors": {
+"Windows": "#9fd8f0",
+"Bumper": "#5a5c72",
+"Lights": "#fff3c4",
+"Details": "#33343f",
+"Wheel": "#33343f",
+"Black": "#33343f",
+"Outside": "#8483e0",
+"Top": "#fffaf0"
+}
+},
+"bici": {
+"pack": "publictransport",
+"file": "Bicycle",
+"turn": 75,
+"crease": 40,
+"colors": {
+"Windows": "#9fd8f0",
+"Bumper": "#5a5c72",
+"Lights": "#fff3c4",
+"Details": "#33343f",
+"Wheel": "#33343f",
+"Black": "#33343f",
+"Bike": "#ff8d7a",
+"Handle": "#33343f",
+"Material.003": "#5a5c72"
+}
+},
+"semaforo": {
+"pack": "publictransport",
+"file": "TrafficLight",
+"turn": 105,
+"crease": 40,
+"colors": {
+"Windows": "#9fd8f0",
+"Bumper": "#5a5c72",
+"Lights": "#fff3c4",
+"Details": "#33343f",
+"Wheel": "#33343f",
+"Black": "#33343f",
+"TrafficLight": "#4b4d60",
+"Green": "#6fd08a",
+"Red": "#f2604f",
+"Yellow": "#ffc861"
+}
+},
+"conovial": {
+"pack": "publictransport",
+"file": "TrafficCone",
+"turn": 0,
+"crease": 40,
+"colors": {
+"Windows": "#9fd8f0",
+"Bumper": "#5a5c72",
+"Lights": "#fff3c4",
+"Details": "#33343f",
+"Wheel": "#33343f",
+"Black": "#33343f",
+"Orange": "#ff8a45",
+"White": "#fffaf0"
+}
 }
 }

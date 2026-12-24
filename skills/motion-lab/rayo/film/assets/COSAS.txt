@@ -1,2 +1,2 @@
 assets/cosa-*.glb: modelos de Quaternius (https://quaternius.com), licencia CC0 1.0 (uso libre, sin crédito obligatorio).
-Packs: Ultimate Food, Ultimate Animated Animals y Farm Animals. Colores, tamaño y suavizado ajustados por Ghosty. Se arman con things/pack.mjs.
+Packs: Ultimate Food, Ultimate Animated Animals Farm Animals Cute Fish y Public Transport. Colores, tamaño y suavizado ajustados por Ghosty. Se arman con things/pack.mjs.
