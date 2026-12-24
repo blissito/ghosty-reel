@@ -1,0 +1,152 @@
+{
+"hombre": {
+"pack": "animatedmen",
+"file": "Smooth_Male_Casual",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#3b2a24",
+"Hair2": "#3b2a24",
+"Skin": "#d9a074",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Shirt2": "#fffaf0",
+"Details": "#fffaf0",
+"Shirt": "#8483e0",
+"Pants": "#46558a"
+},
+"toy": 1
+},
+"hombre2": {
+"pack": "animatedmen",
+"file": "Smooth_Male_LongSleeve",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#3b2a24",
+"Hair2": "#3b2a24",
+"Skin": "#b97a50",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Shirt2": "#fffaf0",
+"Details": "#fffaf0",
+"Shirt": "#ff8d7a",
+"Pants": "#5a5c72"
+},
+"toy": 1
+},
+"hombre3": {
+"pack": "animatedmen",
+"file": "Smooth_Male_Shirt",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#7a4a2e",
+"Hair2": "#7a4a2e",
+"Skin": "#eabf98",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Shirt2": "#fffaf0",
+"Details": "#fffaf0",
+"Shirt": "#4fb3a5",
+"Pants": "#c9a67e"
+},
+"toy": 1
+},
+"ejecutivo": {
+"pack": "animatedmen",
+"file": "Smooth_Male_Suit",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#3b2a24",
+"Hair2": "#3b2a24",
+"Skin": "#d9a074",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Shirt2": "#fffaf0",
+"Details": "#3f4a6e",
+"Shirt": "#fffaf0",
+"Pants": "#3f4a6e",
+"TieTexture": "#f2604f"
+},
+"toy": 1
+},
+"mujer": {
+"pack": "animatedwomen",
+"file": "Smooth_Female_Casual",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#3b2a24",
+"HairBase": "#3b2a24",
+"Eyebrows": "#3b2a24",
+"Skin": "#d9a074",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Shirt": "#ffc861",
+"Pants": "#46558a"
+},
+"toy": 1
+},
+"mujer2": {
+"pack": "animatedwomen",
+"file": "Smooth_Female_Dress",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#3b2a24",
+"HairBase": "#3b2a24",
+"Eyebrows": "#3b2a24",
+"Skin": "#b97a50",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Dress": "#ff8d7a"
+},
+"toy": 1
+},
+"mujer3": {
+"pack": "animatedwomen",
+"file": "Smooth_Female_TankTop",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#7a4a2e",
+"HairBase": "#7a4a2e",
+"Eyebrows": "#3b2a24",
+"Skin": "#eabf98",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Shirt": "#87d8c8",
+"Pants": "#5a5c72"
+},
+"toy": 1
+},
+"mujer4": {
+"pack": "animatedwomen",
+"file": "Smooth_Female_Alternative",
+"turn": 18,
+"crease": 70,
+"colors": {
+"Eyes": "#191a20",
+"Hair": "#3b2a24",
+"HairBase": "#3b2a24",
+"Eyebrows": "#3b2a24",
+"Skin": "#d9a074",
+"Socks": "#fffaf0",
+"Shoes": "#33343f",
+"Shirt": "#fffaf0",
+"Jacket": "#8483e0",
+"LightJacket": "#b3b2f0",
+"Pants": "#33343f"
+},
+"toy": 1
+}
+}
