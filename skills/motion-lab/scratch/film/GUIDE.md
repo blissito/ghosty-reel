@@ -6,6 +6,13 @@ Aquí no hay plantilla ni estilo de la casa. `film.html` llega **vacío** y tú 
 Lee `guias/guion.md`: cómo encontrar la idea y probarla. Las demás, sólo si hacen falta: `interfaz.md` (vas a enseñar una app o un sistema), `estilos.md` (la persona pide un estilo por su nombre), `estilo.md` (dudas de encimados o cámara), `voz.md` (música y efectos).
 Ahí se habla de `ghosty video …`, `STORY.md`, aprobaciones, cuotas y 30 a 60 s: **eso no aplica aquí**. Si algo se contradice, manda esta GUÍA.
 
+**Primero una muestra.** En el primer pedido decide todo, pero arma poco:
+1. Escribe la dirección y el guion **completo** en `guion.json` (mismo formato que `lines.json`).
+2. En `lines.json` y `film.html` pon sólo la **portada y la escena más difícil**, terminadas: su voz, su movimiento y sus personajes finales. Ahí se ve el estilo del video.
+3. `look`, corrige y termina el turno: la historia en una frase y «¿Sigo así o le cambio algo?».
+
+Con el sí, pasa a `lines.json` lo que falta de `guion.json` y arma las demás escenas; lo aprobado no se rehace. Si pide cambios, corrige la muestra y enséñala otra vez. **Sin muestra** sólo si pide el video completo, de corrido o sin preguntas.
+
 **Los ejemplos de esta GUÍA enseñan la forma, no la idea.** Nunca uses su tema, sus objetos ni sus frases.
 
 ## 1. Primero la dirección
@@ -147,7 +154,16 @@ Usa la que pide la historia, no un catálogo: dos o tres bien elegidas valen má
 - Un recipiente son dos dibujos: fondo, luego lo que lleva dentro con su sombra, y encima el borde de enfrente. Un pellizco es índice detrás, objeto, pulgar delante.
 - Donde dos cosas se tocan hay una sombra corta. Si tienen colores parecidos, una línea clara las separa.
 - En cada mano hecha por IA, cuenta los dedos.
-- Declara cada uno de esos momentos, ya terminado el movimiento: `s.touch(t, pieza, "el grano dentro del plato, con su sombra")` o `s.touch(t, {x, y, w}, "…")` en pixeles de la pantalla. Hasta 8 por video. Míralos con `look` y `times` en esos segundos.
+
+### Un personaje en varias poses
+- Primero su imagen base; todas las poses salen de ella con `from_assets`. En una acción (golpear, lanzar, servir), el contacto sale de la pose de carga.
+- Junta las poses y compáralas antes de animar: misma cara y ropa, dos brazos y dos piernas, y **el mismo brazo, seguido desde el hombro**, en carga, contacto y final.
+- El cuerpo y la mirada van **de frente a lo que golpea o toca**, nunca de espaldas; el contacto ocurre adelante del cuerpo y el final apunta a donde se fue el objeto.
+- Ya montado, `look` con 6 `times` seguidos en cada acción: ¿lo que toca está donde llega su mano?
+- Si la persona señala una pose, cambia **sólo ésa**. Si otra también necesita ajuste, díselo antes de tocarla.
+
+### Declara los contactos
+Declara cada uno de esos momentos, ya terminado el movimiento: `s.touch(t, pieza, "el grano dentro del plato, con su sombra")` o `s.touch(t, {x, y, w}, "…")` en pixeles de la pantalla. Hasta 8 por video. Míralos con `look` y `times` en esos segundos.
 
 ## 7. Letras, subtítulos, música y formato
 Van arriba, antes de las escenas:
@@ -163,7 +179,7 @@ Van arriba, antes de las escenas:
 - `format("vertical")` 1080×1920: textos entre y 240 y 1150, subtítulos en y 1270; abajo de y 880 no pases de x 930. `"square"` 1080×1080 y `"wide"` 1920×1080: textos entre y 56 y 800, x desde 80, subtítulos en y 920. Al cambiar de formato, vuelve a acomodar cada escena para ese lienzo.
 
 ## 8. Pasos
-1. Dirección y canción, buscando de una vez iconos, fotos y modelos. 2. Guion con `see` y `point`. 3. Escenas, primero la más difícil.
+1. Dirección y canción, buscando de una vez iconos, fotos y modelos. 2. Guion con `see` y `point`. 3. Muestra: portada y la escena más difícil. Con el sí, las demás.
 4. `node tools/build.mjs --check`: dice en un segundo TODO lo que falla y en qué escena, y cuánto durará. Corrígelo todo en una sola edición. Los AVISOS son opiniones: atiende los que mejoren el video y sigue.
 5. `look` y mira la hoja como quien no sabe nada del tema: ¿se entiende sin sonido?, ¿se lee?, ¿algo chico, vacío, cortado o encimado?, ¿hay dos tarjetas disparejas?, ¿se parece a cualquier otro video?, ¿dónde está el giro y se entiende sin sonido? Mira también, con `times`, la mitad de cada transición: ningún cuadro queda vacío. Junta todas las correcciones, hazlas de una vez y mira otra vez. **Dos vueltas de `look`; una tercera sólo si algo quedó roto.**
    **El movimiento no se ve en cuadros sueltos**: pide `look` con 6 `times` seguidos cada 0.08 s en la entrada más importante, y otros 6 en una reacción o clic. ¿Llega, se pasa y se asienta?, ¿algo responde?, ¿o sólo aparece?
