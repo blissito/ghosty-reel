@@ -16,14 +16,35 @@ Abre con `gancho`, cierra con `cierre`; en medio van **de 1 a 6**, en el orden q
 | type | qué se ve | qué lleva |
 |---|---|---|
 | `gancho` | la pregunta, grande y completa desde el primer cuadro | `lines`: 1 a 4 renglones de unas 12 letras |
-| `viaje` | Yivi cruza el espacio y llega a **otro planeta** con sus cosas. Repítelo: un planeta por idea | `title` · `things`: hasta 3 objetos y 2 letreros · `planet`, `sky` (oscuro), `land`: crateres, bosque, casas, flores o liso · `ring: true` · `seconds` |
+| `lugar` | **un sitio que llena el cuadro** y cosas que actúan en él. Es la escena para contar una historia; no se programa nada | `place`, `hour`, `shot`, `title`, `things` con `does` (abajo) |
+| `viaje` | Yivi cruza el espacio y llega a **otro planeta** con sus cosas. Repítelo: un planeta por idea | `title` · `things`: hasta 3 objetos y 2 letreros · `planet`, `sky`, `land`: crateres, bosque, casas, flores o liso · `ring: true` · `seconds` |
 | `baja` + `color` | un celular vacío que Yivi llena cosa por cosa; luego se pinta y ella baila. Van juntas y una sola vez | `baja`: `title`, `things` de 2 a 7 (1 o 2 objetos y hasta 5 letreros) · `color`: `title` opcional, `seconds` |
 | `libre` | **lo que dibujes tú**, con la misma luz y materiales | `title` opcional, `seconds`, `planet`, `sky`, `land`, `make(h)` y `draw(t, s, h)` (abajo) |
 | `cierre` | la acción y el botón, en el último mundo | `title` · `button`: la dirección o la acción, máx. 30 letras |
 
 `title`: 1 o 2 renglones de unas 18 letras. `label` es cómo se llama esa parte. En `viaje` las cosas brotan al llegar; con `beam: true` esa cosa la baja Yivi con su rayo.
 
-**Cuál uso:** varias ideas, lugares, épocas o pasos → `viaje`. Un producto o app que se arma → `baja` + `color`. Algo que pasa, se transforma o reacciona → `libre`. Si piden algo que no está en la tabla, hazlo con `libre`.
+**Cuál uso:** una historia que pasa en algún sitio → `lugar`, casi siempre. Varias ideas, lugares, épocas o pasos → `viaje`. Un producto o app que se arma → `baja` + `color`. Algo que pasa, se transforma o reacciona → `libre`. Si piden algo que no está en la tabla, hazlo con `libre`.
+
+## Un lugar
+```js
+scene("ruta", { type: "lugar", place: "camino", hour: "dia", moves: true, title: ["Vas tranquilo", "y algo suena"],
+  things: [{ what: "coche", color: "#ff8d7a", does: ["llega", "tiembla"] }] });
+scene("cerca", { type: "lugar", stay: true, shot: "cerca", title: ["Cada día", "suena más"],   // sigue ahí mismo
+  things: [{ who: "coche", does: "brinca", at: 1 }] });
+```
+- `place`: `mar`, `camino`, `ciudad`, `campo`, `cuarto` (interior) o `estudio` (liso, para lucir un producto). `ground` cambia el color del suelo y `sky` el del cielo o la pared.
+- `hour`: `dia`, `amanecer`, `atardecer` o `noche`. Es lo que pone el ambiente: tranquilo → amanecer; alegre → dia.
+- `shot`, la cámara: `abierto` (todo), `cerca` (una cosa llena el cuadro), `recorre` (pasa de lado a lado), `entra` (de lejos a cerca), `arriba` (desde el cielo), `abajo` (se ve enorme). `focus: "coche"` dice a quién mira. **Cambia de toma en cada escena.**
+- `stay: true` sigue en el mismo sitio con las mismas cosas: así la historia continúa. Sin él, Yivi viaja a otro lugar.
+- `moves: true`: el paisaje corre (el coche avanza).
+- `yivi`: `izquierda`, `centro` o `derecha`, para que no tape lo importante.
+- **Cada cosa** es como en «things» (`what`, `sign`, `photo`, `model` o `parts`) y además: `does`, `at` (segundo en que empieza), `size` (alto: 1.5 chico, 3 normal, 5 enorme), `x` de −3 a 3, `y` si va en alto, `z` (negativo = más lejos), `id` si hay dos iguales. Sin `x`, se reparten solas.
+- `does`, una o varias en orden: para entrar `brota`, `cae`, `llega`, `cruza`, `sube`, `esta` (ya estaba); luego `tiembla`, `brinca`, `gira`, `flota`, `mece`, `crece`, `encoge`; para irse `seva`. `lasts`: cuánto dura.
+- `{ who: "coche", does: … }` mueve a una cosa que ya está en ese lugar.
+- Objetos sólo de aquí o que lucen más aquí: coche, barco, sol, nube, arbol, engrane, mesa, silla.
+
+De 2 a 4 escenas de `lugar` cuentan bien una historia: algo pasa, algo cambia, termina distinto.
 
 ## Escena libre
 ```js
@@ -56,7 +77,7 @@ scene("mira", { type: "libre", label: "El ojo", title: ["Ahora lo ves", "clarito
 Salen en el orden de la lista. En `baja` va por lo menos un objeto; primero el objeto, luego los letreros en el orden en que se leen.
 
 - **Letrero:** `{ sign: "RECIÉN", color: "#8483e0" }`. De 3 a 12 letras; juntos forman una frase corta: CAFÉ / RECIÉN / HECHO.
-- **Objeto de la casa:** `{ what: "taza", color: "#ff8d7a" }`. Hay: taza, botella, bolsa, caja, regalo, maceta, libro, pastel, pesa, pelota, casa, corazon, estrella, hueso, diente, camara, llave, playera, lentes, ojo.
+- **Objeto de la casa:** `{ what: "taza", color: "#ff8d7a" }`. Hay: taza, botella, bolsa, caja, regalo, maceta, libro, pastel, pesa, pelota, casa, corazon, estrella, hueso, diente, camara, llave, playera, lentes, ojo, coche, arbol, sol, nube, barco, engrane, mesa, silla.
 - **Foto de la persona:** `{ photo: "ref-1.jpg", name: "la terraza" }`. Sale completa, con marco; `frame: false` si es un PNG recortado.
 - **Modelo 3D de la persona:** `{ model: "silla.glb", name: "silla", turn: 30 }`.
 - **Lo que no está en la lista, ármalo con piezas:**
@@ -72,7 +93,7 @@ Salen en el orden de la lista. En `baja` va por lo menos un objeto; primero el o
 El objeto es lo que dice de qué es el negocio: que se reconozca de un vistazo. Si nada de la lista le queda, ármalo; no pongas uno que no tenga que ver. Si dos cosas van juntas, que casen: lentes para dos ojos, dos zapatos para dos pies.
 
 ## Colores
-`colors({ sky, planet, screen, button, extra })`, siempre `#rrggbb`. `sky` es el espacio: **oscuro**, porque los títulos van en crema encima. `screen` es el color del negocio: el del video cuando se pinta. `planet` claro. Los letreros se distinguen entre sí y del espacio; la letra oscura o clara se escoge sola.
+`colors({ sky, planet, screen, button, extra })`, siempre `#rrggbb`. `sky` es el espacio, claro u oscuro según el ánimo: la letra y las estrellas o nubes se acomodan solas. `screen` es el color del negocio: el del video cuando se pinta. `planet` claro. Los letreros se distinguen entre sí y del espacio; la letra oscura o clara se escoge sola.
 
 ## Música
 `video({ mood })`: `"playful"`, `"warm"` o `"urgent"`. Cada uno es una canción real, grabada por un artista y de dominio público (CC0: se puede usar en anuncios y no hay que dar crédito): juguetón = «Everything is groovy» de Komiku; cálido = «After Party» de Loyalty Freak Music; urgente = «Road 2 Fight» de Komiku. Se acerca bajita desde 4 s antes y queda completa cuando Yivi llega al primer planeta o el celular se pinta; antes sólo suenan el saludo de Yivi, su rayo y una nota por cada cosa que se posa.
@@ -85,7 +106,8 @@ El objeto es lo que dice de qué es el negocio: que se reconozca de un vistazo. 
 
 ## Ejemplos
 **Agencia de viajes:** gancho «¿Otra vez / en el sillón?» · viaje «Un día en la playa» (`land: "liso"`, planeta arena, `{ what: "pelota" }`) · viaje «Otro en el bosque» (`land: "bosque"`, `{ what: "camara" }`) · cierre «Elige tu viaje».
-**Taller mecánico:** gancho «¿Tu coche / hace ruido?» · libre con el coche hecho de `parts` que brinca y suelta un tornillo; Yivi lo mira y el tornillo vuelve a su lugar · cierre «Tráelo hoy».
+**Taller mecánico:** gancho «¿Tu coche / hace ruido?» · lugar `camino` con `moves` y el coche que `llega` y `tiembla` · `stay` con `shot: "cerca"` · lugar `cuarto` con dos `engrane` que giran · lugar `camino` al `atardecer`, el coche `brinca` · cierre «Agenda tu revisión».
+**Estudio de yoga:** gancho «¿Hace cuánto / no respiras / con calma?» · lugar `mar` al `amanecer` con el sol que `sube` («Inhala») · `stay` con `shot: "arriba"` («Exhala») · cierre «Reserva tu clase».
 **Veterinaria, con el celular:** `sky` "#1f5f5b", `screen` "#ffd98a", `button` "#ff9f7a" · gancho «¿Tu perro / se rasca?» · baja «Lo revisamos» con `{ what: "hueso" }` y `{ sign: "BAÑO" }` · cierre «Agenda hoy» con su dirección. Se quitaron la taza y los tres letreros del café.
 
 ## Canción
