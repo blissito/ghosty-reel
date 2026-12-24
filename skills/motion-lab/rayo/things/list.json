@@ -1,6 +1,231 @@
 {
-"hamburguesa":{"pack":"ultimatefood","file":"Cheeseburger"},"pizza":{"pack":"ultimatefood","file":"Pizza"},"rebanada":{"pack":"ultimatefood","file":"Pizza_Slice"},"dona":{"pack":"ultimatefood","file":"Donut1"},"helado":{"pack":"ultimatefood","file":"IceCream_1"},"papas":{"pack":"ultimatefood","file":"Fries"},"hotdog":{"pack":"ultimatefood","file":"Hotdog"},"cupcake":{"pack":"junkfood","file":"CupcakeCherry"},"croissant":{"pack":"ultimatefood","file":"Croissant"},"malteada":{"pack":"junkfood","file":"Milkshake"},"refresco":{"pack":"ultimatefood","file":"Soda"},"sushi":{"pack":"ultimatefood","file":"Sushi_Nigiri1"},"hotcakes":{"pack":"ultimatefood","file":"Pancakes_Stack"},"aguacate":{"pack":"ultimatefood","file":"Avocado"},"pan":{"pack":"ultimatefood","file":"Bread"},
-"husky":{"pack":"ultimateanimatedanimals","file":"Husky"},"shiba":{"pack":"ultimateanimatedanimals","file":"ShibaInu"},"pug":{"pack":"farmanimal","file":"Pug"},"caballo":{"pack":"ultimateanimatedanimals","file":"Horse"},"vaca":{"pack":"farmanimal","file":"Cow"},"payaso":{"pack":"cutefish","file":"Clownfish"},"tiburon":{"pack":"cutefish","file":"Shark"},
-"mujer":{"pack":"animatedwomen","file":"Smooth_Female_Casual"},"vestido":{"pack":"animatedwomen","file":"Smooth_Female_Dress"},"hombre":{"pack":"animatedmen","file":"Smooth_Male_Casual"},"traje":{"pack":"animatedmen","file":"Smooth_Male_Suit"},
-"sillon":{"pack":"ultimatefurniture","file":"Sofa_individual"},"planta":{"pack":"ultimatehomeinterior","file":"Houseplant_1"},"espejo":{"pack":"ultimatehomeinterior","file":"Bathroom_Mirror1"},"bici":{"pack":"publictransport","file":"Bicycle"}
+"hamburguesa": {
+"pack": "ultimatefood",
+"file": "Cheeseburger",
+"colors": {
+"Brown": "#8a4f33",
+"LightYellow": "#eda552"
+},
+"crease": 72
+},
+"papas": {
+"pack": "ultimatefood",
+"file": "Fries",
+"turn": 20,
+"colors": {
+"DarkRed": "#f2604f"
+},
+"tilt": 82
+},
+"hotdog": {
+"pack": "ultimatefood",
+"file": "Hotdog",
+"turn": 90,
+"tilt": 28,
+"colors": {
+"Hotdog": "#d8694a",
+"Cheese": "#ffc93d"
+},
+"crease": 72
+},
+"pizza": {
+"pack": "ultimatefood",
+"file": "Pizza",
+"tilt": 62,
+"crease": 72
+},
+"rebanada": {
+"pack": "ultimatefood",
+"file": "Pizza_Slice",
+"tilt": 62
+},
+"dona": {
+"pack": "ultimatefood",
+"file": "Donut1",
+"tilt": 58,
+"crease": 72
+},
+"helado": {
+"pack": "ultimatefood",
+"file": "IceCream_2",
+"crease": 72
+},
+"paleta": {
+"pack": "ultimatefood",
+"file": "Popsicle_Strawberry",
+"crease": 72
+},
+"cupcake": {
+"pack": "ultimatefood",
+"file": "Cupcake",
+"colors": {
+"LightYellow": "#ffe9c9"
+},
+"crease": 72
+},
+"hotcakes": {
+"pack": "ultimatefood",
+"file": "Pancakes_Stack",
+"tilt": 14,
+"crease": 72
+},
+"waffle": {
+"pack": "ultimatefood",
+"file": "Waffle",
+"tilt": 60
+},
+"croissant": {
+"pack": "ultimatefood",
+"file": "Croissant",
+"tilt": 35,
+"crease": 72
+},
+"pan": {
+"pack": "ultimatefood",
+"file": "Bread",
+"turn": 60,
+"crease": 72
+},
+"huevo": {
+"pack": "ultimatefood",
+"file": "Egg_Fried",
+"tilt": 55,
+"crease": 72
+},
+"sushi": {
+"pack": "ultimatefood",
+"file": "Sushi_Nigiri1",
+"tilt": 16,
+"turn": 20,
+"crease": 72
+},
+"refresco": {
+"pack": "ultimatefood",
+"file": "Soda",
+"crease": 72
+},
+"manzana": {
+"pack": "ultimatefood",
+"file": "Apple",
+"colors": {
+"DarkRed": "#f2604f"
+},
+"crease": 72
+},
+"platano": {
+"pack": "ultimatefood",
+"file": "Banana",
+"crease": 72
+},
+"aguacate": {
+"pack": "ultimatefood",
+"file": "Avocado",
+"colors": {
+"DarkGrey": "#4c7a4f",
+"LightBrown": "#9a6240",
+"PaleGreen": "#c9e08a"
+},
+"crease": 72
+},
+"zanahoria": {
+"pack": "ultimatefood",
+"file": "Carrot",
+"crease": 72
+},
+"pollo": {
+"pack": "ultimatefood",
+"file": "ChickenLeg",
+"colors": {
+"DarkBrown": "#c97a42"
+},
+"tilt": 0,
+"turn": 20,
+"crease": 72
+},
+"chocolate": {
+"pack": "ultimatefood",
+"file": "ChocolateBar",
+"colors": {
+"DarkBrown": "#7a4630"
+},
+"tilt": 66,
+"turn": 0
+},
+"jitomate": {
+"pack": "ultimatefood",
+"file": "Tomato",
+"colors": {
+"DarkRed": "#f2604f"
+},
+"crease": 72
+},
+"brocoli": {
+"pack": "ultimatefood",
+"file": "Broccoli"
+},
+"husky": {
+"pack": "ultimateanimatedanimals",
+"file": "Husky",
+"turn": 58,
+"colors": {
+"Material": "#7d8397",
+"Material.001": "#fff8ec",
+"Material.002": "#191a20",
+"Material.003": "#ffffff",
+"Material.006": "#33343f"
+}
+},
+"shiba": {
+"pack": "ultimateanimatedanimals",
+"file": "ShibaInu",
+"turn": 58,
+"colors": {
+"Main": "#e39a4f"
+}
+},
+"zorro": {
+"pack": "ultimateanimatedanimals",
+"file": "Fox",
+"turn": 58,
+"colors": {
+"Main": "#f08a4b"
+}
+},
+"caballo": {
+"pack": "ultimateanimatedanimals",
+"file": "Horse",
+"turn": 58,
+"colors": {
+"Main": "#a86a42",
+"Main_Light": "#c98a5c",
+"Main_Dark": "#7c4a30",
+"Hair": "#3d2a24",
+"Muzzle": "#5e3b2c"
+}
+},
+"vaca": {
+"pack": "ultimateanimatedanimals",
+"file": "Cow",
+"turn": 58,
+"colors": {
+"Main": "#a8683c",
+"Main_Light": "#fff1dc"
+}
+},
+"venado": {
+"pack": "ultimateanimatedanimals",
+"file": "Deer",
+"turn": 58
+},
+"alpaca": {
+"pack": "ultimateanimatedanimals",
+"file": "Alpaca",
+"turn": 58,
+"colors": {
+"Main": "#f3e3c7",
+"Main_Light": "#fff8ec",
+"Main_Dark": "#c9a67e",
+"Muzzle": "#8a6a55"
+}
+}
 }
