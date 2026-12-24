@@ -1,0 +1,14 @@
+@font-face { font-family: "Poppins"; font-weight: 800; font-display: block; src: url("assets/Poppins-ExtraBold.ttf") format("truetype"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #2b2d5c; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Poppins", sans-serif; font-weight: 800; color: #191a20; }
+#cv { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+.t { position: absolute; left: 0; width: 1080px; display: flex; flex-direction: column; align-items: center; letter-spacing: -0.03em; white-space: nowrap; color: #fff8ec; pointer-events: none; }
+.t div { pointer-events: auto; cursor: text; }
+.hook { top: 250px; line-height: 1.04; }
+/* dos renglones llenan la franja; con uno solo, queda a media altura */
+.g { top: 236px; height: 196px; justify-content: center; line-height: 1.06; }
+.button { top: 1294px; line-height: 1; }
+.button div { padding: 24px 46px 28px; border-radius: 70px; background: var(--button); color: var(--button-ink); }
+#yivi { position: absolute; left: 0; top: 0; width: 520px; height: 520px; pointer-events: none; }
+#yivi svg { width: 100%; height: 100%; overflow: visible; }
