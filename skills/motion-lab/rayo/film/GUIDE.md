@@ -42,7 +42,8 @@ scene("cerca", { type: "lugar", stay: true, shot: "cerca", title: ["Cada día", 
 - **Cada cosa** es como en «things» (`what`, `sign`, `photo`, `model` o `parts`) y además: `does`, `at` (segundo en que empieza), `size` (alto: 1.5 chico, 3 normal, 5 enorme), `x` de −3 a 3, `y` si va en alto, `z` (negativo = más lejos), `id` si hay dos iguales. Sin `x`, se reparten solas.
 - `does`, una o varias en orden: para entrar `brota`, `cae`, `llega`, `cruza`, `sube`, `esta` (ya estaba); luego `tiembla`, `brinca`, `gira`, `flota`, `mece`, `crece`, `encoge`; para irse `seva`. `lasts`: cuánto dura.
 - `{ who: "coche", does: … }` mueve a una cosa que ya está en ese lugar.
-- Objetos sólo de aquí o que lucen más aquí: coche, barco, sol, nube, arbol, engrane, mesa, silla.
+- Objetos sólo de aquí o que lucen más aquí: coche, barco, lancha, ballena, pez, perro, gato, sol, nube, arbol, engrane, mesa, silla.
+- **En el `mar` hay agua y arena.** barco, lancha, ballena y pez van solos al agua; lo que lleve `does: "sube"` sale del agua y salpica. Lo demás se para en la arena. Para cambiarlo: `in: "agua"` o `in: "arena"`.
 
 De 2 a 4 escenas de `lugar` cuentan bien una historia: algo pasa, algo cambia, termina distinto.
 
@@ -77,7 +78,7 @@ scene("mira", { type: "libre", label: "El ojo", title: ["Ahora lo ves", "clarito
 Salen en el orden de la lista. En `baja` va por lo menos un objeto; primero el objeto, luego los letreros en el orden en que se leen.
 
 - **Letrero:** `{ sign: "RECIÉN", color: "#8483e0" }`. De 3 a 12 letras; juntos forman una frase corta: CAFÉ / RECIÉN / HECHO.
-- **Objeto de la casa:** `{ what: "taza", color: "#ff8d7a" }`. Hay: taza, botella, bolsa, caja, regalo, maceta, libro, pastel, pesa, pelota, casa, corazon, estrella, hueso, diente, camara, llave, playera, lentes, ojo, coche, arbol, sol, nube, barco, engrane, mesa, silla.
+- **Objeto de la casa:** `{ what: "taza", color: "#ff8d7a" }`. Hay: taza, botella, bolsa, caja, regalo, maceta, libro, pastel, pesa, pelota, casa, corazon, estrella, hueso, diente, camara, llave, playera, lentes, ojo, coche, arbol, sol, nube, barco, lancha, ballena, pez, perro, gato, engrane, mesa, silla.
 - **Foto de la persona:** `{ photo: "ref-1.jpg", name: "la terraza" }`. Sale completa, con marco; `frame: false` si es un PNG recortado.
 - **Modelo 3D de la persona:** `{ model: "silla.glb", name: "silla", turn: 30 }`.
 - **Lo que no está en la lista, ármalo con piezas:**
@@ -89,6 +90,8 @@ Salen en el orden de la lista. En `baja` va por lo menos un objeto; primero el o
 ] }
 ```
 `shape`: caja, bola, cilindro, cono o aro · `size`: [ancho, alto, fondo] · `at`: el centro de la pieza [x, y, z], con el piso en y = 0 · `turn`: giro en grados. De 4 a 12 piezas gorditas y que se toquen; el tamaño final se ajusta solo.
+
+**Nunca armes con piezas un animal ni una persona:** salen deformes. Usa los de la lista; si no está el que necesitas, pide su foto o cuéntalo con algo suyo (hueso, plato, casa).
 
 El objeto es lo que dice de qué es el negocio: que se reconozca de un vistazo. Si nada de la lista le queda, ármalo; no pongas uno que no tenga que ver. Si dos cosas van juntas, que casen: lentes para dos ojos, dos zapatos para dos pies.
 
