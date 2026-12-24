@@ -454,5 +454,318 @@
 "Orange": "#ff8a45",
 "White": "#fffaf0"
 }
+},
+"sofa": {
+"pack": "ultimatehouse",
+"file": "Couch_Medium2",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Wood": "#d99a5f",
+"Couch_Mustard": "#ffc861"
+}
+},
+"comoda": {
+"pack": "ultimatehouse",
+"file": "Drawer_4",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Wood": "#d99a5f",
+"Wood_Dark": "#a9683f",
+"Wood_Light": "#efc08a"
+}
+},
+"lampara": {
+"pack": "ultimatehouse",
+"file": "Light_Floor3",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"LightMetal": "#c3c8d6"
+}
+},
+"mesaredonda": {
+"pack": "ultimatehouse",
+"file": "Table_RoundSmall",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Wood": "#d99a5f"
+}
+},
+"librero": {
+"pack": "ultimatehouse",
+"file": "Bookshelf",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0"
+}
+},
+"refri": {
+"pack": "ultimatehouse",
+"file": "Kitchen_Fridge",
+"turn": 10,
+"crease": 35,
+"colors": {
+"White": "#8fdccd",
+"Black": "#fffaf0"
+}
+},
+"cortina": {
+"pack": "ultimatehouse",
+"file": "Curtains_Double",
+"turn": -25,
+"crease": 35,
+"colors": {
+"LightMetal": "#c3c8d6",
+"Couch_Blue": "#8483e0"
+}
+},
+"espejo": {
+"pack": "ultimatehouse",
+"file": "Bathroom_Mirror1",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Black": "#3d3f50",
+"Mirror": "#bfe6f5"
+}
+},
+"muebletv": {
+"pack": "ultimatehouse",
+"file": "Drawer_2",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Wood": "#d99a5f",
+"Wood_Dark": "#a9683f",
+"Wood_Light": "#efc08a"
+}
+},
+"puerta": {
+"pack": "ultimatehouse",
+"file": "Door_2",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Metal": "#ffc861",
+"Wood": "#d99a5f"
+}
+},
+"ventana": {
+"pack": "ultimatehouse",
+"file": "Window_Large1",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"Glass": "#a9def2"
+}
+},
+"tina": {
+"pack": "ultimatehouse",
+"file": "Bathroom_Bathtub",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"Grey": "#c9cbd8"
+}
+},
+"excusado": {
+"pack": "ultimatehouse",
+"file": "Bathroom_Toilet",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0"
+}
+},
+"papel": {
+"pack": "ultimatehouse",
+"file": "Bathroom_ToiletPaperPile",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"Brown": "#d9835a"
+}
+},
+"toalla": {
+"pack": "ultimatehouse",
+"file": "Bathroom_Towel",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"LightMetal": "#c3c8d6",
+"Red": "#ff8d7a"
+}
+},
+"lavadora": {
+"pack": "ultimatehouse",
+"file": "Bathroom_WashingMachine",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"Grey": "#c9cbd8",
+"Black": "#3d3f50"
+}
+},
+"litera": {
+"pack": "ultimatehouse",
+"file": "Bed_Bunk",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"Grey": "#c9cbd8",
+"Wood": "#d99a5f",
+"Red": "#ff8d7a"
+}
+},
+"cama": {
+"pack": "ultimatehouse",
+"file": "Bed_King",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"Grey": "#c9cbd8",
+"Wood": "#d99a5f",
+"Red": "#ff8d7a",
+"DarkRed": "#e56c5c"
+}
+},
+"sala": {
+"pack": "ultimatehouse",
+"file": "Couch_L",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Couch_Beige": "#f3dcc0",
+"Couch_BeigeDark": "#e2bf98"
+}
+},
+"sillon": {
+"pack": "ultimatehouse",
+"file": "Couch_Small1",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Black": "#3d3f50",
+"Couch_Blue": "#8483e0"
+}
+},
+"chimenea": {
+"pack": "ultimatehouse",
+"file": "Fireplace",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Marble": "#f4eee6"
+}
+},
+"planta": {
+"pack": "ultimatehouse",
+"file": "Houseplant_6",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Grey": "#c9cbd8",
+"Brown": "#d9835a",
+"Plant_Green": "#5cbf80"
+}
+},
+"palma": {
+"pack": "ultimatehouse",
+"file": "Houseplant_7",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Black": "#3d3f50",
+"Brown": "#d9835a",
+"Plant_Green": "#5cbf80"
+}
+},
+"estufa": {
+"pack": "ultimatehouse",
+"file": "Kitchen_Oven",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"LightMetal": "#c3c8d6",
+"DarkMetal": "#5a5c72",
+"Glass": "#a9def2",
+"Kitchen": "#87d8c8",
+"KitchenTop": "#fff1dc"
+}
+},
+"fregadero": {
+"pack": "ultimatehouse",
+"file": "Kitchen_Sink",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"LightMetal": "#c3c8d6",
+"Kitchen": "#87d8c8",
+"KitchenTop": "#fff1dc"
+}
+},
+"lamparita": {
+"pack": "ultimatehouse",
+"file": "Light_Desk",
+"turn": -25,
+"crease": 35,
+"colors": {
+"White": "#fffaf0",
+"Black": "#3d3f50",
+"LightMetal": "#c3c8d6"
+}
+},
+"buro": {
+"pack": "ultimatehouse",
+"file": "NightStand_1",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Metal": "#ffc861",
+"Wood": "#d99a5f"
+}
+},
+"banco": {
+"pack": "ultimatehouse",
+"file": "Stool",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Wood": "#d99a5f",
+"Cushin": "#ff8d7a"
+}
+},
+"basurero": {
+"pack": "ultimatehouse",
+"file": "Trashcan_Green",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Black": "#3d3f50",
+"DarkGreen": "#3fa06e"
+}
+},
+"columna": {
+"pack": "ultimatehouse",
+"file": "Column_Round2",
+"turn": -25,
+"crease": 35,
+"colors": {
+"Marble": "#f4eee6"
+}
 }
 }
