@@ -14,9 +14,11 @@
 "Shirt2": "#fffaf0",
 "Details": "#fffaf0",
 "Shirt": "#8483e0",
-"Pants": "#46558a"
+"Pants": "#46558a",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.07
 },
 "hombre2": {
 "pack": "animatedmen",
@@ -33,9 +35,11 @@
 "Shirt2": "#fffaf0",
 "Details": "#fffaf0",
 "Shirt": "#ff8d7a",
-"Pants": "#5a5c72"
+"Pants": "#5a5c72",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.07
 },
 "hombre3": {
 "pack": "animatedmen",
@@ -52,9 +56,11 @@
 "Shirt2": "#fffaf0",
 "Details": "#fffaf0",
 "Shirt": "#4fb3a5",
-"Pants": "#c9a67e"
+"Pants": "#c9a67e",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.07
 },
 "ejecutivo": {
 "pack": "animatedmen",
@@ -72,9 +78,11 @@
 "Details": "#3f4a6e",
 "Shirt": "#fffaf0",
 "Pants": "#3f4a6e",
-"TieTexture": "#f2604f"
+"TieTexture": "#f2604f",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.05
 },
 "mujer": {
 "pack": "animatedwomen",
@@ -90,9 +98,11 @@
 "Socks": "#fffaf0",
 "Shoes": "#33343f",
 "Shirt": "#ffc861",
-"Pants": "#46558a"
+"Pants": "#46558a",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.07
 },
 "mujer2": {
 "pack": "animatedwomen",
@@ -107,9 +117,11 @@
 "Skin": "#b97a50",
 "Socks": "#fffaf0",
 "Shoes": "#33343f",
-"Dress": "#ff8d7a"
+"Dress": "#ff8d7a",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.07
 },
 "mujer3": {
 "pack": "animatedwomen",
@@ -125,9 +137,11 @@
 "Socks": "#fffaf0",
 "Shoes": "#33343f",
 "Shirt": "#87d8c8",
-"Pants": "#5a5c72"
+"Pants": "#5a5c72",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.07
 },
 "mujer4": {
 "pack": "animatedwomen",
@@ -145,8 +159,10 @@
 "Shirt": "#fffaf0",
 "Jacket": "#8483e0",
 "LightJacket": "#b3b2f0",
-"Pants": "#33343f"
+"Pants": "#33343f",
+"Smile": "#6b2f2c"
 },
-"toy": 1
+"toy": 1,
+"smile": 0.07
 }
 }
