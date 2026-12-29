@@ -25,6 +25,8 @@ Se puede llenar toda la plantilla (pregunta, cierre circular, beats) y no decir 
 - **Una sola:** si necesita «y además», es una lista o son dos videos.
 - **El CTA sale solo:** es el siguiente paso de lo que se vio. Si hay que saltar al producto, la idea está mal.
 
+**¿Hay que explicar algo para que se antoje?** Usa la receta `ref/ensena-y-vende.md`: raíz, vuelta, causa y, después del 60 %, el producto.
+
 ## Si piden clonar un video
 
 Míralo completo y separa dos cosas: **qué se calca** (ritmo, encuadre, cámara, transiciones; toma por toma y
