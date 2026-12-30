@@ -1,0 +1,10 @@
+[
+  {"id": "mensajes", "text": "Todo el día te escriben: ¿tienes lugar?, ¿a qué hora abren?", "say": "Todo el día te escriben: ¿tienes lugar?, ¿a qué hora abren?", "voice": "mx_lucia"},
+  {"id": "peinas", "text": "Y entonces, o peinas, o contestas.", "say": "Y entonces, o peinas, o contestas.", "voice": "mx_lucia"},
+  {"id": "link", "text": "Con Deník, mandas tu link, y ya.", "say": "Con Denik, mandas tu link, y ya.", "voice": "mx_lucia"},
+  {"id": "hora", "text": "Tus clientes eligen su hora, solos.", "say": "Tus clientes eligen su hora, solos.", "voice": "mx_lucia"},
+  {"id": "anticipo", "text": "Pagan el anticipo al reservar.", "say": "Pagan el anticipo al reservar.", "voice": "mx_lucia"},
+  {"id": "agenda", "text": "Y la cita cae en tu agenda.", "say": "Y la cita cae en tu agenda.", "voice": "mx_lucia"},
+  {"id": "gratis", "text": "Pruébalo 30 días gratis, sin tarjeta.", "say": "Pruébalo treinta días gratis, sin tarjeta.", "voice": "mx_lucia"},
+  {"id": "cierre", "text": "Tú peina, Nik agenda. Entra a denik.me.", "say": "Tú peina, Nik agenda. Entra a denik punto me.", "voice": "mx_lucia"}
+]

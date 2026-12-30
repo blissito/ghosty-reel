@@ -1,0 +1,33 @@
+<!-- «Manda tu link» de Deník con el estilo de Deník. -->
+<script>
+format("vertical");
+
+video({ url: "denik.me", mood: "playful", logo: "denik-logo.svg", colors: { main: "#5158F6", accent: "#FFD75E", soft: "#F6F1E6", dark: "#1E1D1C" } });
+
+scene("mensajes", {type: "pile", bg: "ink", notes: ["¿TIENES / LUGAR?", "?", "¿A QUÉ / HORA ABREN?", "!", "$"]});
+
+scene("peinas", {type: "stage", bg: "yellow", lines: ["PEINAS", "O CONTESTAS"],
+  items: [
+    {what: "scissors", x: 540, y: 1180, size: 640, color: "pink", in: "drop", at: 0.3, do: "sway", moves: [{at: 2.45, x: 540, y: 1140, rot: 0.35, how: "spring"}]},
+    {what: "bubble", x: 190, y: 800, size: 270, color: "teal", in: "pop", at: 0.9, do: "shake"},
+    {what: "bell", x: 880, y: 800, size: 250, color: "orange", in: "pop", at: 1.2, do: "shake"},
+    {what: "clock", x: 200, y: 1560, size: 270, color: "teal", in: "left", at: 1.4},
+    {what: "phone", x: 870, y: 1540, size: 290, color: "pink", in: "right", at: 1.8, do: "shake"}]});
+
+scene("link", {type: "title", bg: "cream", lines: ["MANDA", "TU LINK"], nik: {do: "wave", x: 360, then: [{on: "ya", do: "cheer"}]}, prop: {what: "bubble", color: "pink", at: 0.9, x: 830}, seconds: 3.5});
+
+scene("hora", {type: "grid", bg: "teal", lines: ["ELIGEN", "SU HORA"], cells: ["10:00", "11:30", "1:00", "3:30", "5:00", "6:30"], busy: [0, 2, 5], pick: 4, pickOn: "hora"});
+
+scene("anticipo", {type: "phone", bg: "orange", lines: ["PAGAN EL", "ANTICIPO"], app: "Corte y tinte", detail: "Sábado, 5:00 p.m.", amount: "$325", button: "Pagar", done: "¡Cita lista!", pressOn: "al reservar"});
+
+scene("agenda", {type: "sheet", bg: "lime", lines: ["CAE EN", "TU AGENDA"], header: "Citas del sábado", rows: ["11:30", "5:00", "6:30"], row: 1, card: {title: "Corte y tinte · Ana", note: "Anticipo pagado"}, landOn: "agenda", seconds: 3});
+
+scene("gratis", {type: "stage", bg: "pink", lines: [{text: "30 DÍAS", at: 0}, {text: "GRATIS", on: "gratis"}],
+  items: [
+    {what: "calendar", x: 540, y: 1010, size: 500, color: "indigo", in: "drop", at: 0.1, do: "sway"},
+    {what: "star", x: 190, y: 900, size: 210, color: "yellow", in: "pop", at: 0.6, do: "spin"},
+    {what: "star", x: 890, y: 1250, size: 180, color: "lime", in: "pop", at: 1.0, do: "spin"},
+    {what: "sign", text: "Sin tarjeta", x: 540, y: 1500, size: 430, color: "yellow", in: "pop", on: "sin tarjeta", do: "sway"}]});
+
+scene("cierre", {type: "cta", bg: "yellow", lines: ["TÚ PEINA,", "NIK AGENDA"], urlOn: "Nik", nik: {do: "cheer"}});
+</script>

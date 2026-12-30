@@ -1,0 +1,1 @@
+{ "private": true, "type": "module", "scripts": { "build": "esbuild nik.js --bundle --format=iife --minify --loader:.svg=text --alias:nik-3d=$HOME/fixter2025/videos/_shared/nik-3d --outfile=../film/assets/nik.js" } }
